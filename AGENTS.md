@@ -12,7 +12,8 @@ Goal: a team presentation about how we build Mendix apps with AI (audience: most
 | `build.js`, `review.js` | The two build scripts (below). |
 | `shots/out/` | Screenshots used in slides. `shots/shoot.js` is the Playwright capture script. |
 | `demo/` | The live demo apps (two blank Mendix apps, mxcli+Copilot and Maia). `demo/DEMO.md` explains them, `maia-test.md` is the scoring sheet. |
-| `deck/`, `presentation.html` | **Legacy**: an older, bigger 71-slide deck (10 chapters). Not the one being reviewed. Ignore unless the user asks. |
+| `presentation.html` | Same as `presentation-simple.html` (the current deck, no notes panel). Copied by `node review.js`. Do not edit by hand. |
+| `deck/` | **Legacy**: sources of an older, bigger 71-slide deck (10 chapters). Ignore unless the user asks; do not build it into `presentation.html`. |
 
 ## Build commands (run in this folder)
 ```powershell

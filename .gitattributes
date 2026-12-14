@@ -1,2 +1,4 @@
 presentation-simple.html filter=lfs diff=lfs merge=lfs -text
 presentation-review.html filter=lfs diff=lfs merge=lfs -text
+presentation.html filter=lfs diff=lfs merge=lfs -text
+presentation.zip filter=lfs diff=lfs merge=lfs -text

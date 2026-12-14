@@ -64,3 +64,5 @@ const end = html.lastIndexOf('</body></html>');
 if (end < 0) throw new Error('no closing body in ' + src);
 fs.writeFileSync(out, html.slice(0, end) + panel);
 console.log(path.basename(out), 'written');
+// presentation.html is the same deck without the notes panel, kept in step with the review page.
+if (!process.argv[2]) { fs.copyFileSync(src, path.join(__dirname, 'presentation.html')); console.log('presentation.html written'); }
