@@ -1,0 +1,23 @@
+<section id="pw-slow" class="p3 v nd k-pw-slow">
+<div class="head">
+<p class="eyebrow">Playwright · in slow motion</p>
+<h2>Watch the robot drag the coffee break</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="split wide">
+<div class="bigclip cut zoom"><video autoplay muted playsinline src="/_clip/pw-slow" style="top:-100px" onloadedmetadata="this.currentTime=5.6" ontimeupdate="if(this.currentTime>37||this.ended){this.currentTime=5.6;this.play()}" onended="this.currentTime=5.6;this.play()"></video><p class="cap">Real recording · slowed down, pointer and captions added</p></div>
+<div class="text">
+<div class="srow"><b class="n">1</b><p><b>Start</b>: Alpha, Bravo, Charlie, then Coffee.</p></div>
+<div class="srow"><b class="n">2</b><p><b>Drag</b>: the robot really holds the mouse button down.</p></div>
+<div class="srow"><b class="n">3</b><p><b>Drop</b>: a blue line shows where Coffee lands.</p></div>
+<div class="srow"><b class="n">4</b><p><b>Check</b>: it reads every row. Coffee takes no number.</p></div>
+<div class="howslow"><p><b>How it was slowed down</b>: a small recording script runs the same steps, but moves the mouse in tiny steps, waits, draws the pointer and captions, and records the video.</p>
+<p><b>To watch any test slowly yourself</b>:</p>
+<code>$env:E2E_SLOWMO=500<br>node run.js --headed -g "a break can be dragged below an item"</code></div>
+</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Real browser, real app, test data (10 December 2026). Same steps as the test "a break can be dragged below an item", slowed down for the room. A normal run does the drag in about a second. The recording script is a one-off (it is not part of the test suite): it uses Playwright video recording (recordVideo), moves the mouse in steps of about 25 ms and pauses between actions. The command on the slide is the built-in way: --headed shows the browser, E2E_SLOWMO is the pause in milliseconds between browser actions (it does not make the mouse glide), -g picks one test by name.</aside>
+</section>

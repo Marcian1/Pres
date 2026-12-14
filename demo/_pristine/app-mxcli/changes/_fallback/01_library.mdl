@@ -1,0 +1,105 @@
+mdl 1;
+
+create module Library;
+
+drop page if exists Library.Book_NewEdit;
+drop page if exists Library.Book_Overview;
+drop nanoflow if exists Library.NF_Book_CanLend;
+drop microflow if exists Library.ACT_Book_Lend;
+drop entity if exists Library.Book;
+
+/** Persistent book catalogue record. */
+create persistent entity Library.Book (
+  Title: string(200),
+  Author: string(100),
+  Available: boolean default true
+);
+
+/**
+ * Lends a book by setting it unavailable.
+ *
+ * @param $Book The book to lend.
+ * @returns true when the book was lent, otherwise false.
+ */
+create microflow Library.ACT_Book_Lend (
+  $Book: Library.Book
+)
+returns boolean as $Success
+begin
+  if $Book/Available = false then
+    show message 'This book is already lent out.' type Warning;
+    return false;
+  end if;
+
+  change $Book (Available = false) commit refresh;
+  return true;
+end;
+
+/**
+ * Reports whether a book can currently be lent.
+ *
+ * @param $Book The book to inspect.
+ * @returns true when the book is available.
+ */
+create nanoflow Library.NF_Book_CanLend (
+  $Book: Library.Book
+)
+returns boolean as $CanLend
+begin
+  return $Book/Available;
+end;
+
+create page Library.Book_NewEdit
+(
+  title: 'Book',
+  layout: Atlas_Core.PopupLayout,
+  params: ( $Book: Library.Book )
+)
+{
+  layoutgrid lgOuter (Width: FullWidth) {
+    row {
+      column (DesktopWidth: 12) {
+        dataview dvBook (DataSource: $Book, FormOrientation: Vertical) {
+          layoutgrid lgBook (Width: FullWidth) {
+            row {
+              column (DesktopWidth: 12) {
+                textbox txtTitle (Label: 'Title', Attribute: Title)
+                textbox txtAuthor (Label: 'Author', Attribute: Author)
+              }
+            }
+          }
+          footer {
+            actionbutton btnSave (Caption: 'Save', Action: SAVE CHANGES, ButtonStyle: Primary)
+            actionbutton btnCancel (Caption: 'Cancel', Action: CANCEL CHANGES)
+          }
+        }
+      }
+    }
+  }
+};
+
+create page Library.Book_Overview
+(
+  title: 'Books',
+  layout: Atlas_Core.Atlas_Default
+)
+{
+  actionbutton btnNewBook (Caption: 'New book', Action: CREATE OBJECT Library.Book THEN SHOW PAGE Library.Book_NewEdit(Book = $newObject), ButtonStyle: Primary)
+  datagrid dgBooks (DataSource: DATABASE Library.Book, Selection: Single) {
+    column (Attribute: Title, Caption: 'Title')
+    column (Attribute: Author, Caption: 'Author')
+    column (Attribute: Available, Caption: 'Available')
+    column (Caption: 'Lend') {
+      actionbutton btnLend (Caption: 'Lend', Action: CALL MICROFLOW Library.ACT_Book_Lend(Book = $currentObject))
+    }
+  }
+};
+
+create or modify navigation Responsive
+  app title 'Mendix'
+  app icon Atlas_Core.Content.Mendix
+  home page MyFirstModule.Home_Web
+{
+  menu item 'Home' (OnClick: show page MyFirstModule.Home_Web, Icon: glyph 57377)
+  menu item 'Books' (OnClick: show page Library.Book_Overview, Icon: glyph 57377)
+};

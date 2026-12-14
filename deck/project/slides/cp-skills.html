@@ -1,0 +1,16 @@
+<section id="cp-skills">
+<div class="head">
+<p class="eyebrow">Know-how on demand</p>
+<h2>Agent skills: one folder per recipe</h2>
+</div>
+<div class="split">
+<div class="code" style="width:900px; flex:none; font-size:24px;"><span class="c"># .github/skills/mendix-local-testing/SKILL.md</span><br>---<br><span class="k">name:</span> mendix-local-testing<br><span class="k">description:</span> Use when starting a Mendix app<br>&#160;&#160;locally, signing in, or preparing test users.<br>---<br>1. Check the port is free; stop a stale run.<br>2. Start with mxcli run and the fixed ports<br>&#160;&#160;&#160;and --db-* flags for this app.<br>3. Sign in yourself; create test users per role.<br>4. Click through the feature; no tests unless asked.</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:20px;">
+<div class="card"><h3>Loaded only when needed</h3><p>The description is always known; the body loads on a match.</p></div>
+<div class="card"><h3>Open standard</h3><p>Same SKILL.md works in Copilot, Claude Code and Maia.</p></div>
+<div class="card"><h3>Our starter set</h3><p>flow author · local testing · tooling lessons, plus ~90 from mxcli init</p></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>A skill is a recipe the assistant pulls in when it needs it: how to start our apps, how to write a readable microflow, which mxcli quirks to avoid. The description line is the trigger, so write it as "Use when ...". Skills can also carry scripts and reference files next to SKILL.md. VS Code finds project skills in .github/skills, .claude/skills or .agents/skills.</aside>
+</section>

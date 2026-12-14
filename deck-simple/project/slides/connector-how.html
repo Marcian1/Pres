@@ -1,0 +1,17 @@
+<section id="connector-how" class="p2 v nd k-connector-how">
+<div class="head">
+<p class="eyebrow">Darwin Connector Custom · folders · how it works</p>
+<h2>Three screens, three steps behind them</h2>
+</div>
+<div class="body">
+<div class="cx3">
+<div class="cxs rise" style="--i:0;"><div class="pic"><img src="/_blob/c202" alt=""></div><h3><b class="n">1</b>Preview</h3><p>The list of folders is built in memory. Nothing is sent yet.</p><p class="tech">Tech · temporary objects, no database</p></div>
+<div class="cxa">→</div>
+<div class="cxs rise" style="--i:1;"><div class="pic"><img src="/_blob/c203" alt=""></div><h3><b class="n">2</b>Run</h3><p>Signs in once, then makes the folders one by one. The bar moves after each.</p><p class="tech">Tech · REST call per folder, status per item</p></div>
+<div class="cxa">→</div>
+<div class="cxs rise" style="--i:2;"><div class="pic"><img src="/_blob/c204" alt=""></div><h3><b class="n">3</b>Result</h3><p>Created or already there, and the metadata, shown per folder.</p><p class="tech">Tech · a failure never undoes a folder</p></div>
+</div>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Real screens from the test app. Plain line first, grey line for the technical readers. Preview builds only temporary objects. The run signs in through the marketplace Darwin connector, then creates folders one by one, reusing any that exist. Metadata is applied after the folders; if it fails for one folder, the folder stays and the run goes on.</aside>
+</section>

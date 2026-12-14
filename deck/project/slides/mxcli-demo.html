@@ -1,0 +1,10 @@
+<section id="mxcli-demo" class="dark">
+<div class="head">
+<p class="eyebrow">Live demo · 5 minutes</p>
+<h2>From question to running app</h2>
+</div>
+<div class="code" style="background:#16244D; font-size:24px;"><span class="c"># 1. What is in this app?</span><br>./mxcli -p App.mpr -c "show modules"<br>./mxcli -p App.mpr -c "describe entity LogFiles.LogLine"<br><span class="c"># 2. Check, then apply a script</span><br>./mxcli check mdlsource/31_logfiles_logic.mdl -p App.mpr<br>./mxcli exec&#160;&#160;mdlsource/31_logfiles_logic.mdl -p App.mpr<br><span class="c"># 3. Rules and build</span><br>./mxcli lint -p App.mpr<br>./mxcli docker check -p App.mpr<br><span class="c"># 4. Run it and look</span><br>./mxcli run --local --detach -p App.mpr</div>
+<p>Then ask Copilot agent mode the same thing in plain English and watch it run these commands itself.</p>
+<div class="foot"><p>mxcli</p><p class="pg"></p></div>
+<aside>Demo plan: open MendixUtilityStudioPro10 in VS Code. Run the four steps by hand first so people see the raw tool. Then open Copilot agent mode and ask: "Add a column with the instance name to the LogFiles search grid, check it and run the app." Point out that it reads AGENTS.md first and runs the gates in order. Fallback if the network is down: the screenshots in chapter 6.</aside>
+</section>

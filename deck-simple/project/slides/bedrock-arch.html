@@ -1,0 +1,25 @@
+<section id="bedrock-arch" class="p3 v nd how k-bedrock-arch">
+<div class="head">
+<p class="eyebrow">AWS Bedrock module · how it is put together</p>
+<h2>Five tabs, one job each</h2>
+</div>
+<div class="body">
+<div class="flow dia rise">
+<div class="step"><x-icon name="Window"></x-icon><h3>Your app</h3><p>asks a question</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Code"></x-icon><h3>The module</h3><p>builds the request</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Lock"></x-icon><h3>Identity</h3><p>given by the platform</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Cloud"></x-icon><h3>AWS Bedrock</h3><p>models and embeddings</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Database"></x-icon><h3>Vector database</h3><p>PostgreSQL + pgvector</p></div>
+</div><table class="keys rise" style="--i:1;"><tr><th>Tab</th><th>In plain words</th></tr>
+<tr><td><b>Connections</b></td><td>Region, guardrail and the vector database, with a Test button</td></tr>
+<tr><td><b>Models</b></td><td>The family of a model decides how its request is built</td></tr>
+<tr><td><b>Tickets</b></td><td>Sample tickets, cut into chunks and stored with their vectors</td></tr>
+<tr><td><b>Ask tickets · Call log</b></td><td>The demo, and one row per AI call</td></tr></table>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>The Java actions use the standard AWS SDK with a web identity token from the platform, so no access keys exist in the app. Locally the SDK is pointed at a stand-in that answers like AWS. A Setup status bar on top shows the 7 things that must be ready.</aside>
+</section>

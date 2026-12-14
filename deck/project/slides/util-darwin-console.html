@@ -1,0 +1,16 @@
+<section id="util-darwin-console">
+<div class="head">
+<p class="eyebrow">DarwinPlayground</p>
+<h2>Postman for Darwin, inside Mendix</h2>
+</div>
+<div class="split">
+<div class="text">
+<p class="rise" style="--i:0;">350 operations imported from the API spec. Pick one, fill in values, press Send.</p>
+<p class="rise" style="--i:0;">Sign-in (OTDS ticket + IGAM token, or a service ticket) is fetched for you.</p>
+<p class="small rise" style="--i:0;">One extra jar; everything else is the JDK.</p>
+</div>
+<img class="shot rise" style="--i:1; width:1080px; height:608px;" src="/_blob/833ee8e1b930c14f55ee5bc5a5e03f89" alt="Darwin request console with a response">
+</div>
+<div class="foot"><p>Results · utility modules</p><p class="pg"></p></div>
+<aside>Built after we lost time testing Darwin calls by hand. Bugs found by testing: a create call listed 44 fields; the token buttons reused a token the server had already rejected. Known limits are written down: no retry after a 401, credentials stored as plain text, so this is a developer tool, not for production users.</aside>
+</section>

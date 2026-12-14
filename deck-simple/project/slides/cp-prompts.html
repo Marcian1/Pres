@@ -1,0 +1,33 @@
+<section id="cp-prompts" class="p3 v nd k-cp-prompts">
+<div class="head">
+<p class="eyebrow">Set-up · 4 of 6 · prompt files</p>
+<h2>Prompt files: saved tasks, run with /name</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p><b>A prompt file is a saved task.</b></p><p>Type <b>/verify-flows</b> in the chat, answer one question, done.</p><p><b>Why:</b> a good prompt is written once and the whole team reuses it.</p>
+</div>
+<div class="code term tree" style="flex:1.6; font-size:23px;">
+<span class="ln" style="--d:0.3;">.github/prompts/</span>
+<span class="ln" style="--d:0.8;">├─ verify-flows.prompt.md</span>
+<span class="ln" style="--d:1.2;">├─ run-app.prompt.md</span>
+<span class="ln" style="--d:1.6;">├─ lint.prompt.md</span>
+<span class="ln" style="--d:2;">└─ … 8 more</span>
+<span class="ln" style="--d:2.6;"> </span>
+<span class="ln" style="--d:2.9;"><span class="dim">── verify-flows.prompt.md ──</span></span>
+<span class="ln" style="--d:3.4;">---</span>
+<span class="ln" style="--d:3.7;">description: Review the flows touched in this session</span>
+<span class="ln" style="--d:4.1;">agent: agent</span>
+<span class="ln" style="--d:4.4;">---</span>
+<span class="ln" style="--d:4.8;">Run the checks of flow-reviewer.agent.md on these</span>
+<span class="ln" style="--d:5.2;">flows: ${input:flows}. Do not edit anything.</span>
+<span class="ln" style="--d:5.6;">Report PASS or FAIL per flow with the reason.</span>
+<span class="ln" style="--d:6.3;"> </span>
+<span class="ln" style="--d:6.5;"><span class="c">/verify-flows</span>  <span class="dim">→ asks: which flows?</span></span>
+</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>In the chat type / and the list of prompt files appears. ${input:flows} is a question Copilot asks you when you run it.</aside>
+</section>

@@ -1,0 +1,15 @@
+<section id="util-flowscope-detail">
+<div class="head">
+<p class="eyebrow">FlowScope</p>
+<h2>One run, step by step</h2>
+</div>
+<div class="split">
+<div class="text">
+<p class="rise" style="--i:0;">The detail shows each activity, its time, and the queries behind it.</p>
+<p class="rise" style="--i:0;"><b>Honest limit:</b> memory per flow cannot be measured from these hooks; the heap figure is the whole JVM, and the screen says so.</p>
+</div>
+<img class="shot rise" style="--i:1; width:1080px; height:608px;" src="/_blob/e05b2843d3a63bb92caaa2db7c4139ea" alt="FlowScope execution detail pop-up">
+</div>
+<div class="foot"><p>Results · utility modules</p><p class="pg"></p></div>
+<aside>We tried hard to show memory per microflow. The hooks run on other threads than the request, so per-thread allocation is not readable. The experiment was removed and the finding written down, so nobody tries it again. The heap tile is labelled "JVM heap, start to end" to avoid misleading people.</aside>
+</section>

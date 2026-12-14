@@ -1,0 +1,44 @@
+<section id="playground" class="p2 v nd k-idcard k-playground">
+<div class="head">
+<p class="eyebrow">Darwin · step 2 of 3 · the console</p>
+<h2>Darwin console</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="idc-top">
+<div class="idc-who rise" style="--i:0;">
+<span class="ico"><x-icon name="PaperPlane"></x-icon></span>
+<p class="like"><em>Postman</em>, but inside the Mendix app.</p>
+<p class="what">Try any Darwin call: pick it, the fields are filled in, sign-in is done for you.</p>
+</div>
+<div class="idc-shot rise drc" style="--i:1;">
+<div class="req"><p class="lbl">Request</p>
+<p class="fld">Get a folder or document <span>▾</span></p>
+<p class="fld mono"><b>GET</b> …/v2/nodes/<em>2000</em></p>
+<p class="ok">✓ Signed in for you</p>
+<p class="send">Send</p></div>
+<div class="go">→</div>
+<div class="res"><p class="lbl">Answer</p>
+<p class="st"><b>200 OK</b> 16 ms</p>
+<pre>{
+  "id": 2000,
+  "container_size": 17,
+  "description": "Mock Darwin root"
+}</pre></div>
+<p class="cap">Illustration · the live console is next</p></div>
+</div>
+<div class="ba rise" style="--i:2;">
+<div class="bf"><b>Before</b><p>To try one Darwin call: find the docs, fetch a sign-in ticket by hand, build the request elsewhere.</p></div>
+<div class="arr">→</div>
+<div class="af"><b>After</b><p>Pick one of 350 operations, press Send, read the answer.</p></div>
+</div>
+<div class="facts4 rise" style="--i:3;">
+<div><b>Who uses it</b><span>Developers</span></div>
+<div><b>Where it runs</b><span>Inside the Mendix app</span></div>
+<div><b>Built with</b><span>Claude Code + mxcli</span></div>
+<div class="num"><b>Key number</b><span>350</span> <span style="font-size:22px;font-weight:500;color:#5A6684">operations</span></div>
+</div>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Step 2: with the mock running, the console proves the connection works (sign-in, addresses, answers) before we write any feature. Developer tool only: it stores the sign-in credentials as plain text.</aside>
+</section>

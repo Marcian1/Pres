@@ -1,0 +1,594 @@
+[
+  {
+    "id": "cc-setup",
+    "text": "We really want to stuff this presentation with as many as possible interesting and useful details, that are easy to explain and easy to remember. SO make more slides with important things to mention but summarize and simplify at the same time\n\nLet's add more details about how claude should be set with mxcli, in general, don't go concrete and remove unnecessary information"
+  },
+  {
+    "id": "logfiles-built",
+    "text": "here I don't understand the notes below I don't know if it would make sense to add additional notes, that simply explain the functionality and refernce actual key microflows in the module and what they do"
+  },
+  {
+    "id": "resmon-built",
+    "text": "here I don't understand the notes below I don't know if it would make sense to add additional notes, that simply explain the functionality and refernce actual key microflows in the module and what they do"
+  },
+  {
+    "id": "flowscope-built",
+    "text": "here I don't understand the notes below I don't know if it would make sense to add additional notes, that simply explain the functionality and refernce actual key microflows in the module and what they do"
+  },
+  {
+    "id": "connector-built",
+    "text": "here I don't understand the notes below I don't know if it would make sense to add additional notes, that simply explain the functionality and refernce actual key microflows in the module and what they do\n\nKeep it simple though"
+  },
+  {
+    "id": "playground-built",
+    "text": "here I don't understand the notes below I don't know if it would make sense to add additional notes, that simply explain the functionality and refernce actual key microflows in the module and what they do\n\nKeep it simple though"
+  },
+  {
+    "id": "mockserver-built",
+    "text": "here I don't understand the notes below I don't know if it would make sense to add additional notes, that simply explain the functionality and refernce actual key microflows in the module and what they do\n\nKeep it simple though"
+  },
+  {
+    "id": "demo1",
+    "text": "I think before the demo we need more details about each module in particular in terms of what it represents, why is it useful and how it was built. WE need as many details as possible about each module explained super briefly and simply."
+  },
+  {
+    "id": "cp-setup",
+    "text": "Same as for claude code + mxcli, more details but explained simply and briefly. give details about it"
+  },
+  {
+    "id": "tests",
+    "text": "same, more details about how these have been built, simply explained and briefly"
+  },
+  {
+    "id": "cleio",
+    "text": "again, same pattern applies, we need more details overy why is it useful, what it represents and how it was built"
+  },
+  {
+    "id": "mockserver-built",
+    "text": "here we should be able to point or show which API spec and mention that it's publically avaialble in the content server\n\nHere we shouldnt specify flows cause it s non intuitive we should specifiy what technology was it used, and how it works very simply cause no one know that technology and how it was implement  but it should be slightly technical"
+  },
+  {
+    "id": "d-mxcli",
+    "text": "I think we should have some sort of a demo slide before this for MAIA"
+  },
+  {
+    "id": "d-concord",
+    "text": "another demo slide before this about mxcli"
+  },
+  {
+    "id": "matrix",
+    "text": "mention either here or before or after that I did ask claude to do an experiment with all 3 on my personal computer to compare them and I am now showing the result of that experiment"
+  },
+  {
+    "id": "concord-run",
+    "text": "what does it mean here that works but check every answer? "
+  },
+  {
+    "id": "reading",
+    "text": "here maybe we should mention why mxcli is cheaper than concord, and put there concorde with studio pro server "
+  },
+  {
+    "id": "rep-traps",
+    "text": "I think everywhere in the app we shuld lookmention concord near studio pro server (maybe mcp server to clarifiy)"
+  },
+  {
+    "id": "cp-setup",
+    "text": "can we mention what these are in more details or are there presentation notes for this? I would like to show what they contain and why are these useful"
+  },
+  {
+    "id": "cover",
+    "text": "make presenter name = Marcian"
+  },
+  {
+    "id": "agenda",
+    "text": "here 2 and 3 should be switched I think since in the real next slides we already have the swithced"
+  },
+  {
+    "id": "maia-versions",
+    "text": "maybe a demo slide after this so I can show them MAIA"
+  },
+  {
+    "id": "mxcli-commands",
+    "text": "maybe here we should do an additional slide with like a gif or something where some of these commands are executed and we can see output for a dummy demo app, we can reuse our demo apps for concord vs cli maybe, idk, deiced what's better"
+  },
+  {
+    "id": "rep-traps",
+    "text": "same here, check studio pro server - concored wording forever"
+  },
+  {
+    "id": "part2",
+    "text": "again here we should go to copilot topics first, like atlas light + darwin + all dawrin components"
+  },
+  {
+    "id": "ut-how",
+    "text": "could we even show some atlas light examples of unit tests? maybe pick soething that you think fits like a easy to read & understand test example"
+  },
+  {
+    "id": "pw-how",
+    "text": "maybe we can also inspect a simple test in atlas light, just so we can see some small stuff and understand it, it helps visually"
+  },
+  {
+    "id": "pw-tricks",
+    "text": "more details about these cards, that would cover and explain them fully"
+  },
+  {
+    "id": "cleio",
+    "text": "maybe even here try to mention the mock server, but switch the oerder with darwin modules & funcitonaltiy, so first we should look into that and then we should present the dossiers"
+  },
+  {
+    "id": "mxcli-commands",
+    "text": "maybe here we should do an additional slide with like a gif or something where some of these commands are executed and we can see output for a dummy demo app, we can reuse our demo apps for concord vs cli maybe, idk, deiced what;'s better"
+  },
+  {
+    "id": "concord-setup",
+    "text": "because here we cannot use the demo since concord doesn't work on my company laptop maybe it's a good idea to again show some gifs, maybe from thei nternet or maybe to run it locally and draw some gifs from there and show how it works or some sort of a clip or something like that"
+  },
+  {
+    "id": "cp-setup",
+    "text": "maybe we should make it even more visual and make a slide for each where we also show some sort of a gif or a picture with folders and their content. THe thing is that this is diffcult to imagine maybe we could keep the next slides. \n\nI also want to make it easier for me to present."
+  },
+  {
+    "id": "ut-example",
+    "text": "I meant a microflow visualisation of the unti test here. THat would be better than pure code"
+  },
+  {
+    "id": "pw-example",
+    "text": "same here, maybe a microflow visualization would be better"
+  },
+  {
+    "id": "connector",
+    "text": "here the title should be darwin connector custom on top of the actual module maybe"
+  },
+  {
+    "id": "connector-built",
+    "text": "same here"
+  },
+  {
+    "id": "mockserver-built",
+    "text": "maybe here to also see some picture or gif over how it looks like and works just like we were to do a demo, maybe we can replace demos with things like this and make it easier to present. GIFs help to show up functionality"
+  },
+  {
+    "id": "cp-skills",
+    "text": "do the same, help us visualize these 3, it 's a lot easier and better, it was very nicely done on these previous slides"
+  },
+  {
+    "id": "pw-example",
+    "text": "no where we should show some playwright itself not force it be a microflow, I don't like this, this is not representative for playwright testing, maybe we should show screenshots of a simple test running, or better GIF and some code blocks"
+  },
+  {
+    "id": "pw-tricks",
+    "text": "how is the seed workin? I think it's needed as a details, like how?"
+  },
+  {
+    "id": "mockserver-demo",
+    "text": "The image is difficult to see, make it bigger or zoom in some places, make more images / or more GIFs if it helps. This should replace the demo that I was supposed to do whihc is time consuming and takes a lot of effort, give as much details on as mayn slides as you need"
+  },
+  {
+    "id": "cleio-index",
+    "text": "Let's replace this entiere CLEIO slide set with actual GIFs of demo + technical details over how it was achieved. This patter of having 6 big cards with connections seems a bit difficult to grasp, make it visual and add some text simple explenations for it"
+  },
+  {
+    "id": "concord-how",
+    "text": "I would like to have something visual here as well, like a gif for how concord works please"
+  },
+  {
+    "id": "concord-setup",
+    "text": "maybe the visual part of this like a gif or something like that"
+  },
+  {
+    "id": "pw-run",
+    "text": "can we also see it running like click by click through the app? in a new gif?"
+  },
+  {
+    "id": "pw-tricks",
+    "text": "this looks cramped"
+  },
+  {
+    "id": "connector",
+    "text": "Do the same for this as for Cleio, gather details and show gifs, pictures, of it working"
+  },
+  {
+    "id": "mockserver-demo",
+    "text": "Do the same for this as for Cleio, gather details and show gifs, pictures, of it working"
+  },
+  {
+    "id": "cleio-test",
+    "text": "remove this, we will not present thsi entire pretend aws on the laptop please, we will not do such a thing"
+  },
+  {
+    "id": "logfiles",
+    "text": "do the same as for dossier"
+  },
+  {
+    "id": "resmon",
+    "text": "make some gifs for all these claude + mxcli demos, for all 3 modules and show it properly in the presentation"
+  },
+  {
+    "id": "part4",
+    "text": "please make everything int his presentation light mdoe, I don't want any dark mode difficult to see slides, make it purely light mode and make it look good"
+  },
+  {
+    "id": "demo-maia",
+    "text": "here don't mention steps, just metnion that we re going to do a small demo"
+  },
+  {
+    "id": "demo-mxcli",
+    "text": "same here, don't mention steps just that we're going to do a demo"
+  },
+  {
+    "id": "concord-live",
+    "text": "I meant a real snapshot of a gif from a real studio pro editor, not these gifs"
+  },
+  {
+    "id": "concord-setup",
+    "text": "I don't think we need this, we can remove this slide"
+  },
+  {
+    "id": "rep-score",
+    "text": "can you also mention here in a not what 1 means and what agend triven means"
+  },
+  {
+    "id": "reading",
+    "text": "make sure the comparison text below is not cramped meybe remove it completely for making it easier if it maes sesn also the slide number seems cramped by the cards"
+  },
+  {
+    "id": "cp-setup",
+    "text": "same, this seems like a pattern lets do something about cramped spaces on all slides, the github copilot text below may not be necessary"
+  },
+  {
+    "id": "connector-built",
+    "text": "let's maybe remove all teh flow names since these are not relevant but keep the technical details yet make them more linekd to the actual UI"
+  },
+  {
+    "id": "resmon-demo",
+    "text": "for charst we should make sure we allow the user to see all available charts, the threads and memory and gc is not relevent it can be removed from the gif"
+  },
+  {
+    "id": "demo-maia",
+    "text": "not sure if it's correct, since we're going to build a module in an app,"
+  },
+  {
+    "id": "demo-maia",
+    "text": "not sure if it's correct, since we're going to build a module in an app"
+  },
+  {
+    "id": "demo-mxcli",
+    "text": "same here, we're not building a live app we're building a module inside an app"
+  },
+  {
+    "id": "concord-can",
+    "text": "for concord we don't have a demo so I thought  we could do like a gif with how it looks like in studio pro briefly and how it works"
+  },
+  {
+    "id": "cp-setup",
+    "text": "maybe a bit more space under the title, here"
+  },
+  {
+    "id": "connector-built",
+    "text": "could we also show gifs here over how it works, I think people would be interested about this visually"
+  },
+  {
+    "id": "mockserver-built",
+    "text": "can you put a link to that content server so I can click and open it during presentation"
+  },
+  {
+    "id": "cleio-what",
+    "text": "Here can we make a gifs or make it dynamic and see a test sequence clearly? only for tickets and for the actual CLEIO RAG Search"
+  },
+  {
+    "id": "mockserver-built",
+    "text": "remove our mock live since I am not going to do that"
+  },
+  {
+    "id": "connector",
+    "text": "can we have it like a clip here? where we actually see it running in slow mode, does that make sense?"
+  },
+  {
+    "id": "connector-demo",
+    "text": "I think here it may be worth teh real clip, this may be a lot better than showing gifs in sequence"
+  },
+  {
+    "id": "connector-demo",
+    "text": "should we maybe make the clip bigger and make a small demo like this and get more of the screen just like we would do normally and afterwards, after we have showed it and how it s working to explain how it works with pictures\n\nMaybe even before explaining how it works to justify the need and the utility of such a module so a separate slide with reasons why it s useful\n\nFirst show, then reasons over why it's useful then explain some parts and how they work and how these were modeled technically. for this darwin connector custom first, let's just focus on this"
+  },
+  {
+    "id": "connector-why",
+    "text": "let's make this look better please the title is not visible."
+  },
+  {
+    "id": "connector-how",
+    "text": "66 followed by 68 seems like a good pattern, first we see a small demo then we see how it was built, later how it was modeled if it makes sense"
+  },
+  {
+    "id": "connector",
+    "text": "Do the same as for the folder + permissions, film a bit of the main functions as a demo and explain why it's necessary and how it was implemented"
+  },
+  {
+    "id": "connector-demo",
+    "text": "I think there's more to show than just the create folders, we can pick permissions settings for folders for groups, add it as a new set of slides in the same pattern next to the show folder"
+  },
+  {
+    "id": "tickets-demo",
+    "text": "can you please present the tickets dataset for a few seconds as well here? then ask the question and then show the reuslts"
+  },
+  {
+    "id": "bedrock-arch",
+    "text": "here remove the \"or the local stand in message\""
+  },
+  {
+    "id": "demo2",
+    "text": "remove this here, I don't think I will do this if we base our slides on clips"
+  },
+  {
+    "id": "p3-route",
+    "text": "remove demo from here I may not do it any longer since we will use clips"
+  },
+  {
+    "id": "logfiles-why",
+    "text": "give some reasons why this module and not the platform support logging module from mendix, somebody willl ask this"
+  },
+  {
+    "id": "resmon-demo",
+    "text": "for this clip stay more time on the overview page  play with each chart, this is most relevant for the audience"
+  },
+  {
+    "id": "flowscope-demo",
+    "text": "why does home appears mid demo, please redo this, there's something wrong after 2-3 seconds. please make it smooth"
+  },
+  {
+    "id": "flowscope-built",
+    "text": "metnion here that it's inspired from the nanoprofiler marketplace module "
+  },
+  {
+    "id": "demo1",
+    "text": "remove this since we re not oging to demo it like this"
+  },
+  {
+    "id": "demo2",
+    "text": "remove this as well"
+  },
+  {
+    "id": "cleio",
+    "text": " remove backup slides at the end and unnecessary slides"
+  },
+  {
+    "id": "hub",
+    "text": "here let's put tickets for cleio not dossiers"
+  },
+  {
+    "id": "concord-how",
+    "text": "do some research here and mention if we can connect it with aws bedrock"
+  },
+  {
+    "id": "reading",
+    "text": "maybe here try to point why concord took so much tokens and why mcli took so less, the audience would be curious about the difference, also metion something about MAIA measurements in general and what they mean nad try to assume something"
+  },
+  {
+    "id": "rep-traps",
+    "text": "this slide is slightly more difficult ot understand,  make it more clear and easier to udnerstand about what can go wrong with all 3 methods"
+  },
+  {
+    "id": "p2-route",
+    "text": "Let's maybe add a step and the assocaited slides, I ve used the AI to build reports for atlas light, mention the reports briefly per module, maybe even show the reports or pictures from them with the most relevant and easy to understand parts of it. Also mention bughunt, UI issues reports"
+  },
+  {
+    "id": "concord-demo",
+    "text": "here maybe we should do a clip as well, these pictures are not as good as a recording"
+  },
+  {
+    "id": "cp-example",
+    "text": "Maybe here related to test we should respect the same patter of what these are, why are they important and how these were achieved, So we could reuse sildes, maybe remove this first one but it should follow the pattern"
+  },
+  {
+    "id": "cleio-search",
+    "text": "does it make sense to also present dossiers if  we present the aws custom module wiht tickets? isn't it the same"
+  },
+  {
+    "id": "part2",
+    "text": "Before this starts, let's start metnioning what we intend to do as a plan for the near future. I want to do an analysis over application logs in order to determine issues / errors and fix them. SAme for studio pro warnings in a separate slide and deprecations. Same for studio pro best practices tool in a separate slide. For each topic we need represenative pictures or clips decide what makes more sense"
+  },
+  {
+    "id": "connector-model",
+    "text": "I"
+  },
+  {
+    "id": "part2",
+    "text": "Before this starts, let's start metnioning what we intend to do as a plan for the near future. \n\nI want to do an analysis over application logs in order to determine issues / errors and fix them \n\nSAme for studio pro warnings in a separate slide and deprecations\n\nSame for studio pro best practices tool in a separate slide \n\nFor each topic we need represenative pictures or clips decide what makes more sense"
+  },
+  {
+    "id": "logfiles-built",
+    "text": "Why is search so fast, what's the easy to explain tech implementation for that that makes it fast, put is as a note"
+  },
+  {
+    "id": "resmon-demo",
+    "text": "could we perform some click and fully zoom on the clips? somehow? it should look okay and keep presentation mode, can we apply this to all clips?  do it only for one clip first, show me and then I will let you know if we should apply it for all"
+  },
+  {
+    "id": "pw-watch",
+    "text": "Can we also add a slide with a visual run of that particular playwright test in slow motion I think the audience would love to see that"
+  },
+  {
+    "id": "resmon-why",
+    "text": "Maybe also justify why we didn't want to use datadog yet, or what would the advantages be"
+  },
+  {
+    "id": "flowscope-why",
+    "text": "Justify some advantages against the nanoprofiler marketplace tool and why this is better"
+  },
+  {
+    "id": "flowscope-built",
+    "text": "Mention why is it performant and relaible for the mendix app and won't break the app maybe in a separate slide, explain as simple as possible"
+  },
+  {
+    "id": "agenda",
+    "text": "here remove with demo from claude code + mxcli we're not going to demo claude code"
+  },
+  {
+    "id": "sysmap",
+    "text": "maybe here mention robot - user taests (somehow sound odd, maybe UI or playwright tests)"
+  },
+  {
+    "id": "mxcli",
+    "text": "add a note about what does mpr mean as an acronym if it means somehting"
+  },
+  {
+    "id": "concord-how",
+    "text": "mention that the concord extension is blocked by company security policy,"
+  },
+  {
+    "id": "reading",
+    "text": "add a bit more sentences for the mxcli short text both ways, I don't seem to understand it easily"
+  },
+  {
+    "id": "cp-instr",
+    "text": "same here, a clearer examples with comments so it;s easy to visualize and understand"
+  },
+  {
+    "id": "cp-applyto",
+    "text": "can we havea better example to make it easier to understand, something concrete"
+  },
+  {
+    "id": "resmon-vs",
+    "text": "let's delete this for now,  I don't think it makes sense"
+  },
+  {
+    "id": "lessons",
+    "text": "make this a lot clearer and a lot easier to read visualize and understand"
+  },
+  {
+    "id": "ut-example",
+    "text": "could we put this example at the end of the unit tests presentation, seems like an example for the last slide about unit testing"
+  },
+  {
+    "id": "pw-slow",
+    "text": "maybe add some details here with some explanation over how this run was possible in slow motion, what commadn did we use"
+  },
+  {
+    "id": "pw-how",
+    "text": "does this make sense, is data created by test or seeded? I think seeded, please review this slide"
+  },
+  {
+    "id": "pw-seed",
+    "text": "maybe we should also add some deatils about the playwright setup related to how 3 workers were set in paralel? cause that saves time\nINitally tests were running for 40 - 60 minutes"
+  },
+  {
+    "id": "reports-modules",
+    "text": "remove the consultations line, the last line"
+  },
+  {
+    "id": "reports-audit",
+    "text": "I would like to zoom in on these pictures to see them better"
+  },
+  {
+    "id": "mock-demo",
+    "text": "can you update this, we've added permissions and what not"
+  },
+  {
+    "id": "mock-fail",
+    "text": "I think we can remov this one  i don't really se the urpose"
+  },
+  {
+    "id": "mock-lat",
+    "text": "maybe even this one should be removed"
+  },
+  {
+    "id": "cp-agents",
+    "text": "maybe next on this setup slides is to add one related to commands and other really good to know lessons, don't put many, but enumarete and explain simply some really good to know things"
+  },
+  {
+    "id": "playground",
+    "text": "this screenshot looks bad, either make a different one or give up screenshot and build an image yourself or something like this"
+  },
+  {
+    "id": "bedrock-demo",
+    "text": "Brilliant, do this for all slides, make the clip tools the same, so I can stop the recording and move thorugh the timeline"
+  },
+  {
+    "id": "bedrock-how",
+    "text": "these pictures look a bit bad, make we should make better screenshots or give up screenshots at all and do some other images."
+  },
+  {
+    "id": "lessons",
+    "text": "I don't understand this part data leaves your laptop, check what the client allows\n\nLets remove it or replace it with something simple to understand"
+  },
+  {
+    "id": "news-good",
+    "text": "remove these last two slides"
+  },
+  {
+    "id": "news-upgrade",
+    "text": "and this one, please replace with the good news related with the fact that mxcli may become an officially supported tool by mendix\n\n Please focuso n this"
+  },
+  {
+    "id": "thanks",
+    "text": "add another slide after this ones to spark discussions about AI, and the future, let the audience brainstorm and try to predict where this is heading"
+  },
+  {
+    "id": "concord-run",
+    "text": "make it somehow a lot more clear that it's characters we're talking about and not end tokens"
+  },
+  {
+    "id": "cp-folders",
+    "text": "real folders from our demo app ... remove this message this eems like an instructuive message for me the presenter"
+  },
+  {
+    "id": "cp-skills",
+    "text": "again please remove all the message that are instructions for the presenter like htis one real files from the dome ... bla bla"
+  },
+  {
+    "id": "reports-audit",
+    "text": "for reports, expecially if the reports are one pagers or html apps, could we really put the filesi n the project and somehow when I click to zoom, or open them to be able to scroll down adn see information \n\nDo the same for all the places where reports are used, or html files are screenshoted"
+  },
+  {
+    "id": "news-mxcli",
+    "text": "maybe we should also add the link to where this is being confirmed, like a reference citation"
+  },
+  {
+    "id": "ai-news",
+    "text": "also mention claude opus and make like a comparison"
+  },
+  {
+    "id": "future-now",
+    "text": "can we give a bit more details for each, interesting details and references like links for a more detailed read\n\nAlso cna you build a different slide wiht what it's predicted to happen, mention more predicitons sience fiction that poeple expect, mention how AI could play video games independenly better than humas\n\nMention also the func fact about xbox that you could build games with AI "
+  },
+  {
+    "id": "future-pred",
+    "text": "what half of all voters mean? "
+  },
+  {
+    "id": "future-check",
+    "text": "remove this"
+  },
+  {
+    "id": "future-vote",
+    "text": "this slide is quite stupid, I think all of this happens already\n\nRemove this"
+  },
+  {
+    "id": "discuss",
+    "text": "I think we can remove this"
+  },
+  {
+    "id": "reports",
+    "text": "Before this let's make a slide to pause and discuss about about what happened by asking the audience what they think and how they feel about it"
+  },
+  {
+    "id": "darwin",
+    "text": "let's pause before this slide again with another slide asking for question and sparking a bit the conversation?"
+  },
+  {
+    "id": "features",
+    "text": "remove this slide"
+  },
+  {
+    "id": "next-plan",
+    "text": "before this slide let's make another pause as a slide to discuss"
+  },
+  {
+    "id": "next-logs",
+    "text": "can we put these things we plan to do sets of slides after the reports for bugs and ui issues and so on? i think it's a better fit"
+  },
+  {
+    "id": "deck-built",
+    "text": "remove the privacy checks please kepp the rest or add something new that comes to your mind"
+  }
+]

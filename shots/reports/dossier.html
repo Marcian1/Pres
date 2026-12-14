@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier module audit</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5b6675;--line:#dfe3e9;--crit:#b42318;--high:#d9480f;--med:#b7791f;--low:#2f6f9f;--ok:#2b7a4b;--code:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 10px}h3{font-size:16px;margin:0}
+.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.card>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.card>summary::-webkit-details-marker{display:none}
+.card .body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.id{font-weight:700;min-width:34px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.crit{color:var(--crit)}.high{color:var(--high)}.med{color:var(--med)}.low{color:var(--low)}.ok{color:var(--ok)}
+.ver{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.ttl{flex:1;min-width:200px;font-weight:600}
+dl{margin:10px 0 0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+dt{color:var(--mut);font-size:13px}dd{margin:0;min-width:0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-word}
+pre{background:var(--code);padding:8px 10px;border-radius:6px;font-size:13px;overflow-x:auto;margin:6px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.tw{overflow-x:auto}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--med);border-radius:8px;padding:10px 14px;margin:12px 0}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.filters button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 14px;cursor:pointer}.filters button.on{background:var(--ink);color:var(--bg)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Dossier module audit</h1>
+<p class="sub">Atlas Light · Mendix 11.12.5 · audited 28 Nov 2026 · module <code>Dossier</code> (112 microflows incl. 21 unit-test flows, 4 nanoflows, 2 pages, 3 snippets, 7 entities, 6 enumerations). A dossier is the shared core record behind every agenda item, X-file and consultation (title, reference, UUID, family, follow-ups); the module also owns the <b>Action points</b> overview.</p>
+
+<div class="grid">
+  <div class="stat"><b class="ok" id="cDone">0</b><span>Completed</span></div>
+  <div class="stat"><b class="crit" id="cOpen">0</b><span>Incomplete</span></div>
+  <div class="stat"><b class="crit">0</b><span>Critical</span></div>
+  <div class="stat"><b class="high">4</b><span>High</span></div>
+  <div class="stat"><b class="med">4</b><span>Medium</span></div>
+  <div class="stat"><b class="low">12</b><span>Low</span></div>
+  <div class="stat"><b class="ok">9</b><span>Checked, not a bug</span></div>
+</div>
+
+<h2>How this was checked</h2>
+<ul>
+<li><b>Static review</b>: every Dossier microflow, nanoflow, page and snippet was read in full (<code>mxcli</code> MDL), plus the access rules of all 7 entities, the user-role → module-role mapping, and the callers in Agenda, WrittenProcedure, Consultations, Linking, Meeting and DatabaseExport that pass data into the module. Each flow was classified as live or unreachable with the reachability analysis of the AL-63 cleanup.</li>
+<li><b>Database checks</b>: read-only SQL on the local <code>atlas-light</code> database (108,264 dossiers, 6,754 follow-ups).</li>
+<li><b>Runtime tests</b>: the running app as <code>test_rw</code> (ReadWrite, member of MOC only). Security findings were checked through the client API (which members the session may read and write, calling actions the way page buttons do), through the deep links (<code>/link/OpenTreeItem</code>, <code>/link/FamilyTree</code>, <code>/link/FamilyHistory</code>) with dossiers of other committees, and with two small writes on a MOC <i>test</i> X-file that were reverted (see Test changes). Every vulnerability below was double-checked with a control (the same call on a record the user may legitimately read, or the same record through normal access). Badges:
+  <ul>
+  <li><span class="badge ok">Reproduced</span>: I saw it happen in the app.</li>
+  <li><span class="badge med">Data-confirmed</span>: the wrong values are in the database today.</li>
+  <li><span class="badge med">Code-confirmed</span>: the code path is unambiguous, but I did not click through it.</li>
+  </ul>
+</li>
+<li><b>Test changes</b>: nothing in the project model. Data, all on the MOC test X-file "AL88 selection test" (<code>A-53198770954176070</code>) and all reverted: its title was set to a harmless script-marker for S2 and put back; its empty <code>Reference</code> was set to <code>AUDIT-S1-FORGED</code> for S3 and reset to NULL by SQL. Side effects left: its "last changed" stamp (now <code>test_rw</code>, 28-11-2026) and possibly its search-index entry until the next save. The Action points page's session-only filter object was changed (S4/B1); it disappears with the session.</li>
+</ul>
+
+<h2>Summary</h2>
+<p class="filters"><button data-f="all" class="on">All</button> <button data-f="done">Completed</button> <button data-f="open">Incomplete</button></p>
+<div class="tw"><table>
+<tr><th>ID</th><th>Sev.</th><th>Issue</th><th>Status</th></tr>
+<tr data-state="open"><td>S1</td><td class="high">High</td><td>The family-tree deep link shows the titles and references of any committee's dossiers to any logged-in user; dossier UUIDs are guessable</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>S2</td><td class="high">High</td><td>Stored script injection (XSS): item / X-file titles are written raw into the family-tree page</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>S3</td><td class="high">High</td><td>ReadWrite users may write a dossier's reference, UUID, cancel flag, creator, body and family, and every field of a follow-up</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>S4</td><td class="med">Medium</td><td>The Action points query bypasses entity access and filters only on the follow-up's body, not on the item it points to</td><td>Code-confirmed + data &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>S5&ndash;S7</td><td class="low">Low</td><td>Empty page shells for other committees' dossiers, consultation dossiers not readable for ReadOnly, a dead restore flow still callable by FA (see table)</td><td><span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B1</td><td class="high">High</td><td>The action-point export to the reporting database always exports nothing (query fails; failure logged only at INFO)</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B2</td><td class="med">Medium</td><td>ReadWrite users cannot page through Action points: the pager flows are granted to ReadOnly only</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B3</td><td class="med">Medium</td><td>106,207 migrated dossiers and 6,747 of 6,754 follow-ups have no body, so no normal user can see them</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B4</td><td class="med">Medium</td><td>"Responsible member(s)": the picker offers members the save validation then rejects</td><td>Code-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B5&ndash;B13</td><td class="low">Low</td><td>Low severity and hygiene (see table)</td><td><span class="badge crit">Incomplete</span></td></tr>
+</table></div>
+
+<h2>Security</h2>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">S1</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ttl">Family-tree deep link shows any committee's dossiers to any logged-in user</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>Deep link <code>/link/FamilyTree/&lt;UUID&gt;</code> → <code>AppAdministration.DL_Dossier_ShowFamilyGraph</code> retrieves the dossier by UUID and calls <code>Dossier.SUB_Dossier_ShowFamilyGraph</code>. Both run without entity access and check no committee. The flow builds the tree <b>on the server</b> from every family member (reference, title, body colours) and stores it as HTML text in the non-persistent <code>Linking.FamilyTreeHelper</code>, which every role may read. Entity access on <code>Dossier</code> is therefore never asked.<br>
+Dossier UUIDs are not secret: <code>ACR_Dossier_CreateUUID</code> sets <code>UUID = 'A-' + getGUID(dossier)</code>, i.e. the internal object id, which is sequential (e.g. <code>A-53198770954176070</code> = object id 53198770954176070).</dd>
+<dt>Evidence</dt><dd>As <code>test_rw</code> (member of MOC only). Control: <code>mx.data.get</code> of dossier <code>A-53198770936072694</code> (EB, migrated, no body) returns 0 rows. Then <code>/link/FamilyTree/A-53198770936072694</code> opened "EB/98/1/3 Family tree" showing the whole family:
+<pre>EB/98/1/3
+[A] 65 - 2855497836
+[W] Distribution of responsibilities between board members.
+[A] 35 - 2823687937
+[A] 23 - 514268328 ...</pre>
+The same links (<code>/link/OpenTreeItem</code>, <code>/link/FamilyHistory</code>) for another committee's X-file open only an empty page shell (S5). No family mixes committees today, so the leak needs the deep link; normal navigation does not show it.</dd>
+<dt>Impact</dt><dd>Any authenticated user (every role, every committee) can read the references and titles of any dossier family of any committee, including the migrated CeBa history (titles of board and committee items). Because the UUID is the sequential object id, they can be enumerated by counting up or down from an id they already know. The tree links also reveal the neighbouring UUIDs.</dd>
+<dt>Fix</dt><dd>In <code>DL_Dossier_ShowFamilyGraph</code>, <code>DL_Dossier_Open</code>, <code>DL_Dossier_FamilyHistory_Open</code> (and <code>ACT_FollowUpHelperEdit</code>, which also opens by UUID): retrieve the dossier <i>with</i> the current user's body condition (<code>[Dossier.Dossier_Body/…/Organisation.Persons_Account = '[%CurrentUser%]']</code>) and show "not found" otherwise. In <code>SUB_Dossier_ShowFamilyGraph</code>, leave out (or anonymise) family members the user may not read. Longer term, generate UUIDs with a real random GUID (<code>CommunityCommons.RandomStrongPassword</code> / UUID v4) instead of the object id.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">S2</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ttl">Stored script injection (XSS) through item and X-file titles in the family tree</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>Dossier.SUB_Dossier_ShowFamilyGraph</code> and <code>Linking.SUB_Tree_AddChild</code> concatenate each dossier's <code>Description</code> (the item / X-file title typed by users, via <code>SUB_FamilyTree_NodeLabel</code>), <code>Reference</code> and the body colours into HTML without encoding. The page <code>Linking.FamilyTreeHelper_ShowFamily</code> renders it with nanoflow <code>NF_RenderHTML</code> → JavaScript action <code>Linking.JS_RenderHTML</code>, which does <code>target.innerHTML = htmlContent</code> with no sanitising. (The Agenda Darwin report had the same issue and was fixed with <code>HTMLEncode</code> in Agenda S2.)</dd>
+<dt>Evidence</dt><dd>As <code>test_rw</code>, the title of the MOC test X-file "AL88 selection test" was set to <code>AL88 selection test&lt;img src=x onerror="document.body.dataset.auditXss='fired'"&gt;</code> (an ordinary title change, allowed on every item form) and the family tree opened: the marker was set to "fired", one injected <code>&lt;img&gt;</code> was in the page, and the runtime log shows the browser's request for the image ("404 - file not found for file: x", 18:24:32). Title restored afterwards.</dd>
+<dt>Impact</dt><dd>Anyone who can type a title (every ReadWrite user) can run JavaScript in the browser of every user who opens that family's tree, including administrators, through a deep link they send around (S1). In that session the script can read and change everything that user may (e.g. call microflows, change other dossiers, read data of other committees the victim belongs to).</dd>
+<dt>Fix</dt><dd>Encode every value put into the tree HTML with <code>CommunityCommons.HTMLEncode</code> (title, reference, body colours; the colours also need validating as <code>#rrggbb</code>), or build the tree with text nodes in the JavaScript action (<code>textContent</code>) instead of <code>innerHTML</code>. Check the other <code>JS_RenderHTML</code> / HTML-snippet users the same way.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">S3</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ttl">ReadWrite may write system fields of every dossier and follow-up of its committee</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>Entity access of <code>Dossier.Dossier</code> for <code>Dossier.ReadWrite</code>: write on almost every member, including <code>Reference</code>, <code>UUID</code>, <code>IsCanceled</code>, <code>IsCanceledDate</code>, <code>CreateUser</code>, <code>CreateDate</code>, <code>LastChangeUser</code>, <code>Dossier_Body</code>, <code>Dossier_FullFamily</code>, <code>Migration_Dossier</code>. <code>Dossier.FollowUp</code>: <code>create, read *, write *</code> for ReadWrite. <code>Dossier.FunctionAdministrator</code> may also write <code>IsCanceled</code>, <code>Dossier_Body</code> and the reference helpers.</dd>
+<dt>Evidence</dt><dd>As <code>test_rw</code>, <code>mx.data.get</code> of dossier <code>MOC/26/2/01</code> and of a MOC follow-up; members the session may write:
+<pre>Dossier   Reference, UUID, IsCanceled, IsCanceledDate, CreateUser, CreateDate,
+          LastChangeUser, Description, Dossier_Body, Dossier_FullFamily, Dossier_Composition
+FollowUp  Description, IsCanceled, isCanceledDate, DEP_Status, hasFollowUp,
+          requiresActionDossier, FollowUp_Body, FollowUp_Origin_Dossier,
+          FollowUp_Action_Dossier, FollowUp_FollowUpType</pre>
+Double-checked with a real write: from the console, <code>Reference</code> of the MOC test X-file (empty) was set to <code>AUDIT-S1-FORGED</code> and committed with <code>mx.data.commit</code>; the database held the forged value (reset to NULL afterwards). Body: the session can read only its own body (MOC), so it cannot move a dossier to another committee, but it can <b>clear</b> it.</dd>
+<dt>Impact</dt><dd>From the browser console, without any page, a normal user can: forge or blank the official reference (<code>MOC/26/…</code>), change the UUID that deep links and the family tree open by (<code>DL_Dossier_Open</code> retrieves by UUID), mark an item or X-file cancelled (it then drops out of agendas, overviews and exports, and the nightly purge deletes it after 60 days), clear the body (the dossier then disappears for everyone except tech admins), detach it from its family, rewrite the audit fields, or re-point, cancel or re-type any action point.</dd>
+<dt>Fix</dt><dd>Same pattern as Meeting S2: give ReadWrite write access only to what the item / X-file / consultation forms edit (<code>Description</code>, <code>Comment</code>, <code>DocumentDescription</code>, <code>Outcome</code>, <code>Dossier_Composition</code>, member and business-area selections), and make <code>Reference</code>, <code>UUID</code>, <code>IsCanceled*</code>, <code>Create*</code>, <code>LastChange*</code>, <code>Dossier_Body</code>, <code>Dossier_FullFamily</code>, <code>Migration_*</code> read-only (microflows still write them). On <code>FollowUp</code> keep <code>Description</code> and <code>FollowUp_FollowUpType</code> writable, the rest read-only. Re-test: <code>m.set('Reference','x'); mx.data.commit</code> must answer "read only member".</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">S4</span><span class="badge med">Medium</span><span class="ver">Code-confirmed + data</span><span class="badge crit">Incomplete</span><span class="ttl">Action points query runs without entity access and checks only the follow-up's body</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_FollowUPFilter_Apply_OQL</code> builds an OQL string and runs it with <code>OQL.ExecuteOQLStatement</code> (no entity access). The only row restriction is added by <code>SUB_FollowUpFilter_Query_Filter</code>: <code>FollowUp_Body/Abbreviation in (&lt;my bodies&gt;)</code>. The result copies the <i>action dossier's</i> <code>Description</code>, <code>Comment</code>, <code>Reference</code> and business areas into <code>FollowUpHelper</code>, which every role may read.</dd>
+<dt>Evidence</dt><dd>1 follow-up today has a body (<code>MOC - WGFRA</code>) different from the dossier it points to (<code>MOC</code>, item "test1"): a WGFRA member who is not in MOC sees the MOC item's title and comment in Action points. The filter object itself is fully client-writable (all roles have write on all <code>FollowUpFilter</code> members); the free-text search escapes quotes, so no injection was found.</dd>
+<dt>Impact</dt><dd>Item titles and comments of another committee can be shown when a follow-up and its action item belong to different bodies (sub-structure ↔ parent).</dd>
+<dt>Fix</dt><dd>Also restrict on the action dossier's body (<code>…FollowUp_Action_Dossier/Dossier.Dossier/Dossier.Dossier_Body/Body.Body/Abbreviation in (…)</code>), or set the follow-up's body from the action dossier when the link is made.</dd>
+</dl></div></details>
+
+<h2>Bugs</h2>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">B1</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ttl">The action-point export to the reporting database always exports nothing</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>DatabaseExport.ReportActionPoint_UpdateTable</code> and <code>_Batch</code> (TechAdmin "update" button and the Devo sync event) create the filter with <code>IncludePurgatory = true</code>. That makes <code>SUB_FollowUPFilter_Apply_OQL(_CountOnly)</code> add <code>LEFT JOIN …/Purgatory.Purgatory_Dossier/Purgatory.Purgatory</code>. <b>There is no Purgatory module in Atlas Light</b> (CeBa leftover), so the OQL fails. The error handler logs only the query, at <b>INFO</b> level, and returns 0 rows.</dd>
+<dt>Evidence</dt><dd>Set <code>IncludePurgatory</code> on the Action points page's own (non-persistent) filter as <code>test_rw</code> and refreshed: runtime log <code>INFO - OQL: Something went wrong retrieving row count FollowUps</code> with the Purgatory joins. Second problem in the same path: the query always adds "only my bodies" from <code>[%CurrentUser%]</code>'s Person. The export runs as MxAdmin or in a background task, which has no Person and no bodies, so even without the Purgatory join the result would be empty.</dd>
+<dt>Impact</dt><dd>The <code>ReportActionPoint</code> table in the reporting database stays empty (or stale) without any error in the logs. Anyone reporting on action points from it gets nothing.</dd>
+<dt>Fix</dt><dd>Drop the Purgatory option (joins, CASE column, filter and sort branches). Give the export its own filter without the current-user body clause (it is a system-wide export). Log OQL failures at ERROR with <code>$latestError/Message</code>.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">B2</span><span class="badge med">Medium</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ttl">ReadWrite users cannot page through Action points</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>ActionPoints_Overview</code> shows First / Previous / Next / Last when there is more than one page (page size <code>AppAdministration.OverviewPageSize</code> = 50). The four flows <code>ACT_FollowUpFilter_FirstPage/PreviousPage/NextPage/LastPage</code> are granted to <code>Dossier.ReadOnly</code> only. User role ReadWrite carries only <code>Dossier.ReadWrite</code>.</dd>
+<dt>Evidence</dt><dd>As <code>test_rw</code>, calling the Next and Last page actions on the page's filter: "Executing action failed for security reasons: Dossier.ACT_FollowUpFilter_NextPage" (and LastPage). The filter refresh (<code>OCH_FollowUpFilter</code>) works.</dd>
+<dt>Impact</dt><dd>As soon as a committee has more than 50 matching action points, ReadWrite users (secretariats, the main users) only ever see the first 50 and get a security error on the pager.</dd>
+<dt>Fix</dt><dd>Grant the four pager flows to <code>Dossier.ReadWrite</code> as well.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B3</span><span class="badge med">Medium</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">Migrated dossiers and follow-ups have no body, so normal users never see them</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>Every ReadWrite/ReadOnly access rule on <code>Dossier</code> and <code>FollowUp</code> requires <code>Dossier_Body</code> / <code>FollowUp_Body</code> to be one of the user's bodies. The Action points query also filters on <code>FollowUp_Body</code> and, with "Only open items", on <code>DEP_Status</code> = open/purgatory.</dd>
+<dt>Evidence</dt><dd>106,211 of 108,264 dossiers have no body; 106,207 of them have no creation date and 100,426 have a migration row (CeBa history), including 33,976 X-file dossiers. 6,747 of 6,754 follow-ups have no body (created 2023&ndash;Oct 2026; every follow-up created since 11 Sep 2026 has one). 6,572 open follow-ups have an empty <code>DEP_Status</code>.</dd>
+<dt>Impact</dt><dd>The migrated history (items, X-files and their action points) is invisible to every committee user and never appears in Action points or searches that use entity access. Whether that is intended depends on AL-46 (migration, To Do).</dd>
+<dt>Fix</dt><dd>Decide with AL-46. If the history must be visible: back-fill <code>Dossier_Body</code> from the meeting / X-file body and <code>FollowUp_Body</code> from the origin dossier, and <code>DEP_Status</code> from the action dossier's <code>StatusOnAgenda</code>, in a one-off script.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B4</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">The member picker offers members that the validation then rejects</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_Dossier_Get_SelectableMemberActivity</code> (the "Responsible member(s)" picker) lists activities with <code>StartDate &lt;= relevant date</code> and <code>EndDate &gt;= relevant date</code>. <code>VAL_MemberActivities_RelevantDate</code> (run when an item or X-file is opened and saved) accepts only <code>StartDate &lt; date</code> and <code>EndDate &gt; date</code>. Business areas use the strict rule in both places.</dd>
+<dt>Impact</dt><dd>A member whose activity starts or ends exactly on the meeting / launch date can be picked, and then blocks saving with "Inactive board member(s) have been assigned".</dd>
+<dt>Fix</dt><dd>Use one rule in both places (normally inclusive: start &le; date &le; end).</dd>
+</dl></div></details>
+
+<h3 style="margin-top:28px">Low severity and hygiene</h3>
+<div class="tw"><table>
+<tr><th>ID</th><th>Issue</th><th>Detail</th></tr>
+<tr><td>S5</td><td>Other committees' dossiers open as an empty page shell</td><td><code>/link/OpenTreeItem/&lt;UUID&gt;</code> and <code>/link/FamilyHistory/&lt;UUID&gt;</code> (same missing check as S1) open the X-file / agenda-item page of another committee. Tested with WGME X-file <code>A-53198770954009678</code> and EB item <code>A-53198770936072694</code> as <code>test_rw</code>: page title and buttons appear, no field value reached the browser (checked in the responses), Delete is disabled, Move did nothing. An object id of another committee sent from the client reaches the server as empty (control: committing a readable MOC dossier updated it, the WGME one did not change). Not tested: the family-history page's "Export to Excel / Word" (<code>ExportModule.ACT_FamilyHelper_ExportToExcel</code>, <code>Linking.ACT_Family_Download_FamilyHistoryReport</code>) read the family without entity access; they were not pressed (file download). Fixed together with S1.</td></tr>
+<tr><td>S6</td><td>Consultation dossiers not readable for ReadOnly / FA</td><td>The ReadWrite rule on <code>Dossier</code> adds two paths through <code>Consultation_Dossier</code> (receiving committee, registering committee); the ReadOnly and FunctionAdministrator rules have only the body path. A ReadOnly member of a receiving committee cannot read the title of a consultation sent to it.</td></tr>
+<tr><td>S7</td><td>Dead restore flow still callable by functional admins</td><td><code>ACT_FollowUp_Restore</code> is unused (B6, B11) but still granted to <code>Dossier.FunctionAdministrator</code>, so it can be called from the browser console. It commits without entity access, so a functional admin can un-cancel any follow-up they can read although their access rule on <code>FollowUp</code> is read-only. Code-confirmed; remove the flow (AL-63 batch 2).</td></tr>
+<tr><td>B5</td><td>"Last changed" shows local time labelled UTC, and goes stale</td><td><code>BCO_Dossier_ChangeNameDate</code> writes <code>formatDateTime(now) + ' (UTC)'</code>: a change stored at 23:11 UTC reads "28-11-2026 00:11 (UTC)". Commits "without events" (renumbering, <code>SUB_FOllowUp_Delete_DepAction</code>) do not update it (rows changed at 23:11 still say 19:12). Use <code>formatDateTimeUTC</code> or <code>ChangedDate</code>.</td></tr>
+<tr><td>B6</td><td>Restoring a follow-up stamps a cancel date</td><td><code>ACT_FollowUp_Restore</code> sets <code>IsCanceled = false</code> and <code>isCanceledDate = now</code> (should clear it). The flow is unreachable today (AL-63 cleanup batch 2).</td></tr>
+<tr><td>B7</td><td>Clicking an action point can silently do nothing</td><td><code>ACT_FollowUpHelperEdit</code> retrieves the dossier by UUID (<code>first</code>, no empty check) and passes it to <code>SUB_Dossier_View</code>, which returns quietly when it is empty or neither item, X-file nor consultation. Show a message.</td></tr>
+<tr><td>B8</td><td>Opening an item adds a blank follow-up without body</td><td><code>Agenda.SUB_AgendaItem_Open</code> → <code>SUB_Dossier_CreateDefaultFollowUp</code> creates an in-memory follow-up with no body and no type whenever an item of an open meeting has none. It is committed only if the user gives it type "Decided" (<code>SUB_FollowUpOrigin_ToCommit</code>), and then has no body, so nobody can read it (B3). Set the body (as <code>ACT_Dossier_FollowUp</code> does) or drop the default row.</td></tr>
+<tr><td>B9</td><td>Deleting a follow-up returns a link nobody uses</td><td><code>ACT_FollowUp_Delete</code> returns the family <code>Link</code> between origin and action dossier, but the page buttons ignore it, so the link stays while the follow-up is cancelled. Decide whether the family link should go too; otherwise drop the return value.</td></tr>
+<tr><td>B10</td><td>CeBa leftovers in the domain model</td><td><code>CompilationChapter</code> (199 rows) and <code>SummaryProceedingChapter</code> (95 rows) are readable but used by no page; the Purgatory option (B1), business areas, <code>ENUM_Access_Level_CeBa</code>, <code>ENUM_Dossier_Type.Delegation_Exercised / Purgatory</code>, <code>ENUM_Dossier_Type_Filter</code>, <code>FollowUp_Select_ItemType_CeBa</code>, <code>DSL_FollowUp_ActionAgenda_CeBa</code>. Clean up with the AL-63 batches.</td></tr>
+<tr><td>B11</td><td>Unused flows</td><td>Unreachable: <code>ACT_Dossier_Meeting_Open</code> (rebuilt in Agenda B7 although nothing calls it), <code>ACT_Dossier_OpenPrepSpace</code>, <code>ACT_Dossier_Select_LeadBusinessArea</code>, <code>ACT_FollowUpFilter_BusinessArea</code>, <code>ACT_FollowUp_Restore</code>, <code>OCH_Dossier_Refresh</code>, <code>OCH_FollowUpFilter_Sort_BA</code>, <code>SUB_Dossier_Migrated_SetPerson</code> (all in AL-63 batch 2). Only called by unit tests: <code>VAL_Dossier_CheckAccessLevel</code>, <code>SUB_Dossier_GetRelevantOriginatedDate</code>.</td></tr>
+<tr><td>B12</td><td>Texts</td><td>Close button "Pagina sluiten" (Dutch) on <code>FollowUp_Select_ItemType_CeBa</code>; "is not link to this item" (<code>SUB_Dossier_Node_GetCreate</code>); "Deadline date is empty" shown for agenda items (<code>VAL_Dossier_BusinessArea</code>); "Follow Up Type for the selected body" although the type "Action" is found by name across all bodies (<code>ACT_Dossier_FollowUp</code>, see Masterdata B12).</td></tr>
+<tr><td>B13</td><td>Lint and logging</td><td>23 lint issues: 5 Java calls with plain rollback (<code>CONV013</code>), 4 enumeration names (<code>MPR001</code>), 2 empty containers in the member/business-area snippets, a data view outside a layout grid on <code>ActionPoints_Overview</code>, 2 flows that do not round-trip (<code>ACT_Dossier_RemoveFromFamily</code>, <code>SUB_Dossier_Node_GetCreate</code>). <code>SUB_Dossier_GetNodeList</code> (old Darwin connector, recursive up to depth 100) logs every response body at debug level.</td></tr>
+</table></div>
+
+<h2>Checked and found not to be a bug</h2>
+<div class="tw"><table>
+<tr><th>Suspicion</th><th>Result</th></tr>
+<tr><td><code>SUB_DossierList_AgendaItem_Update_ToCommit</code> re-assigns its list parameter, so the caller would not get the agenda's dossiers</td><td>Same pattern as Agenda "U1": MDL <code>set</code> on a list is a "change list → replace", which updates the caller's list. The Agenda audit tested it in the app.</td></tr>
+<tr><td>Lint: <code>ACT_Dossier_FollowUp</code> and <code>SUB_Dossier_CreateDefaultFollowUp</code> create a follow-up that is never committed</td><td>The new object reaches the page through <code>FollowUp_Origin_Dossier</code> and is committed by the item / X-file save (AL-89 tests). False positive (but see B8).</td></tr>
+<tr><td>659 groups of non-cancelled dossiers share a reference</td><td>Seeded or e2e test data: most have no creation date or belong to no agenda section, the e2e bodies use the <code>/XX</code> placeholder of numberless items. Nothing found that the app created twice. (AL-88 "reference collision on saving X-files" is still open.)</td></tr>
+<tr><td>4 X-files (Sep/Oct 2026) have no body and are invisible to their creator</td><td>Created before the body became mandatory; <code>VAL_WrittenProcedure_Save</code> now refuses a save without body.</td></tr>
+<tr><td>A ReadWrite user could move a dossier to another committee (S3)</td><td>Not from the client: the session can read only its own bodies. Clearing the body is possible (S3).</td></tr>
+<tr><td>Client-callable flows (e.g. <code>OCH_Dossier_Save</code>, <code>SUB_Dossier_View</code>, the X-file delete) act on another committee's dossier when given its object id</td><td>No: the id of an object the user may not read arrives as empty. <code>OCH_Dossier_Save</code> with the WGME dossier's id left it unchanged; the same call on a readable MOC test dossier updated it (control).</td></tr>
+<tr><td>Families that mix committees leak titles in normal navigation (S1)</td><td>None today: 0 of 17,891 families contain dossiers of more than one body.</td></tr>
+<tr><td>Duplicate or missing UUIDs (deep links and the family tree open dossiers by UUID)</td><td>0 missing, 0 duplicates among 108,264 dossiers (without S3 abuse). They are predictable though (S1).</td></tr>
+<tr><td>The free-text search on Action points is concatenated into OQL</td><td>Quotes are doubled (<code>replaceAll(…,'''','''''')</code>); the follow-up type name is concatenated unescaped but only admins can name types (Masterdata S1).</td></tr>
+</table></div>
+
+<h2>Suggested order of work</h2>
+<ol>
+<li><b>S2</b>: HTML-encode the family-tree values (or render with <code>textContent</code>): smallest change, closes the script injection.</li>
+<li><b>S1</b> (+ S5): body check in the three deep-link flows and <code>ACT_FollowUpHelperEdit</code>; leave unreadable members out of the tree. Then plan random UUIDs.</li>
+<li><b>S3</b>: make the system fields of <code>Dossier</code> and <code>FollowUp</code> read-only for ReadWrite / FunctionalAdministrator (one change script, like Meeting S2), re-test from the console.</li>
+<li><b>B2</b>: grant the four pager flows to ReadWrite (one line each).</li>
+<li><b>B1</b>: remove the Purgatory option and give the reporting export its own body-independent filter; log OQL errors at ERROR.</li>
+<li><b>S4</b> and <b>B4</b>: small, isolated query / validation fixes; <b>S7</b> goes with the AL-63 cleanup.</li>
+<li><b>B3</b>: decide with AL-46 whether the migrated history must be visible, then one back-fill script.</li>
+<li>The low items as time allows; B6, B10, B11 go with the AL-63 cleanup batches.</li>
+</ol>
+<p class="note">Limits: the Darwin calls (old connector), the family-link editing flows in Linking, the family-history exports (S5) and the DatabaseExport sync to Devo were read but not run. ReadOnly was checked in code only (<code>test_ro</code> has no Person, so it sees nothing). Other users of <code>Linking.JS_RenderHTML</code> outside the family tree were not reviewed. The 21 unit tests of the module were not run. "Code-confirmed" items should be reproduced once before the fix is merged.</p>
+</main>
+<script>
+(function(){var rows=[].slice.call(document.querySelectorAll('[data-state]'));var sum=document.querySelector('.filters').nextElementSibling;
+function c(s){return [].filter.call(sum.querySelectorAll('tr[data-state]'),function(r){return r.dataset.state==s}).length}
+document.getElementById('cDone').textContent=c('done');document.getElementById('cOpen').textContent=c('open');
+[].forEach.call(document.querySelectorAll('.filters button'),function(b){b.onclick=function(){
+[].forEach.call(document.querySelectorAll('.filters button'),function(x){x.classList.toggle('on',x===b)});
+rows.forEach(function(r){r.classList.toggle('hide',b.dataset.f!='all'&&r.dataset.state!=b.dataset.f)})}})})();
+</script>
+</body>
+</html>

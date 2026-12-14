@@ -1,0 +1,22 @@
+<section id="flowscope-built" class="p2 v nd how k-flowscope-built">
+<div class="head">
+<p class="eyebrow">FlowScope · how it was built</p>
+<h2>Two sources, joined by one ID</h2>
+</div>
+<div class="body">
+<div class="flow dia rise">
+<div class="step"><x-icon name="Chat"></x-icon><h3>Flow log</h3><p>start, steps, finish</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Search"></x-icon><h3>Database hook</h3><p>each query and its time</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Link"></x-icon><h3>Join</h3><p>same request ID</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Lightning"></x-icon><h3>Save</h3><p>on its own thread</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="CheckCircle"></x-icon><h3>Show</h3><p>grid and detail pop-up</p></div>
+</div><table class="keys rise" style="--i:1;"><tr><th>Key microflow</th><th>What it does, in plain words</th></tr><tr><td><b class="mono">ASU_FlowScope</b></td><td>At start-up: reads the settings and restores capture if it was on</td></tr><tr><td><b class="mono">SUB_EnableCapture</b></td><td>The “Turn on capture” button</td></tr><tr><td><b class="mono">ACT_ApplySettings</b></td><td>Applies a changed time limit or filter at once</td></tr><tr><td><b class="mono">SUB_DeleteOldExecutions</b></td><td>Deletes old runs, 500 at a time</td></tr></table>
+
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Credit where due: the idea comes from the NanoProfiler module on the Mendix Marketplace, which also reads the MicroflowEngine log (and skips loop bodies the same way). The measuring is Java. In one line: it notes when each step starts and ends, and which queries ran in between.</aside>
+</section>

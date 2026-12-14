@@ -1,0 +1,16 @@
+<section id="util-packaging">
+<div class="head">
+<p class="eyebrow">Packaging</p>
+<h2>From a project to a package anyone can import</h2>
+</div>
+<div class="grid2">
+<div class="code rise" style="--i:0; font-size:24px;"><span class="c"># export one module, with its Java and jars</span><br>mx create-module-package -m -l<br>&#160;&#160;-e "^(widgets|vendorlib|resources)"<br>&#160;&#160;-d exports App.mpr LogFiles<br><br><span class="c"># exports/</span><br>FlowScope.mpk&#160;&#160;ResourceMonitor.mpk<br>LogFiles.mpk&#160;&#160;&#160;DarwinPlayground.mpk</div>
+<div style="display:flex; flex-direction:column; gap:24px;">
+<p class="rise" style="--i:1;"><b>A README per package:</b> what it needs, the after-startup call, the module role, the menu item.</p>
+<p class="rise" style="--i:2;"><b>Import tested</b> into a second app and a blank Mendix 11 app.</p>
+<p class="rise" style="--i:3;"><b>Known trap:</b> widget versions differ; run "Update all widgets" after import.</p>
+</div>
+</div>
+<div class="foot"><p>Results · utility modules</p><p class="pg"></p></div>
+<aside>The assistant wrote the export commands and the READMEs, and tested the import. One lesson: importing with mx on the command line into a Mendix 11 multi-file project turned it into a single file, so import through Studio Pro and check the Git changes. Cover images for the Marketplace are in the exports folder too.</aside>
+</section>

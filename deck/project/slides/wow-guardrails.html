@@ -1,0 +1,14 @@
+<section id="wow-guardrails">
+<div class="head">
+<p class="eyebrow">Guardrails</p>
+<h2>Rules the assistant cannot forget</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0;"><x-icon name="Lock"></x-icon><h3>Confirm before commit</h3><p>A hook stops every <span class="mono">git commit</span> and <span class="mono">git push</span> and asks a person. Changes wait in the review panel.</p></div>
+<div class="card rise" style="--i:1;"><x-icon name="FlowArrow"></x-icon><h3>No hand-placed layout</h3><p>A script with <span class="mono">@position</span> in it is flagged. The builder lays out flows; the assistant does not guess coordinates.</p></div>
+<div class="card rise" style="--i:2;"><x-icon name="EyeSlash"></x-icon><h3>No secrets in reach</h3><p>Credential folders and key files are never opened. Test values come from seed files, never from chat.</p></div>
+</div>
+<div class="card hl rise" style="--i:3;"><h3>Instruction vs. guardrail</h3><p>An instruction is a request the assistant usually follows. A guardrail is enforced: a hook, a permission, a read-only agent, a test that fails. Anything that would hurt if missed once deserves a guardrail.</p></div>
+<div class="foot"><p>Ways of working</p><p class="pg"></p></div>
+<aside>Copilot has tool approvals and the agent's terminal confirmations; VS Code lets you allow or deny specific commands. Use them: auto-approving everything is the fastest way to a pushed mistake. The @position rule came from experience: hand-placed flows looked fine in numbers but were unreadable in Studio Pro.</aside>
+</section>

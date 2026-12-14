@@ -1,0 +1,17 @@
+<section id="wow-mistakes">
+<div class="head">
+<p class="eyebrow">Honest part</p>
+<h2>What went wrong, and the guardrail it became</h2>
+</div>
+<table class="rise" style="--i:0; font-size:24px; border-collapse:collapse;">
+<tr style="text-align:left; color:#3B5BFD;"><th style="padding:12px 16px;">What happened</th><th style="padding:12px 16px;">Now prevented by</th></tr>
+<tr style="border-top:2px solid #E3E1DA;"><td style="padding:14px 16px;">The answer reader picked the wrong block of the model reply. Fixed, then came back once.</td><td style="padding:14px 16px;">Unit tests on the reader plus an end-to-end check</td></tr>
+<tr style="border-top:2px solid #E3E1DA;"><td style="padding:14px 16px;">A profiler change made saves fail silently.</td><td style="padding:14px 16px;">"Use the feature in the app" in the definition of done</td></tr>
+<tr style="border-top:2px solid #E3E1DA;"><td style="padding:14px 16px;">A data grid filter passed every check but failed in the browser.</td><td style="padding:14px 16px;">The run gate: click through after the build</td></tr>
+<tr style="border-top:2px solid #E3E1DA;"><td style="padding:14px 16px;">Hand-placed flows were unreadable in Studio Pro.</td><td style="padding:14px 16px;">The @position flag and the left-to-right rule</td></tr>
+<tr style="border-top:2px solid #E3E1DA;"><td style="padding:14px 16px;">A module was built that nobody needed.</td><td style="padding:14px 16px;">Plan first; a mockup before the build</td></tr>
+</table>
+<p class="rise" style="--i:1;">The assistant makes mistakes with confidence. The answer is not trust; it is checks that run every time.</p>
+<div class="foot"><p>Ways of working</p><p class="pg"></p></div>
+<aside>Every guardrail in this chapter has a story. The answer-reader bug is the clearest: once a model started returning an extra block before the text, the code read the wrong one. It was fixed, and the same bug returned weeks later in a refactor. Only after that did it get tests, and it has not come back. The removed module (a memory watcher) was a good idea that duplicated ResourceMonitor.</aside>
+</section>

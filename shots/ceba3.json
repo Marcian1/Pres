@@ -1,0 +1,6 @@
+[
+  {"goto":"index.html","wait":4000},
+  {"name":"bedrock-connections","js":"mx.ui.openForm('AWSBedrockImplementation_New/Overview.page.xml',{location:'content'})","wait":6000},
+  {"name":"bedrock-asktickets","click":["Ask tickets"],"wait":3000},
+  {"name":"bedrock-calllog","click":["Call log"],"wait":3000}
+]

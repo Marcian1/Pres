@@ -1,0 +1,33 @@
+<section id="mxcli-action" class="p1 v nd k-mxcli-action">
+<div class="head">
+<p class="eyebrow">mxcli · in action</p>
+<h2>Three commands on a real app</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p><b>1 · show:</b> list what is in the app.</p><p><b>2 · describe:</b> read one entity as text.</p><p><b>3 · refs:</b> see what uses it before you change it.</p>
+</div>
+<div class="code term" style="flex:1.5; font-size:22px;">
+<span class="ln cmd c" style="--d:0.3;--n:35;">$ mxcli show microflows in Library</span>
+<span class="ln" style="--d:2.4;">Library.ACT_Loan_Return  4 actions</span>
+<span class="ln" style="--d:2.7;">Library.ACT_Loan_Save   10 actions</span>
+<span class="ln"> </span>
+<span class="ln cmd c" style="--d:4;--n:36;">$ mxcli describe entity Library.Book</span>
+<span class="ln" style="--d:6.1;"><span class="k">create persistent entity</span> Library.Book (</span>
+<span class="ln" style="--d:6.4;">  Title: String(200),</span>
+<span class="ln" style="--d:6.7;">  Author: String(100),</span>
+<span class="ln" style="--d:7;">  Available: Boolean default true</span>
+<span class="ln" style="--d:7.3;">);</span>
+<span class="ln"> </span>
+<span class="ln cmd c" style="--d:8.6;--n:26;">$ mxcli refs Library.Book</span>
+<span class="ln" style="--d:10.2;">Found 12 reference(s)</span>
+<span class="ln" style="--d:10.5;">MICROFLOW   Library.ACT_Loan_Save    commit</span>
+<span class="ln" style="--d:10.8;">PAGE        Library.Book_Overview    datasource</span>
+<span class="ln" style="--d:11.1;">ASSOCIATION Library.Loan_Book        associate</span>
+</div>
+</div>
+</div>
+<div class="foot"><p>mxcli</p><p class="pg"></p></div>
+<aside>The terminal replays by itself when the slide opens (about 12 seconds). Optional live version in demo/app-mxcli (Studio Pro closed): mxcli -p DemoMxcli.mpr -c "show microflows in Library"; mxcli -p DemoMxcli.mpr -c "describe entity Library.Book"; mxcli refs -p DemoMxcli.mpr Library.Book. Output is shortened. Point: plain text in, plain text out, so any AI assistant can use it, and refs shows the impact before a change.</aside>
+</section>

@@ -1,0 +1,25 @@
+WARNING: This is a vibe-coded PoC, alpha quality, use with caution.
+Configuration "Default" sets no constant values; using each constant's default.
+Detecting project version...
+  Mendix version: 11.12.5
+Ensuring MxBuild and runtime are available...
+Ensuring database...
+  Creating database "demo_mxcli" owned by "postgres"...
+  Database ready: demo_mxcli (user "postgres") at localhost:5432
+Starting mxbuild --serve...
+Building (first build is cold: ~10-15s for a small app, minutes for a large one; limit 30m0s)...
+Bundling web client...
+  Web client already bundled by mxbuild; skipping rollup step
+Scheduled events: ALL (0 defined) — override with --runtime-setting ScheduledEventExecution=NONE
+Runtime started; app serving at http://127.0.0.1:8087/
+
+App is running at http://127.0.0.1:8087/
+Query data:  mxcli oql -p C:\Users\DELL\Mendix\AI-Team-Presentation\demo\_zt3\app-mxcli\DemoMxcli.mpr "SELECT ..."
+Log levels:  mxcli log list -p C:\Users\DELL\Mendix\AI-Team-Presentation\demo\_zt3\app-mxcli\DemoMxcli.mpr
+Runtime log: C:\Users\DELL\Mendix\AI-Team-Presentation\demo\_zt3\app-mxcli\.mxcli\runtime.log
+(run with --watch to rebuild and hot-apply on changes; Ctrl-C to stop)
+Error: the app stopped: the Mendix runtime is no longer running
+  the runtime process exited with: exit status 1
+  mxcli is exiting rather than staying up over a dead app — a tunnel or reverse proxy
+  keeps answering after the runtime is gone, so "the URL responds" is not evidence
+  the app is alive. Restart it: mxcli run restart -p <app.mpr>, or re-run.

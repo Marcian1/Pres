@@ -1,0 +1,21 @@
+<section id="maia-skills">
+<div class="head">
+<p class="eyebrow">What we prepared</p>
+<h2>Two Maia skill packs, ready to drop into an app</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0; flex-direction:row; align-items:center; gap:32px;"><p class="big">18</p><div style="display:flex; flex-direction:column; gap:6px;"><h3>Mendix development skills</h3><p>Domain model, flows, pages, security, REST, unit tests, reviews</p></div></div>
+<div class="card rise" style="--i:1; flex-direction:row; align-items:center; gap:32px;"><p class="big">19</p><div style="display:flex; flex-direction:column; gap:6px;"><h3>GenAI on Bedrock skills</h3><p>Chat, function calling, agents, RAG with pgvector, guardrails</p></div></div>
+</div>
+<div style="display:flex; gap:48px; align-items:flex-start;">
+<div class="code" style="width:760px; flex:none;">&lt;app&gt;/skillssource/<br>&#160;&#160;AGENTS.md<span class="c">&#160;&#160;# rules for every request</span><br>&#160;&#160;microflow-development/<br>&#160;&#160;&#160;&#160;SKILL.md<span class="c">&#160;# loaded when relevant</span><br>&#160;&#160;security-and-access/<br>&#160;&#160;maia-bedrock-byo-llm/<br>&#160;&#160;_modules/&lt;Module&gt;/AGENTS.md</div>
+<ol style="font-size:28px; flex:1;">
+<li>Copy the pack into <b>skillssource/</b> next to the .mpr</li>
+<li>Studio Pro: <b>App › Synchronize App Directory</b> (F4)</li>
+<li>New Maia chat › <b>Skills</b> pane: all skills loaded</li>
+<li>Commit the folder, so the whole team shares it</li>
+</ol>
+</div>
+<div class="foot"><p>Maia</p><p class="pg"></p></div>
+<aside>These packs follow the open Agent Skills standard, so the same files also work for Copilot and Claude Code. The naming rules inside match ours (ACT_, SUB_, DS_ prefixes). The maia-bedrock-byo-llm skill explains how to point Maia at our own Amazon Bedrock model as a custom AI provider. A skill that does not load almost always has a name that does not match its folder.</aside>
+</section>

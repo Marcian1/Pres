@@ -1,0 +1,19 @@
+<section id="cp-vs-claude">
+<div class="head">
+<p class="eyebrow">Same ideas, other names</p>
+<h2>Copilot and Claude Code side by side</h2>
+</div>
+<table style="font-size:26px;">
+<tr><th style="width:24%;">Concept</th><th style="width:40%;">GitHub Copilot</th><th>Claude Code</th></tr>
+<tr><td><b>Always-on rules</b></td><td>copilot-instructions.md, AGENTS.md</td><td>CLAUDE.md (global and per project)</td></tr>
+<tr><td><b>Rules per path</b></td><td>*.instructions.md with applyTo</td><td>CLAUDE.md in sub-folders</td></tr>
+<tr><td><b>Recipes</b></td><td>.github/skills/…/SKILL.md</td><td>.claude/skills/…/SKILL.md</td></tr>
+<tr><td><b>Specialists</b></td><td>.github/agents/*.agent.md</td><td>.claude/agents (subagents)</td></tr>
+<tr><td><b>Tools</b></td><td>MCP in .vscode/mcp.json</td><td>MCP in .mcp.json</td></tr>
+<tr><td><b>Guardrails</b></td><td>Tool approvals, org policies</td><td>Hooks and permission rules</td></tr>
+<tr><td><b>Where it runs</b></td><td>Editor and GitHub</td><td>Terminal, desktop app, IDE</td></tr>
+</table>
+<p style="font-size:32px; color:#14203F;">Write the knowledge once in AGENTS.md and skills; both tools, and Maia, can use it.</p>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>The generic utility modules in chapter 6 were built with Claude Code, mostly because it runs long multi-step tasks on its own from the terminal. Nothing in our way of working depends on it: the same files and the same mxcli loop work in Copilot agent mode. If someone prefers one tool, they can use it without the rest of the team changing anything.</aside>
+</section>

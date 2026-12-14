@@ -1,0 +1,16 @@
+<section id="util-logfiles">
+<div class="head">
+<p class="eyebrow">LogFiles</p>
+<h2>The application log, inside the application</h2>
+</div>
+<div class="split">
+<div class="text">
+<p class="rise" style="--i:0;">Captures log lines per node and level, keeps 14 days, writes day files to download.</p>
+<p class="rise" style="--i:0;"><b>Search:</b> 15.8 s → 38 ms over 5.3 M rows, with a trigram index.</p>
+<p class="rise" style="--i:0;"><b>Writes:</b> 3,100 → 10,000 lines/s with a batch insert.</p>
+</div>
+<img class="shot rise" style="--i:1; width:1080px; height:608px;" src="/_blob/974e1735e5e7a5e310f3ace94e0c4d86" alt="LogFiles logs page">
+</div>
+<div class="foot"><p>Results · utility modules</p><p class="pg"></p></div>
+<aside>Both numbers were measured, not guessed: the assistant was asked to measure before and after. Mendix "contains" becomes ILIKE with a leading wildcard, which no normal index helps; a pg_trgm GIN index does, and the module creates it without blocking writes. Bugs found by testing: a restart reset the daily limit, and a date showed one day early.</aside>
+</section>

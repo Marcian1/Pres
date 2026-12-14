@@ -1,0 +1,20 @@
+<section id="resmon-demo" class="p2 v nd k-resmon-demo">
+<div class="head">
+<p class="eyebrow">ResourceMonitor · live demo</p>
+<h2>One page with every chart</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="split wide">
+<div class="bigclip cut zoom"><video autoplay muted playsinline src="/_clip/rm-run" style="top:0px" onloadedmetadata="this.currentTime=8" ontimeupdate="if(this.currentTime>64||this.ended){this.currentTime=8;this.play()}" onended="this.currentTime=8;this.play()"></video><p class="cap">Real recording</p></div>
+<div class="text">
+<div class="srow"><b class="n">1</b><p><b>Tiles</b>: CPU, heap, connections, queue, sessions.</p></div>
+<div class="srow"><b class="n">2</b><p><b>Switch the period</b>: 1 hour, 6 hours, 7 days, 24 hours.</p></div>
+<div class="srow"><b class="n">3</b><p><b>Drag over a spike</b> to zoom into those minutes.</p></div>
+<div class="srow"><b class="n">4</b><p><b>Hide a line</b>, like max threads: the scale shows the detail.</p></div>
+</div>
+</div>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Real screen recording (9 December 2026, looped), only the overview tab. Six charts: CPU, memory, database connections, web server threads, database activity, sessions. Each period button redraws all six. Dragging over a chart zooms it; clicking a legend entry hides a line, so the busy-threads line, normally flat next to a maximum of 200, becomes readable. Older history points come from the demo data the module can generate.</aside>
+</section>

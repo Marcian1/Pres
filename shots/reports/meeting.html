@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting module audit</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5b6675;--line:#dfe3e9;--crit:#b42318;--high:#d9480f;--med:#b7791f;--low:#2f6f9f;--ok:#2b7a4b;--code:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 10px}h3{font-size:16px;margin:0}
+.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.card>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.card>summary::-webkit-details-marker{display:none}
+.card .body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.id{font-weight:700;min-width:34px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.crit{color:var(--crit)}.high{color:var(--high)}.med{color:var(--med)}.low{color:var(--low)}.ok{color:var(--ok)}
+.ver{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.ttl{flex:1;min-width:200px;font-weight:600}
+dl{margin:10px 0 0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+dt{color:var(--mut);font-size:13px}dd{margin:0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-word}
+pre{background:var(--code);padding:8px 10px;border-radius:6px;font-size:13px;overflow-x:auto;margin:6px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.tw{overflow-x:auto}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--med);border-radius:8px;padding:10px 14px;margin:12px 0}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.filters button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 14px;cursor:pointer}.filters button.on{background:var(--ink);color:var(--bg)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Meeting module audit</h1>
+<p class="sub">Atlas Light · Mendix 11.12.5 · audited 25 Nov 2026 &middot; batches 1 and 2 and S1 fixed, statuses refreshed 27 Nov 2026 · module <code>Meeting</code> (132 microflows + 61 unit-test flows, 3 nanoflows, 12 entities, 7 pages, 3 snippets)</p>
+
+<div class="grid">
+  <div class="stat"><b class="ok" id="cDone">0</b><span>Completed</span></div>
+  <div class="stat"><b class="crit" id="cOpen">0</b><span>Incomplete</span></div>
+  <div class="stat"><b class="crit">1</b><span>Critical</span></div>
+  <div class="stat"><b class="high">4</b><span>High</span></div>
+  <div class="stat"><b class="med">9</b><span>Medium</span></div>
+  <div class="stat"><b class="low">7</b><span>Low</span></div>
+  <div class="stat"><b class="ok">6</b><span>Checked, not a bug</span></div>
+</div>
+
+<h2>How this was checked</h2>
+<ul>
+<li><b>Static review</b>: every non-test Meeting microflow and nanoflow was read in full (<code>mxcli describe</code>), plus the entity access rules, the 7 pages and 3 snippets, the OQL Java actions and the Body helper flows they call.</li>
+<li><b>Database checks</b>: read-only SQL on the local <code>atlas-light</code> database (22 meetings: 21 MOC, 1 WGME) to look for data left behind by the suspected bugs.</li>
+<li><b>Runtime tests</b>: I drove the running app as <code>test_rw</code> (ReadWrite, body MOC only), <code>test_ro</code> (ReadOnly) and <code>test_fa</code> (FunctionalAdministrator). The badges mean:
+  <ul>
+  <li><span class="badge ok">Reproduced</span>: I saw the bug happen.</li>
+  <li><span class="badge med">Data-confirmed</span>: the wrong values are in the database today.</li>
+  <li><span class="badge med">Code-confirmed</span>: the code path is unambiguous, but I did not click through it.</li>
+  </ul>
+</li>
+<li><b>Reverted test changes</b>:
+  <ul>
+  <li>The meeting filter's deep link.</li>
+  <li>The MOC 203 close/reopen and the renumbering it caused.</li>
+  <li>The MOC 220 fields written from the browser.</li>
+  <li>The room name m3.</li>
+  <li>The temporary room "zz-test" and the WGFRA room sort number.</li>
+  </ul>
+</li>
+<li><b>Kept on purpose</b>: <code>test_fa</code> now has a Person "TestFA" with body MOC, which it needs for FunctionalAdministrator tests.</li>
+</ul>
+
+<div class="note"><b>Work done on 27 Nov 2026 (batches 1, 2 and 3)</b>
+<ul>
+<li><b>Fixed and verified:</b> B7, B8, B9 (batch 1), B10, B13 (batch 2) and S1, S2 (batch 3). Each has a <code>changes/AL_MEET_*.mdl</code> script; apply them all with <code>node changes/apply-all.js</code>.</li>
+<li><b>Partly done:</b> B6 &mdash; the 11&ndash;13 suffix logic is right, but the flow is still not called from the renumber path (it is called from <code>ImportModule</code>). S3 &mdash; the quote escaping is done; filtering on the body ID instead of the abbreviation needs a decision (see B18).</li>
+<li><b>Dismissed by the product owner:</b> B4 (the follow-up rule at close is no longer wanted) and B11 (clearing the purpose at close is intended).</li>
+<li><b>Unit tests:</b> 9 new (<code>UT_MEET_*</code> and <code>UT_BODY_S3_*</code>) in <code>changes/AL_MEET_UT_Batch1.mdl</code>, <code>_Batch2.mdl</code>, <code>AL_MEET_UT_S1.mdl</code> and <code>AL_MEET_UT_S3.mdl</code>. Whole suite after the changes: <b>251 tests, 251 passed</b>. B7, B8 and B13's new-meeting path read <code>[%CurrentUser%]</code>, which the suite's system session cannot provide, so those were checked by clicking through the app.</li>
+<li><b>Caught by the existing tests:</b> the first rebuild of <code>OCH_Event_Date</code> also changed the number rules and broke <code>UT_OCH_Event_Date_Existing_Increment</code>, <code>_Existing_Replace</code> and <code>_New_Increment</code>. The rules were restored, and the flow was split into <code>SUB_Meeting_Earlier_ForEventDate</code> and <code>SUB_Meeting_Number_AfterEarlier</code> so it reads left to right.</li>
+<li><b>New finding:</b> B18, found while fixing B7.</li>
+<li><b>Not re-run:</b> the <code>mxcli lint</code> pass on the touched modules, and the Darwin, planning-calendar and Excel-export paths this audit never ran.</li>
+</ul></div>
+
+<h2>Summary</h2>
+<p class="filters"><button data-f="all" class="on">All</button> <button data-f="done">Completed</button> <button data-f="open">Incomplete</button></p>
+<div class="tw"><table>
+<tr><th>ID</th><th>Sev.</th><th>Issue</th><th>Status</th></tr>
+<tr data-state="done"><td>S1</td><td class="crit">Critical</td><td>OQL injection in the meeting overview lets any user read any table with full rights</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>S2</td><td class="high">High</td><td>Server-controlled meeting fields (frozen, status, number, created-by…) can be written from the browser</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="open"><td>B1</td><td class="high">High</td><td>Closing a meeting makes every later meeting take a number already used</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B2</td><td class="high">High</td><td>Ad-hoc meetings never get an ID or letter; their item references clash with regular meetings</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B3</td><td class="high">High</td><td>Renumbering does not update item references or X-file allocations of the other meetings</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="done"><td>B4</td><td class="med">Medium</td><td>Closing a meeting skips the "every item needs a follow-up" check</td><td>Reproduced &middot; <span class="badge ok">Dismissed</span></td></tr>
+<tr data-state="open"><td>B5</td><td class="med">Medium</td><td>"ID + date" fields are built before the ID exists (blank in 15 of 21 meetings)</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B6</td><td class="med">Medium</td><td>Ordinal suffix ("203rd") is never set, and its unused flow is wrong for 11–13</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="done"><td>B7</td><td class="med">Medium</td><td>Meetings overview crashes for a user who has no Person / committee</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B8</td><td class="med">Medium</td><td>An existing meeting room cannot be saved without renaming it</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B9</td><td class="med">Medium</td><td>Deleting a meeting room renumbers rooms of every committee</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B10</td><td class="med">Medium</td><td>Number preview while changing a date looks at all committees</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B11</td><td class="med">Medium</td><td>Closing clears every item's purpose; reopening cannot bring it back</td><td>Code-confirmed &middot; <span class="badge ok">Dismissed</span></td></tr>
+<tr data-state="open"><td>S3</td><td class="low">Low</td><td>Committee filter built from unescaped abbreviations</td><td>Code-confirmed &middot; <span class="badge med">Partly done</span></td></tr>
+<tr data-state="open"><td>B12–B17</td><td class="low">Low</td><td>Delete check, default room/body, default-agenda fallback, calendar edge cases, commits on open, dead code</td><td>Mixed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B18</td><td class="med">Medium</td><td>Search body filter passes an empty list, so filtering by committee in Search returns nothing</td><td>Code-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+</table></div>
+
+<h2>Security</h2>
+
+<details class="card" data-state="done">
+<summary><span class="id">S1</span><span class="badge crit">Critical</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">OQL injection through <code>MeetingFilter.AgendaDeepLink</code>; query runs as sudo</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_MeetingFilter_ApplyFilter_OQL</code> pastes <code>$MeetingFilter/AgendaDeepLink</code> between quotes into the OQL text (<code>'…' + Agenda/UUID Link</code>). <code>AgendaDeepLink</code> is a normal attribute of the session's filter object. ReadWrite, ReadOnly and FunctionalAdministrator all have <b>write</b> access to it. <code>OCH_MeetingFilter_OQL</code> runs the query and is granted to ReadWrite and ReadOnly. The OQL Java actions call <code>getContext().createSudoClone()</code>, so no entity access applies.</dd>
+<dt>Evidence</dt><dd>I signed in as <code>test_rw</code> (MOC only; the client API shows 21 meetings and 1 body). From the browser console I got the filter from <code>DS_MeetingFilter_Overview</code>, set <code>AgendaDeepLink</code> to a value that closes the quote and adds a sub-query, and called <code>OCH_MeetingFilter_OQL</code>. The "Link" column of the result rows then held:
+<pre>(SELECT max(m2.MeetingOverviewId) FROM Meeting.Meeting m2 WHERE … LIKE 'WGME%')  →  "WGME  100"
+CAST((SELECT count(m2.ID) FROM Meeting.Meeting m2) AS STRING)                 →  "22"   (user can see 21)
+CAST((SELECT count(u.ID) FROM System.User u) AS STRING)                       →  "44"</pre>
+I set the link back to <code>/link/OpenAgenda/</code> afterwards.</dd>
+<dt>Impact</dt><dd>Any signed-in ReadWrite or ReadOnly user can read any attribute of any entity in the database with full rights, for example:
+<ul>
+<li>other committees' agendas, comments and X-files;</li>
+<li>persons and e-mail addresses;</li>
+<li>account data.</li>
+</ul>
+It is limited to what fits in one string column per row, but can be repeated without limit. The Agenda S1 row-security fix does not help here, because the query bypasses entity access.</dd>
+<dt>Fix</dt><dd><ul>
+<li>Do not concatenate the link into OQL. Select only <code>Agenda/UUID</code>, and build the URL in the page expression or in a microflow loop.</li>
+<li>Also make <code>AgendaDeepLink</code> read-only for every role, or drop it and read the link from <code>AppAdministration.SUB_Agenda_Deeplink</code> when needed.</li>
+<li>Where values must go into OQL, use OQL parameters (<code>AddStringParameter</code> + <code>$name</code>), not string concatenation; see S3.</li>
+</ul></dd>
+<dt>Investigation 2026-11-27</dt><dd><code>AgendaDeepLink</code> exists in only three places in the whole project: the <code>MeetingFilter</code> entity, <code>SUB_Meetingfilter_FindCreate</code> (which fills it from <code>AppAdministration.SUB_Agenda_Deeplink</code>) and the OQL flow. The fix is therefore contained:
+<ol>
+<li>In <code>SUB_MeetingFilter_ApplyFilter_OQL</code>, select only <code>Agenda/UUID</code> as <code>Link</code>, then set <code>Link = deeplink + UUID</code> in a short loop over the page of results (at most one page size, and the deep link then comes from the server flow instead of a client-writable attribute). Keep <code>Link</code> empty when the meeting has no agenda, which is what the SQL concatenation does today.</li>
+<li>Make <code>AgendaDeepLink</code> read-only for all four roles. <code>SUB_Meetingfilter_FindCreate</code> still fills it, because microflows ignore entity access.</li>
+<li>No OQL parameters are needed here, because nothing client-controlled is left in the statement.</li>
+</ol>
+Also worth noting: <code>Link</code> is rendered into the <code>href</code> of an <code>&lt;a&gt;</code> on the overview, so today a user can put <code>javascript:</code> into their own row links as well. Step 1 closes that too.</dd>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-27. Applied with <code>changes/AL_MEET_S1_A_Agenda_Link_Helper.mdl</code> and <code>changes/AL_MEET_S1_B_Overview_OQL_No_Injection.mdl</code>:
+<ul>
+<li><code>SUB_MeetingFilter_ApplyFilter_OQL</code> no longer concatenates anything client-controlled: the OQL selects the plain agenda UUID as <code>Link</code>. The new <code>SUB_MeetingHelperList_Set_AgendaLink</code> puts the server-side deep link (<code>AppAdministration.SUB_Agenda_Deeplink</code>) in front of it after the query. The long OQL strings are unchanged.</li>
+<li><code>AgendaDeepLink</code> is read-only for FunctionalAdministrator, ReadWrite and ReadOnly (read access and every other member unchanged; <code>SUB_Meetingfilter_FindCreate</code> still fills it, because microflows ignore entity access).</li>
+</ul>
+<b>Re-test as <code>test_rw</code>:</b> I set <code>AgendaDeepLink</code> to a payload that closes the quote and counts <code>System.User</code> from the browser console. The runtime refuses both the commit and the <code>OCH_MeetingFilter_OQL</code> call: "Applying change for 'AgendaDeepLink' &hellip; failed for security reasons. No change hash found for read only member". Even if a forged value did reach the server, nothing reads it any more. The overview still renders 20 rows with 20 correct <code>/link/OpenAgenda/&lt;id&gt;</code> links. Unit tests <code>UT_MEET_S1_*</code>. As a side effect a user can no longer put <code>javascript:</code> into their own row links.
+<br>Not changed: <code>SUB_BodyList_OQL</code> still builds the body filter by concatenation (S3), but its input is a body abbreviation edited by FunctionalAdministrators, not a value the user's own session controls.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">S2</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Server-controlled meeting fields are writable from the client</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>The ReadWrite access rule on <code>Meeting.Meeting</code> gives <b>ReadWrite</b> on nearly every member, including:
+<ul>
+<li>state: <code>IsFrozen</code>, <code>Status</code>, <code>IsCanceled</code>;</li>
+<li>numbering: <code>Number</code>, <code>Quantifier</code>, <code>MeetingOverviewId</code>;</li>
+<li>audit fields: <code>CreateUser</code>, <code>CreateDate</code>, <code>LastChangeUser</code>, <code>LastChangeDate</code>;</li>
+<li>every <code>DEP_*</code> field.</li>
+</ul>
+The page edits only body, format, duration, location, room, comments and events.</dd>
+<dt>Evidence</dt><dd>As <code>test_rw</code> I loaded MOC 220 with <code>mx.data.get</code> and set <code>CreateUser='forged-by-client'</code>, <code>IsFrozen=true</code> and <code>Number=999</code>. I committed with <code>mx.data.commit</code>, and the database then held all three values. I restored them by SQL.</dd>
+<dt>Impact</dt><dd>A user can bypass the close and reopen flows (and the checks those flows should run, see B4) and set meeting numbers. They can also fake the "created by" audit field; the before-commit event resets only <code>LastChange*</code>. Freezing or unfreezing also changes the numbering of the whole committee (B1).</dd>
+<dt>Fix</dt><dd>Set the ReadWrite member access to ReadOnly for everything the page does not edit. The microflows run without entity access, so they keep working. Keep one rule per role (see the APP_MAP gotcha).</dd>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-27. <code>changes/AL_MEET_S2_Meeting_Write_Access.mdl</code> rebuilds the ReadWrite rule on <code>Meeting.Meeting</code>: create, delete, read and the XPath constraint are unchanged, write is kept only on <code>Meeting_Body</code>, <code>Meeting_Composition</code>, <code>isAdHoc</code>, <code>Format</code>, <code>Duration</code>, <code>Location</code>, <code>Meeting_MeetingRoom</code> and <code>Comments</code>. Re-test as <code>test_rw</code>: setting <code>IsFrozen</code>, <code>Number</code> and <code>CreateUser</code> from the browser console and committing is refused ("No change hash found for read only member") and the database keeps its values. Clicked through: create a meeting (MOC, format, comment, room), edit an existing one, close it and reopen it from the overview, all without a security error in the log. No unit test: the rule is entity access, which the suite's system session does not apply.</dd>
+<dt>Investigation 2026-11-27</dt><dd>The only page that edits a meeting is <code>Meeting_NewEdit</code>, and it edits exactly <code>Meeting_Body</code>, <code>Meeting_Composition</code>, <code>isAdHoc</code>, <code>Format</code>, <code>Duration</code>, <code>Location</code>, <code>Meeting_MeetingRoom</code> and <code>Comments</code> (plus the events, which are a separate entity). <code>Number</code> is on the form as <code>Editable: Never</code>. <code>isTwoDayMeeting</code> and <code>DarwinPrepSpace</code> appear on other pages only in visibility conditions and captions, so they are read, never written, from the client. So the ReadWrite rule can keep write on those eight members and drop it everywhere else, including <code>IsFrozen</code>, <code>Status</code>, <code>IsCanceled</code>, <code>Number</code>, <code>Quantifier</code>, <code>MeetingOverviewId</code>, the <code>CreateUser</code> / <code>CreateDate</code> / <code>LastChange*</code> audit fields and every <code>DEP_*</code> field. Read access stays as it is, and the microflows are unaffected because they run without entity access. The risk to cover when applying it: a widget that this search did not find would silently turn read-only, so the meeting form has to be created, edited, saved, closed and reopened by hand afterwards.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">S3</span><span class="badge low">Low</span><span class="ver">Code-confirmed</span><span class="badge med">Partly done</span><span class="ttl">Committee filter built from unescaped abbreviations</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>Body.SUB_BodyList_OQL</code> builds <code>'MOC','WGME ',…</code> by plain concatenation. <code>SUB_MeetingFilter_Query_Filter</code> then filters on <code>Body/Abbreviation in (…)</code>.</dd>
+<dt>Impact</dt><dd><ul>
+<li>A body abbreviation containing a quote breaks the overview for everyone in that body, or changes the query. Abbreviations are edited by FunctionalAdministrators in Settings.</li>
+<li>Filtering on the abbreviation instead of the ID means two bodies with the same abbreviation see each other's meetings in the overview.</li>
+</ul></dd>
+<dt>Fix</dt><dd>Filter on <code>Body/ID</code> with OQL parameters; fix it together with S1.</dd>
+<dt>Investigation 2026-11-27</dt><dd>Two separate problems sit in this one finding:
+<ul>
+<li><b>The quote.</b> <code>SUB_BodyList_OQL</code> is called by four filters (meetings, X-files, follow-ups, search). Escaping the abbreviation inside that one flow, by doubling every <code>'</code>, fixes the breakage and the injection for all four at once and is a safe change. <b>Done 2026-11-27</b> (<code>changes/AL_MEET_S3_Body_List_Escape_Quotes.mdl</code>, unit tests <code>UT_BODY_S3_*</code>): every quote in an abbreviation is doubled; output for normal abbreviations and for an empty list (B7) is unchanged.</li>
+<li><b>The abbreviation as a key. Still open.</b> Filtering on <code>Abbreviation</code> instead of the ID is what lets two bodies with the same abbreviation see each other's meetings. That is not a one-flow change: the search filter compares against <code>Organisation.Body/Code</code>, a different entity (see B18), so the four callers do not share one key. This half needs a decision first.</li>
+</ul>
+The project already uses OQL parameters elsewhere (<code>OQL.AddObjectParameter</code> in the SearchEngine index flows), so the parameterised version is available once the key question is settled.</dd>
+</dl></div></details>
+
+<h2>Bugs</h2>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">B1</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ttl">Closing a meeting makes every later meeting take a number already used</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_MeetingList_Number_Calculate</code> renumbers all non-cancelled, <b>non-frozen</b>, non-ad-hoc meetings of a body, starting again at <code>Body/StartNumber</code>. Closing a meeting (<code>SUB_Meeting_Status_Close</code>) sets <code>IsFrozen</code> and keeps its number. Nothing ever moves <code>StartNumber</code> (checked in all Body flows).</dd>
+<dt>Evidence</dt><dd>I closed MOC 203 (22/09) as <code>test_rw</code>, then pressed Edit → Cancel on any meeting, which queues the renumber. The database then had two meetings numbered <b>203</b> (the closed 22/09 one and the open 23/09 one), and every later MOC meeting had moved down by one. I reopened MOC 203, cleared <code>IsFrozen</code> by SQL and renumbered. The numbers matched the snapshot again.</dd>
+<dt>Impact</dt><dd>In normal use meetings are closed in date order, so after the first close every remaining meeting gets the previous meeting's number. Overview IDs, agenda headers and Darwin folder names then show wrong, duplicated numbers. Item references go stale as well (B3).</dd>
+<dt>Fix</dt><dd>Start the count from the highest number among the body's frozen meetings dated before the first meeting to renumber (or keep a "last frozen number" on Body). Do not use <code>StartNumber</code> once a frozen meeting exists. The numbering is still covered by the <code>UT_OCH_Event_Date_*</code> unit tests; add one test for "frozen meeting earlier in the year".</dd>
+</dl></div></details>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">B2</span><span class="badge high">High</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">Ad-hoc meetings never get an ID or letter; their references clash with regular meetings</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>Ad-hoc meetings used to get <code>Quantifier</code> a/b/c from <code>SUB_Meeting_NumberAll</code> → <code>SUB_Meeting_Numbering</code>. That call is excluded in <code>SUB_Meeting_Save</code> ("disabled 28/08/2026"). The replacement, <code>SUB_MeetingList_Number_Calculate</code>, skips ad-hoc meetings, and <code>OCH_Meeting_Number</code> returns early for them. Nothing else sets their number, letter or <code>MeetingOverviewId</code>.</dd>
+<dt>Evidence</dt><dd>All 3 MOC ad-hoc meetings are broken:
+<div class="tw"><table>
+<tr><th>Date</th><th>Overview ID</th><th>Letter</th><th>Number</th><th>Item references</th><th>Clashes with</th></tr>
+<tr><td>20/11</td><td>"MOC"</td><td>(empty)</td><td>208</td><td><code>MOC/26/208/…</code></td><td>the number 208 of the regular meeting next day</td></tr>
+<tr><td>24/11</td><td>"" (blank in the overview grid)</td><td>(empty)</td><td>211</td><td><code>MOC/26/211/…</code></td><td>the items of MOC 211</td></tr>
+<tr><td>26/11</td><td>"" (blank in the overview grid)</td><td>(empty)</td><td>212</td><td><code>MOC/26/212/…</code></td><td>the items of MOC 212</td></tr>
+</table></div></dd>
+<dt>Impact</dt><dd><ul>
+<li>Ad-hoc meetings show no name in the overview, the calendar or the agenda header.</li>
+<li>Item references such as <code>MOC/26/211/01</code> point to two different meetings, which affects X-file links, Darwin folders and search.</li>
+</ul></dd>
+<dt>Fix</dt><dd>In the renumber flow, give an ad-hoc meeting the number of the previous regular meeting plus the next letter. Build its ID as "MOC 211a" and its references with the letter. Remove the excluded <code>NumberAll</code> path afterwards.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">B3</span><span class="badge high">High</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">Renumbering does not update references or X-file allocations of the other meetings</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_Meeting_Save</code> queues <code>SUB_Meeting_Update_Dossier_Reference_Allocation</code> only for the meeting(s) being saved. It then calls <code>SUB_MeetingList_Number_Calculate</code>, which renumbers <b>every</b> meeting of the body. The same holds for cancel/delete (<code>ACT_Meeting_Cancel</code>, <code>SUB_MeetingFilter_CancelSelected</code>). Separately, the reference flow finds item groups through the legacy <code>AgendaItem_AgendaSection</code> link, which is empty for sub-items (Agenda B7).</dd>
+<dt>Evidence</dt><dd><ul>
+<li>MOC 208 items carry <code>MOC/26/209/…</code>, the same as MOC 209.</li>
+<li>MOC 220 (2033) items carry <code>MOC/33/207/…</code>.</li>
+<li>MOC 214, 217 and 218 items have no reference at all.</li>
+</ul>
+This is the cause of Agenda report <b>B13</b>.</dd>
+<dt>Impact</dt><dd><ul>
+<li>Agenda item numbers on documents and in Darwin do not match the meeting.</li>
+<li>Two meetings share reference numbers.</li>
+<li><code>Dossier.DEP_Meeting_Allocated</code> of X-files keeps the old meeting ID.</li>
+</ul></dd>
+<dt>Fix</dt><dd>Have <code>SUB_MeetingList_Number_Calculate</code> collect the meetings whose number changed and queue the reference update for each. Use <code>AgendaItem_DEP_AgendaSection</code> in the item-group retrieve.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done">
+<summary><span class="id">B4</span><span class="badge med">Medium</span><span class="ver">Reproduced</span><span class="badge ok">Dismissed</span><span class="ttl">Closing a meeting skips the follow-up check</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>VAL_Meeting_Close</code> ("cannot be closed because the following do not have a follow-up") is not called by <code>SUB_Meeting_Status_Close</code>, nor by anything else in the module. Its unit tests (<code>UT_Meeting_Close_*</code>) still pass, so the gap is hidden.</dd>
+<dt>Evidence</dt><dd>MOC 203 has 26 dossiers and only 3 follow-ups; it closed with "Meeting has been successfully closed".</dd>
+<dt>Fix</dt><dd>Call <code>VAL_Meeting_Close</code> in <code>SUB_Meeting_Status_Close</code> before the changes, with the agenda's dossiers and follow-ups. Confirm with the business whether the rule is still wanted.</dd>
+<dt>Status</dt><dd><span class="badge ok">Dismissed</span> 2026-11-27. Decision by the product owner: the "every item needs a follow-up" rule is no longer wanted at close, so closing stays as it is. <code>VAL_Meeting_Close</code> and its unit tests stay in the model as unused code (see B17).</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B5</span><span class="badge med">Medium</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">"ID + date" fields built before the ID exists</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_Meeting_Save</code> sets <code>OverviewIDStartDate</code> and (through <code>SUB_Meeting_Dep_Fields</code>) <code>DEP_MeetingID_DateRange</code> from <code>MeetingOverviewId</code> <i>before</i> <code>SUB_MeetingList_Number_Calculate</code> assigns the ID. Renumbering never refreshes these fields on the other meetings.</dd>
+<dt>Evidence</dt><dd>15 of 21 MOC meetings hold values like <code>" 22/10/2026"</code> and <code>" on 22/10/2026"</code>. Older ones hold the ID from before the last renumber.</dd>
+<dt>Impact</dt><dd><code>OverviewIDStartDate</code> is used by <code>Agenda.SUB_Agenda_Create_MeetingProduct</code> (generated meeting documents), which then show no meeting ID.</dd>
+<dt>Fix</dt><dd>Compute these fields inside the renumber loop, right after <code>MeetingOverviewId</code>.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B6</span><span class="badge med">Medium</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">Ordinal suffix never set; suffix flow wrong for 11–13</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_Meeting_Save_SetNumberSuffix</code> and <code>SUB_Meeting_Save_OverviewId</code> have no callers in the module. <code>DEP_NumberSuffix</code> is empty for all 22 meetings. The item pages (<code>AgendaItem_Edit</code>, <code>AgendaItem_ClosedMeeting</code>) show <code>{Number}{DEP_NumberSuffix} {Body} meeting</code>, so the header reads "203 MOC meeting".</dd>
+<dt>Also</dt><dd>The flow checks only <code>Number != 11/12/13</code>, so 111, 211, 212 and 213 would get "st/nd/rd" (for example "211st").</dd>
+<dt>Fix</dt><dd>Set the suffix in the renumber loop and test <code>Number mod 100</code> in 11..13.</dd>
+<dt>Correction 2026-11-27</dt><dd>The flow is not callerless: <code>ImportModule.SUB_Meeting_Import</code> calls it, so imported meetings do get a suffix. "No callers" holds only inside the Meeting module, that is for the normal save and renumber path.</dd>
+<dt>Status</dt><dd><span class="badge med">Partly done</span> 2026-11-27. The 11&ndash;13 part is fixed (<code>SUB_Meeting_Save_SetNumberSuffix</code> now uses <code>mod 100</code> / <code>mod 10</code>, <code>changes/AL_MEET_B6_Ordinal_Suffix.mdl</code>, unit test <code>UT_MEET_B6_NumberSuffix</code>). Still open: nothing calls the flow, so the suffix is not set yet. That call goes into the renumber loop together with B1&ndash;B5.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done">
+<summary><span class="id">B7</span><span class="badge med">Medium</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Meetings overview crashes for a user without a Person / committee</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_MeetingFilter_Query_Filter</code> calls <code>substring($BodyList_String, 0, length(…)-1)</code>. With no bodies the string is empty, so the call is <code>substring('', 0, -1)</code>.</dd>
+<dt>Evidence</dt><dd><code>test_ro</code> has no Person. Opening the overview gives "Internal server error"; the runtime log shows <code>StringIndexOutOfBoundsException: Range [0, -1)</code>.</dd>
+<dt>Impact</dt><dd>Every new account, until it is linked to a Person with a body list, gets an error instead of an empty list. This includes the ReadOnly role.</dd>
+<dt>Fix</dt><dd>If the body list is empty, add <code>AND 1 = 0</code> (or show "No items found") instead of cutting the string.</dd>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-27. <code>Body.SUB_BodyList_OQL</code> now returns an empty-abbreviation entry for an empty list, so all four overview filters that use it (meetings, X-files, follow-ups, search) show no items instead of failing. Applied with <code>changes/AL_MEET_B7_Overview_No_Body.mdl</code>. Re-check: signed in as <code>test_ro</code> (no Person), Meetings overview shows "No items" instead of the server error.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done">
+<summary><span class="id">B8</span><span class="badge med">Medium</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">An existing meeting room cannot be saved without renaming it</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>ACT_MeetingRoom_Save</code> loads all rooms of the selected body and fails if any has the same name. It does not exclude the room being edited.</dd>
+<dt>Evidence</dt><dd>As <code>test_fa</code>, in Settings › Masterdata › Meeting room:
+<ul>
+<li>Opening "m3" and pressing Save without changes shows "Room name should be unique".</li>
+<li>Renaming it to "m3-renamed" saves.</li>
+<li>Renaming it back to "m3" is refused again.</li>
+<li>A new name ("m3b") saves.</li>
+</ul>
+I restored the name by SQL.</dd>
+<dt>Fix</dt><dd>Add <code>id != $MeetingRoom</code> to the retrieve and compare case-insensitively.</dd>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-27. <code>ACT_MeetingRoom_Save</code> rebuilt as a flat chain of guards that excludes the room being edited (<code>changes/AL_MEET_B8_Room_Save_Unique.mdl</code>). Re-check as <code>test_fa</code>: saving "m3" unchanged works, a new room "m1" is still refused as a duplicate, a new room "zz-b9" saves. The comparison is still case-sensitive, as before.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done">
+<summary><span class="id">B9</span><span class="badge med">Medium</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Deleting a meeting room renumbers rooms of every committee</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>ACT_MeetingRoom_Delete</code> retrieves <code>MeetingRoom[SortNumber &gt; x]</code> with no body constraint, and microflows apply no entity access.</dd>
+<dt>Evidence</dt><dd>As <code>test_fa</code> I created a MOC room "zz-test" (sort 4) and deleted it. The MOC-WGFRA room "ttewetwt" went from 5 to 4, so it now shares sort 4 with "erer". The existing gap in WGFRA's order (3, 4, 5) suggests this has happened before. I restored the sort number by SQL.</dd>
+<dt>Fix</dt><dd>Add <code>[Meeting.MeetingRoom_Body = $MeetingRoom/Meeting.MeetingRoom_Body]</code>.</dd>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-27. <code>ACT_MeetingRoom_Delete</code> only renumbers the rooms of the deleted room's own body (<code>changes/AL_MEET_B9_Room_Delete_Own_Body.mdl</code>). Re-check as <code>test_fa</code>: created MOC room "zz-b9" (sort 4) and deleted it; the WGFRA rooms stay at 3, 4, 5. Unit test <code>UT_MEET_B9_RoomDelete_OtherBodyUntouched</code>.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done">
+<summary><span class="id">B10</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">Number preview while changing a date looks at all committees</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>OCH_Event_Date</code> looks for the highest-numbered meeting with an event before the new date, with no body filter and no cancelled filter. It uses <code>head $EventList</code> (unsorted) as the first event and ignores the result of <code>VAL_Update_EventList</code>. For an existing meeting whose earlier meeting's number is not lower, it sets <code>Number = earlier.Number</code>, which duplicates a number.</dd>
+<dt>Impact</dt><dd>A WGME meeting dated after MOC 205 shows "206" while being edited. <code>SUB_MeetingList_Number_Calculate</code> overwrites the number on save, so the wrong number is mostly visible in the form. It is also used for the Darwin folder preview on the same page.</dd>
+<dt>Fix</dt><dd>Restrict the retrieve to the meeting's body and non-cancelled meetings, or drop the preview and show "assigned on save".</dd>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-27. <code>OCH_Event_Date</code> rebuilt as a flat chain (<code>changes/AL_MEET_B10_Event_Date_Number_Preview.mdl</code>): only non-cancelled meetings of the same body, not the meeting itself, earliest event first, and an existing meeting now gets earlier number + 1 (it could get the earlier number itself, a duplicate). Unit tests <code>UT_MEET_B10_*</code>.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done">
+<summary><span class="id">B11</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Dismissed</span><span class="ttl">Closing clears every item's purpose; reopening cannot restore it</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_Meeting_Status_Close</code> sets <code>AgendaItem.Action = empty</code> for all items with a purpose. <code>SUB_Meeting_Status_Open</code> reopens dossiers and follow-ups but cannot bring the text back.</dd>
+<dt>Impact</dt><dd>Closing a meeting by mistake and reopening it permanently loses the "purpose" text of every item. (MOC 203 had none, so my close/reopen test lost nothing.)</dd>
+<dt>Fix</dt><dd>Confirm the intent. If the purpose must be hidden after closing, use a visibility rule, or copy the text into the follow-up or a history field before clearing it.</dd>
+<dt>Status</dt><dd><span class="badge ok">Dismissed</span> 2026-11-27. Decision by the product owner: clearing the purpose when a meeting is closed is intended behaviour. No change.</dd>
+</dl></div></details>
+
+<h3 style="margin-top:20px">Low</h3>
+<div class="tw"><table>
+<tr><th>ID</th><th>Issue</th><th>Detail</th></tr>
+<tr><td>B12</td><td>Delete check incomplete</td><td><code>SUB_MeetingFilter_CancelSelected</code> counts items through the legacy <code>AgendaItem_AgendaSection</code> link, so a meeting whose only live items are sub-items counts as empty. It does not check exercised delegations, although its message mentions them. A closed (frozen) meeting in the future can be deleted.<br><b>Update 2026-11-27:</b> the item count already uses the current <code>AgendaItem_DEP_AgendaSection</code> link (fixed with Agenda B7), so sub-items are counted. Still open: no check for exercised delegations, and the rule for closed future meetings is unchanged.</td></tr>
+<tr><td>B13</td><td>Default room and body for new meetings</td><td><code>ACT_Meeting_New</code> and <code>SUB_Meeting_Create_FromCalendar</code> take the first room in the whole database (it can be another committee's room). <code>SUB_CurrentPerson_RandomBody</code> takes the first body of the person's list, not the selected body.<br><b>Update 2026-11-27 (fixed):</b> <code>SUB_CurrentPerson_RandomBody</code> returns the selected body (first body only as fallback); a new meeting and a calendar copy take the first room of that body. <code>changes/AL_MEET_B13_Default_Room_And_Body.mdl</code>, unit test <code>UT_MEET_B13_CalendarCopy_UsesRoomOfOwnBody</code>. <code>SUB_CurrentPerson_RandomBody</code> has a second caller, <code>OCH_Meeting_Body</code> (the fallback when the Body dropdown is cleared on the meeting form); it now also lands on the selected body.</td></tr>
+<tr><td>B14</td><td>Default-agenda fallback</td><td><code>SUB_Meeting_Create_DefaultAgenda</code> runs only when an agenda is missing (<code>SUB_Meeting_Get_Agenda</code>). In it:
+<ul>
+<li>Sub-items copy the parent's "no discussion" flag.</li>
+<li>Sub-sub-items take the sub-item's members and get no business area.</li>
+<li>No <code>ItemType</code> is set.</li>
+<li><code>SortNumber</code> is not reset per section.</li>
+<li>If the body's sections have no default items, no agenda is created at all.</li>
+</ul></td></tr>
+<tr><td>B15</td><td>Calendar and date edge cases</td><td><ul>
+<li>The home calendar's "previous month" filter keeps the current year, so January misses December of the previous year.</li>
+<li>Holidays are matched only on their start date, both in the calendar and in <code>VAL_Event_Save</code>.</li>
+<li>The 150-meeting calendar cap in <code>ACT_Meeting_GoToCalendar</code> counts all committees.</li>
+<li>The Darwin date range reads "2026-06-30 to 02" across months.</li>
+<li>The year is taken with local-time <code>formatDateTime</code> on UTC-stored dates (<code>SUB_Meeting_Dep_Fields</code>, <code>DS_Meeting_RootFolderDarwin</code>).</li>
+<li>The end time is built from an empty last event if a meeting has no events.</li>
+</ul></td></tr>
+<tr><td>B16</td><td>Opening an agenda writes to it</td><td><code>ACT_MeetingHelper_Open_Agenda</code> and <code>ACT_MeetingCalendar_GoToMeeting</code> (granted to ReadOnly as well) recalculate and commit every item on each open. This is slow for large agendas, and it overwrites <code>ChangedBy</code>/<code>ChangedDate</code> with whoever only looked at the agenda.</td></tr>
+<tr><td>B17</td><td>Dead and duplicated code</td><td><ul>
+<li><code>SUB_Meeting_NumberAll</code>/<code>_Numbering</code> are excluded (and their a–z letters overflow after "z").</li>
+<li><code>SUB_Meeting_Save_SetNumberSuffix</code>, <code>_Save_OverviewId</code> and <code>VAL_Meeting_Close</code> are unused.</li>
+<li><code>DS_FolderLevel2Helper_ReplaceTokens</code> replaces <code>{MeetingNo}</code> twice.</li>
+<li><code>SUB_Meeting_Save_Update_AgendaItem_RelevantDate</code> looks up follow-ups and discards them.</li>
+<li>The three <code>DS_Meeting_CalendarHomePage_*Month</code> flows are copies of each other.</li>
+</ul></td></tr>
+</table></div>
+
+<details class="card" data-state="open">
+<summary><span class="id">B18</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">Search body filter passes an empty list (found while fixing B7)</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SearchItems.SUB_SearchItemsFilter_Query_Filter</code> retrieves <code>$BodyList</code> from the filter and then calls <code>Body.SUB_BodyList_OQL(BodyList = <b>empty</b>)</code> &mdash; the retrieved list is never passed.</dd>
+<dt>Before B7</dt><dd>The call returned <code>''</code>, so <code>substring('', 0, -1)</code> threw the same <code>StringIndexOutOfBoundsException</code> as B7: choosing a committee in Search gave an internal server error.</dd>
+<dt>After B7</dt><dd>The call now returns one empty abbreviation, so the query runs but the <code>IN</code> list matches nothing: choosing a committee in Search returns no rows instead of an error. Better, still wrong.</dd>
+<dt>Why it is not fixed here</dt><dd>Passing <code>$BodyList</code> is the obvious fix, but this query compares against <code>Organisation.Body/Code</code> while <code>SUB_BodyList_OQL</code> emits <code>Body.Body/Abbreviation</code>. Whether those two always match is a question for the business, so it needs its own change.</dd>
+<dt>Fix</dt><dd>Pass <code>$BodyList</code>, and confirm that <code>Organisation.Body/Code</code> holds the same value as <code>Body.Body/Abbreviation</code> (otherwise filter on the ID).</dd>
+</dl></div></details>
+
+<h2>Checked and found not to be a bug</h2>
+<div class="tw"><table>
+<tr><th>Suspicion</th><th>Result</th></tr>
+<tr><td>The Body selector on "Create meeting" lists <code>database from Body.Body</code> without a constraint, so a user could create meetings for other committees</td><td><code>Body.Body</code> has row security. As <code>test_rw</code> the client sees only MOC.</td></tr>
+<tr><td>Setting the overview filter's body list (<code>MeetingFilter_Body_M2M</code>) to another committee through the client API would list that committee's meetings (sudo OQL)</td><td>Tested with WGME. The runtime refuses the change ("objects could not be found or accessed"). S1 is the real path.</td></tr>
+<tr><td>Pointing a <code>MeetingHelper</code> at another committee's meeting, then using Open / Edit / Close / Delete (microflows without entity access)</td><td>Blocked by the same runtime check on references to unreadable objects.</td></tr>
+<tr><td>"Last page" with 0 results sets page 0 and a negative OQL offset</td><td>The paging buttons are only visible when <code>TotalPages &gt; 1</code>.</td></tr>
+<tr><td>The row-count OQL selects fewer columns than the data OQL, so page counts could differ</td><td>Both select the meeting ID with <code>DISTINCT</code>, so the row counts are equal.</td></tr>
+<tr><td>FunctionalAdministrator has no create right on <code>MeetingRoom</code>, so "New Meeting room" fails</td><td>The room is created in a microflow; creating "zz-test" worked.</td></tr>
+</table></div>
+
+<h2>Suggested order of work</h2>
+<ol>
+<li><b>S1</b>: take <code>AgendaDeepLink</code> out of the OQL and make it read-only; switch the body filter to IDs with parameters (S3). Re-run the console test above.</li>
+<li><b>S2</b>: set the ReadWrite member access to ReadOnly on all meeting fields the page does not edit.</li>
+<li><b>B1</b>, <b>B2</b>, <b>B3</b>, <b>B5</b>, <b>B6</b>: one renumber flow that:
+  <ul>
+  <li>continues after the last frozen meeting;</li>
+  <li>letters ad-hoc meetings;</li>
+  <li>refreshes the ID, suffix and "ID + date" fields;</li>
+  <li>queues reference updates for every meeting whose number changed.</li>
+  </ul>
+  Add a unit test for "frozen meeting earlier in the year".</li>
+<li><b>B4</b>, <b>B7</b>, <b>B8</b>, <b>B9</b>: small, isolated fixes.</li>
+<li>B10, B11, then the low items.</li>
+</ol>
+<p class="note">Limits: the Darwin folder creation, the planning calendar page and the Excel export were read but not run. The two "Code-confirmed" medium items should be reproduced once before the fix is merged. Nothing in the project model was changed by this audit.</p>
+</main>
+<script>
+(function(){var rows=[].slice.call(document.querySelectorAll('[data-state]'));var sum=document.querySelector('.filters').nextElementSibling;
+function c(s){return [].filter.call(sum.querySelectorAll('tr[data-state]'),function(r){return r.dataset.state==s}).length}
+document.getElementById('cDone').textContent=c('done');document.getElementById('cOpen').textContent=c('open');
+[].forEach.call(document.querySelectorAll('.filters button'),function(b){b.onclick=function(){
+[].forEach.call(document.querySelectorAll('.filters button'),function(x){x.classList.toggle('on',x===b)});
+rows.forEach(function(r){r.classList.toggle('hide',b.dataset.f!='all'&&r.dataset.state!=b.dataset.f)})}})})();
+</script>
+</body>
+</html>

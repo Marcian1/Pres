@@ -1,0 +1,31 @@
+<section id="cp-skills" class="p3 v nd k-cp-skills">
+<div class="head">
+<p class="eyebrow">Set-up · 4 of 6 · skills</p>
+<h2>Skills: manuals that load on demand</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p><b>A folder with a SKILL.md.</b></p><p>Copilot reads only the short description at the top, and opens the whole manual when your task matches.</p><p><b>Why:</b> deep know-how without bloating every chat.</p><p>Our demo app has <b>19 skills</b>.</p>
+</div>
+<div class="code term tree" style="flex:1.6; font-size:23px;">
+<span class="ln" style="--d:0.3;">.github/skills/</span>
+<span class="ln" style="--d:0.8;">├─ check-syntax/</span>
+<span class="ln" style="--d:1.2;">│   └─ SKILL.md</span>
+<span class="ln" style="--d:1.7;">├─ write-nanoflows/</span>
+<span class="ln" style="--d:2.1;">├─ create-page/</span>
+<span class="ln" style="--d:2.5;">└─ … 16 more</span>
+<span class="ln" style="--d:3.1;"> </span>
+<span class="ln" style="--d:3.4;"><span class="dim">── check-syntax/SKILL.md ──</span></span>
+<span class="ln" style="--d:3.9;">---</span>
+<span class="ln" style="--d:4.2;">name: check-syntax</span>
+<span class="ln" style="--d:4.7;">description: "Validate MDL with `mxcli check`</span>
+<span class="ln" style="--d:5.1;">  before presenting or executing it …"</span>
+<span class="ln" style="--d:5.6;">---</span>
+<span class="ln" style="--d:6;"><span class="dim">↑ only this part is read until the task matches</span></span>
+</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Open .github/skills in VS Code and show one SKILL.md. The front matter (name, description) is what Copilot reads first; the body is loaded only when the task matches, so many skills cost almost nothing. Counts from the demo app on 9 December 2026.</aside>
+</section>

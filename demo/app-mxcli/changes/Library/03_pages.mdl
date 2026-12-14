@@ -1,0 +1,153 @@
+mdl 1;
+
+create or modify page Library.Book_NewEdit folder 'Books' (
+  params: ( $Book: Library."Book" ),
+  title: 'New Book',
+  layout: Atlas_Core.PopupLayout
+)
+{
+  layoutgrid bookGrid {
+    row {
+      column (desktopwidth: autofill) {
+        dataview dvBook (datasource: $Book, FormOrientation: Vertical) {
+          layoutgrid bookFormGrid {
+            row {
+              column (desktopwidth: 12) {
+                textbox txtTitle (label: 'Title', attribute: "Title")
+                textbox txtAuthor (label: 'Author', attribute: "Author")
+              }
+            }
+          }
+          footer {
+            actionbutton btnSaveBook (caption: 'Save', action: save changes, buttonstyle: primary)
+            actionbutton btnCancelBook (caption: 'Cancel', action: cancel changes, buttonstyle: default)
+          }
+        }
+      }
+    }
+  }
+};
+
+create or modify page Library.Book_Overview folder 'Books' (
+  title: 'Books',
+  layout: Atlas_Core.Atlas_Default
+)
+{
+  layoutgrid bookOverviewGrid {
+    row {
+      column (desktopwidth: 12) {
+        dynamictext bookHeading (content: 'Books', rendermode: H2)
+        datagrid bookGrid (
+          datasource: database Library."Book",
+          PagingPosition: bottom
+        ) {
+          controlbar {
+            actionbutton btnNewBook (
+              caption: 'New book',
+              action: create object Library."Book" then show page Library.Book_NewEdit,
+              buttonstyle: primary,
+              visible: roles (Library.Librarian)
+            )
+          }
+          column (attribute: "Title", caption: 'Title')
+          column (attribute: "Author", caption: 'Author')
+          column (attribute: "Available", caption: 'Available')
+        }
+      }
+    }
+  }
+};
+
+create or modify page Library.Loan_NewEdit folder 'Loans' (
+  params: ( $Loan: Library."Loan" ),
+  title: 'New Loan',
+  layout: Atlas_Core.PopupLayout
+)
+{
+  layoutgrid loanGrid {
+    row {
+      column (desktopwidth: autofill) {
+        dataview dvLoan (datasource: $Loan, FormOrientation: Vertical) {
+          layoutgrid loanFormGrid {
+            row {
+              column (desktopwidth: 12) {
+                textbox txtBorrowerName (label: 'Borrower name', attribute: "BorrowerName")
+                combobox cbBook (
+                  source: 'context',
+                  optionsSourceType: 'association',
+                  Association: Loan_Book,
+                  optionsSourceAssociationDataSource: database Library."Book" where [Available = true],
+                  optionsSourceAssociationCaptionAttribute: "Title",
+                  label: 'Book',
+                  clearable: false
+                )
+              }
+            }
+          }
+          footer {
+            actionbutton btnSaveLoan (
+              caption: 'Save',
+              action: call microflow Library.ACT_Loan_Save(Loan = $Loan),
+              buttonstyle: primary
+            )
+            actionbutton btnCancelLoan (caption: 'Cancel', action: cancel changes, buttonstyle: default)
+          }
+        }
+      }
+    }
+  }
+};
+
+create or modify page Library.Loan_Overview folder 'Loans' (
+  title: 'Loans',
+  layout: Atlas_Core.Atlas_Default
+)
+{
+  layoutgrid loanOverviewGrid {
+    row {
+      column (desktopwidth: 12) {
+        dynamictext loanHeading (content: 'Loans', rendermode: H2)
+        datagrid loanList (
+          datasource: database Library."Loan",
+          PagingPosition: bottom
+        ) {
+          controlbar {
+            actionbutton btnNewLoan (
+              caption: 'New loan',
+              action: create object Library."Loan" then show page Library.Loan_NewEdit,
+              buttonstyle: primary
+            )
+          }
+          column (attribute: "BorrowerName", caption: 'Borrower name')
+          column (attribute: Loan_Book/"Title", caption: 'Book')
+          column (attribute: "DueDate", caption: 'Due date')
+          column (attribute: "Status", caption: 'Status')
+          column (caption: 'Actions') {
+            actionbutton btnReturnLoan (
+              caption: 'Return',
+              action: call microflow Library.ACT_Loan_Return(Loan = $currentObject),
+              buttonstyle: default,
+              visible: $currentObject/Status = Library.LoanStatus.Active
+            )
+          }
+        }
+      }
+    }
+  }
+};
+
+create or modify navigation Responsive
+{
+  menu item 'Home' (
+    OnClick: show page MyFirstModule.Home_Web with (DisabledDuringExecution: false),
+    Icon: Atlas_Core.Atlas.home
+  )
+  menu item 'Books' (
+    OnClick: show page Library.Book_Overview,
+    Icon: Atlas_Core.Atlas."book-open"
+  )
+  menu item 'Loans' (
+    OnClick: show page Library.Loan_Overview,
+    Icon: Atlas_Core.Atlas."notes-checklist"
+  )
+};

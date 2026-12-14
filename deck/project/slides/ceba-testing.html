@@ -1,0 +1,14 @@
+<section id="ceba-testing">
+<div class="head">
+<p class="eyebrow">Testing an AI feature</p>
+<h2>How do you test something that answers differently each time?</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0;"><p class="tag">Local emulator</p><h3>No cloud needed</h3><p>Embeddings, rerank and chat answered on the laptop, or forwarded to a local model. Sign-in is checked like the real service.</p></div>
+<div class="card rise" style="--i:1;"><p class="tag">Fault injection</p><h3>Failures on demand</h3><p>A test model id with <span class="mono">-fault-throttle</span>, <span class="mono">-fault-timeout</span> and 7 other kinds makes the emulator return that AWS error.</p></div>
+<div class="card rise" style="--i:2;"><p class="tag">Unit tests</p><h3>Test the plumbing, not the wording</h3><p>Reading the reply, picking sources, the fallback order. Deterministic, fast.</p></div>
+<div class="card rise" style="--i:3;"><p class="tag">End to end</p><h3>Guardrail tests for known bugs</h3><p>A browser suite plus unit tests replay the reply shapes that broke us before, on every change.</p></div>
+</div>
+<div class="foot"><p>Results · AtlasCeba</p><p class="pg"></p></div>
+<aside>The trick is to separate what is deterministic (our code) from what is not (the model's wording). Our code is tested strictly; the model is replaced by the emulator. The answer-reader regression from chapter 9 came back once before these tests existed, and not since.</aside>
+</section>

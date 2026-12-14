@@ -1,0 +1,21 @@
+<section id="pw-how" class="p3 v nd k-pw-how">
+<div class="head">
+<p class="eyebrow">Playwright · how it is built</p>
+<h2>A robot user that clicks through the app</h2>
+</div>
+<div class="body">
+<div class="flow dia rise">
+<div class="step"><x-icon name="Tool"></x-icon><h3>Prepare</h3><p>admin and basic records</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Users"></x-icon><h3>Users</h3><p>own set per worker</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Lightning"></x-icon><h3>Data</h3><p>seeded through the app</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="PaperPlane"></x-icon><h3>Click</h3><p>like a person would</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="CheckCircle"></x-icon><h3>Report</h3><p>pass, fail, known bug</p></div>
+</div><p class="lead rise">Sections and items are seeded, not typed; the forms keep their own click tests. Drag and drop is written once and runs on both agenda screens.</p><div class="facts"><div class="fact"><p class="k">Default agendas</p><p class="val">41 tests</p></div><div class="fact"><p class="k">Meetings</p><p class="val">8 tests</p></div><div class="fact"><p class="k">Meeting agenda</p><p class="val">58 tests</p></div><div class="fact"><p class="k">Failure</p><p class="val">Screenshot kept</p></div></div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>One command, node run.js: it starts the test app if needed and runs everything. Nothing has to exist beforehand: setup creates the users, persons and bodies through the app (and reuses them next time), each test asks the app to create its own sections and items (see the seeding slide), then clicks and drags like a person. No copies: one scenario file drives both the meeting agenda and the default agendas, so one fix covers both.</aside>
+</section>

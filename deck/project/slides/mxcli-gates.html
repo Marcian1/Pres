@@ -1,0 +1,27 @@
+<section id="mxcli-gates">
+<div class="head">
+<p class="eyebrow">The loop every change goes through</p>
+<h2>Gates, from cheap to expensive</h2>
+</div>
+<div class="flow rise" style="--i:0;">
+<div class="step"><h3>check</h3><p>syntax, ~2 s</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>exec</h3><p>apply script</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>lint</h3><p>our rules, ~3 s</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>report</h3><p>quality score</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>docker check</h3><p>mxbuild, ~25 s</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>test</h3><p>microflow tests</p></div>
+<x-connector></x-connector>
+<div class="step" style="border-color:#F5A25D; background:#FFF4E8;"><h3>run</h3><p>click through</p></div>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:1;"><h3>Why the order matters</h3><p>The assistant fixes cheap errors in seconds before it ever waits for a build. Most mistakes die at check or lint.</p></div>
+<div class="card hl rise" style="--i:2;"><h3>Definition of done</h3><p>Every gate passes <b>and</b> the feature was used in the running app, with a screenshot of each changed screen.</p></div>
+</div>
+<div class="foot"><p>mxcli</p><p class="pg"></p></div>
+<aside>These gates are written into AGENTS.md, so the assistant runs them by itself. The last gate is the important one: an assistant that only compiles will say "done" on a page that shows an error at runtime. We had exactly that: a data grid filter that passed every check but failed in the browser.</aside>
+</section>

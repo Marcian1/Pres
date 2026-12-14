@@ -1,0 +1,10 @@
+[
+  {"name":"flowscope-executions","nav":"Microflow profiler","clipLeft":52},
+  {"name":"flowscope-detail","js":"(()=>{const rows=document.querySelectorAll('[role=row]'); const c=rows[2]&&rows[2].querySelector('[role=gridcell]'); if(c){c.click(); return 'clicked'} return rows.length})()","wait":2500,"clipLeft":52},
+  {"goto":"","nav":"Resource monitor","wait":5000},
+  {"name":"resourcemonitor-dashboard","click":["Refresh"],"wait":4000,"clipLeft":52},
+  {"name":"resourcemonitor-threads","click":["Threads"],"wait":3000,"clipLeft":52},
+  {"name":"resourcemonitor-memory","click":["Memory and GC"],"wait":3000,"clipLeft":52},
+  {"name":"logfiles-dayfiles","nav":"Logs","click":["Day files"],"wait":2000,"clipLeft":52},
+  {"name":"darwin-console-response","nav":"Darwin console","click":["Send"],"wait":4000,"fullPage":true}
+]

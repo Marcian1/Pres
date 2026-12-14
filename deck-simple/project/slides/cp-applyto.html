@@ -1,0 +1,24 @@
+<section id="cp-applyto" class="p3 v nd k-cp-applyto">
+<div class="head">
+<p class="eyebrow">Set-up · 3 of 6</p>
+<h2>*.instructions.md: rules that attach themselves</h2>
+</div>
+<div class="body">
+<p class="lead rise" style="--i:0;">Example: you ask “add an <b>Email me</b> setting to the profile page”.</p>
+<div class="flow dia rise" style="--i:1;">
+<div class="step"><x-icon name="Chat"></x-icon><h3>You ask</h3><p>in plain words</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Code"></x-icon><h3>Copilot opens a script</h3><p>a file ending in .mdl</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Link"></x-icon><h3>The rule attaches</h3><p>because .mdl matches</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="CheckCircle"></x-icon><h3>You get a switch</h3><p>not a checkbox</p></div>
+</div>
+<div class="split rise" style="--i:2;">
+<div class="code" style="flex:1; font-size:25px;"><span class="c"># ui-rules.instructions.md</span><br><span class="k">applyTo:</span> "**/*.mdl,**/*.scss,**/*.css"<br>- On/off settings use a switch,<br>&#160;&#160;not a checkbox.</div>
+<div class="text"><p><b>applyTo</b> = which files the rule is for.</p><p>You never have to repeat the rule in your question. For other files it is not loaded.</p></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Open .github/instructions/mdl-scripts.instructions.md. The top block (applyTo) is the only special part; the rest is ordinary rules. The demo app has two such files: one for MDL scripts and one for UI rules. Why not put it all in copilot-instructions.md? Because that file is read every time; these are read only when a matching file is in play.</aside>
+</section>

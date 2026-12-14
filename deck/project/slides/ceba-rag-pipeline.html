@@ -1,0 +1,30 @@
+<section id="ceba-rag-pipeline">
+<div class="head">
+<p class="eyebrow">How it works · retrieval-augmented generation</p>
+<h2>From dossier to answer</h2>
+</div>
+<p class="small rise" style="--i:0;"><b>Indexing</b> · when a dossier changes</p>
+<div class="flow rise" style="--i:0;">
+<div class="step"><h3>Sync</h3><p>dossier text</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Chunk</h3><p>passages</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Embed</h3><p>Cohere Embed v4, 1024 dims</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Store</h3><p>PostgreSQL + pgvector, full-text column</p></div>
+</div>
+<p class="small rise" style="--i:1;"><b>Asking</b> · every question</p>
+<div class="flow rise" style="--i:1;">
+<div class="step"><h3>Guardrail</h3><p>check the question</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Search</h3><p>keyword + vector</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Rerank</h3><p>Cohere Rerank 3.5</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Answer</h3><p>chat model on Bedrock</p></div>
+<x-connector></x-connector>
+<div class="step" style="border-color:#F5A25D; background:#FFF4E8;"><h3>Log</h3><p>timing, no text</p></div>
+</div>
+<div class="foot"><p>Results · AtlasCeba</p><p class="pg"></p></div>
+<aside>For managers: the model never sees all dossiers. It only gets the handful of passages the search found, and it is told to answer from those only. That is what keeps the answer grounded and the cost low. If the reranker is unavailable, the search order is used as a fallback. The system prompt is a setting an administrator can change without a deployment.</aside>
+</section>

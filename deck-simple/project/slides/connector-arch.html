@@ -1,0 +1,25 @@
+<section id="connector-arch" class="p2 v nd how k-connector-arch">
+<div class="head">
+<p class="eyebrow">Darwin Connector Custom · how it is put together</p>
+<h2>Small layers, one job each</h2>
+</div>
+<div class="body">
+<div class="flow dia rise">
+<div class="step"><x-icon name="Window"></x-icon><h3>Your app</h3><p>calls one action</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Sparkle"></x-icon><h3>ACT_</h3><p>opens the pop-up</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Code"></x-icon><h3>SUB_</h3><p>the logic and REST calls</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Lock"></x-icon><h3>Sign-in</h3><p>marketplace Darwin connector</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Cloud"></x-icon><h3>Darwin</h3><p>or the mock</p></div>
+</div><table class="keys rise" style="--i:1;"><tr><th>Part</th><th>In plain words</th></tr>
+<tr><td><b>One folder per feature</b></td><td>Create folders, copy, permissions, upload, members, explorer…</td></tr>
+<tr><td><b>Temporary objects</b></td><td>Almost all entities live only while the pop-up is open</td></tr>
+<tr><td><b>No app inside</b></td><td>Nothing from one app, so it can be exported and reused</td></tr>
+<tr><td><b>Playground page</b></td><td>One card per feature, to try each one</td></tr></table>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Numbers: 8 features, 25 entities (almost all non-persistent), 11 pages, one module role. ACT_ is what the user clicks, SUB_ is the logic. Darwin stays the one source of truth; the module stores nothing of its own.</aside>
+</section>

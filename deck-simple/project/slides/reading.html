@@ -1,0 +1,21 @@
+<section id="reading" class="p1 v  k-reading">
+<div class="head">
+<p class="eyebrow">The comparison · cost</p>
+<h2>How much the AI had to read</h2>
+</div>
+<div class="body">
+<div class="bars">
+<div class="bar"><p class="who">mxcli</p><div class="track"><div class="fill good" style="width:9%;"></div></div><p class="amt">20k</p></div>
+<div class="bar"><p class="who">Studio Pro MCP server (Concord)</p><div class="track"><div class="fill" style="width:100%;"></div></div><p class="amt">229k</p></div>
+<div class="bar"><p class="who">Maia</p><div class="track"><p class="na">not visible</p></div><p class="amt">?</p></div>
+</div>
+<div class="grid3 rd3">
+<div class="card rise" style="--i:1;"><p class="tag">mxcli · 20k</p><h3>Short note, short reply</h3><p style="font-size:25px;margin:10px 0 2px;"><b>The AI sends:</b> one short line, such as <span class="mono">create entity Ticket</span> …</p><p style="font-size:25px;margin:0;"><b>It gets back:</b> one line: “done”, or what is wrong</p></div>
+<div class="card warm rise" style="--i:2;"><p class="tag">MCP server · 229k</p><h3>Long form, long reply</h3><p style="font-size:25px;margin:10px 0 2px;"><b>The AI sends:</b> a block of JSON for the same entity</p><p style="font-size:25px;margin:0;"><b>It gets back:</b> the whole object, every setting and ID, then reads it again to check</p></div>
+<div class="card rise" style="--i:3;"><p class="tag">Maia · no meter</p><h3>Paid inside the licence</h3><p style="font-size:25px;">Studio Pro shows no count. Our guess: close to the server, as it uses the same Studio Pro layer.</p></div>
+</div>
+<p class="small rise" style="--i:4;">4 characters ≈ 1 token: 229k ≈ 57k tokens, 20k ≈ 5k. More reading costs more.</p>
+</div>
+<div class="foot"><p>Comparison</p><p class="pg"></p></div>
+<aside>Characters read by the AI, rough figures, one run, including first-time learning and retries. The report measured the size, not the cause; the reasons on the cards are my reading. mxcli: the AI writes a short MDL script (create entity Ticket with its attributes, one line each) and mxcli answers in one line; reading a module back is compact text too. Studio Pro MCP server: every change is a tool call carrying a full JSON document, and the answer returns the whole document with all properties, defaults and IDs. The list of tools and their descriptions is read at the start. Because the server sometimes says SUCCESS when the result is wrong (next slide), the AI also reads things back to check, which doubles the reading. Maia: Studio Pro shows no token or character count, and Maia’s cost is part of the Mendix licence, not a bill per call. What we did measure for Maia: 1 prompt, under 6 minutes. The Studio Pro MCP server is documented as giving outside agents access to Maia’s capabilities, so my assumption is that Maia reads a similar amount; we cannot see it. Rule of thumb: 1 token is about 4 characters of English or code. Concord is the pane and guardrails built around the Studio Pro MCP server; our test drove the server directly.</aside>
+</section>

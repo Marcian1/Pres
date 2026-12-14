@@ -1,0 +1,5 @@
+[
+  {"goto":"index.html","wait":4000},
+  {"name":"ceba-ask","js":"mx.ui.openForm('DossierRAGSearch/DossierAsk.page.xml',{location:'content'})","wait":6000},
+  {"name":"ceba-ask-full","fullPage":true}
+]

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda module audit</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5b6675;--line:#dfe3e9;--crit:#b42318;--high:#d9480f;--med:#b7791f;--low:#2f6f9f;--ok:#2b7a4b;--code:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 10px}h3{font-size:16px;margin:0}
+.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.card>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.card>summary::-webkit-details-marker{display:none}
+.card .body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.id{font-weight:700;min-width:34px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.crit{color:var(--crit)}.high{color:var(--high)}.med{color:var(--med)}.low{color:var(--low)}.ok{color:var(--ok)}
+.ver{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.ttl{flex:1;min-width:200px;font-weight:600}
+dl{margin:10px 0 0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+dt{color:var(--mut);font-size:13px}dd{margin:0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-word}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--med);border-radius:8px;padding:10px 14px;margin:12px 0}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.filters button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 14px;cursor:pointer}.filters button.on{background:var(--ink);color:var(--bg)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Agenda module audit</h1>
+<p class="sub">Atlas Light · Mendix 11.12.5 · audited 24 Nov 2026 &middot; statuses refreshed 27 Nov 2026 · module <code>Agenda</code> (211 microflows, 16 nanoflows, 20 entities, 19 pages)</p>
+
+<div class="grid">
+  <div class="stat"><b class="ok" id="cDone">0</b><span>Completed</span></div>
+  <div class="stat"><b class="crit" id="cOpen">0</b><span>Incomplete</span></div>
+  <div class="stat"><b class="crit">1</b><span>Critical</span></div>
+  <div class="stat"><b class="high">5</b><span>High</span></div>
+  <div class="stat"><b class="med">9</b><span>Medium</span></div>
+  <div class="stat"><b class="low">9</b><span>Low</span></div>
+  <div class="stat"><b class="ok">6</b><span>Checked, not a bug</span></div>
+</div>
+
+<h2>How this was checked</h2>
+<ul>
+<li><b>Static review</b>: every Agenda microflow and nanoflow was read in full (<code>mxcli describe</code>), plus entity access rules, page content and project security.</li>
+<li><b>Database checks</b>: read-only SQL on the local <code>atlas-light</code> database (73,239 agenda items) to look for data left behind by the suspected bugs.</li>
+<li><b>Runtime tests</b>: the app was run locally and driven as <code>test_rw</code> (body MOC only). Bugs marked <span class="badge ok">Reproduced</span> were seen happening; <span class="badge med">Code-confirmed</span> means the code path is unambiguous but was not clicked; <span class="badge low">Likely</span> means probable but depends on something not exercised (e.g. Darwin).</li>
+<li>All test changes were reverted afterwards (section flag, deleted item, durations, agenda retrieval flags, one write on a WGME item set back to an empty value).</li>
+</ul>
+
+<h2>Summary</h2>
+<p class="note" style="font-size:13px;color:#555">Fix scripts for S1, B1, B2, B4, B6, B8, B9, B11 and the unit-test script <code>AL_UT_Agenda_Audit_Bugs</code> were removed from <code>changes/</code> on 2026-11-25 (the fixes are in the model; the scripts are in git history, commits 8c2f373, 22d16dd, 5780420). Only the newest scripts are kept in <code>changes/</code>.</p>
+<p class="note" style="font-size:13px"><b>Re-check in the running app, 27 Nov 2026</b> (app started on 8080, signed in as <code>test_rw</code>, MOC 204). <b>Confirmed:</b> S1 (client API returns 342 of 73,239 items, 24 of 4,174 members, 156 sections, 41 agendas, 0 meeting products; the report said 343 items, one item difference since); B3 and B12 numbering (two new items got outline 4 and 5 and discussion order 7 and 8; deleting the first moved the second to 4, no gap, start time recalculated after the previous item); model state for B5, B13, B16, B18, B20 and S4 (new flows exist, the dropped flows are gone, S1 access rules present for all four roles). <b>Observed, not changed:</b> "Delete" on an item is a soft delete (the item's dossier is set to cancelled and the row stays in the database), and new items keep the reference placeholder <code>MOC/26/204/XX</code>, as several existing items do. <b>Not click-tested in this pass:</b> B1, B2, B4, B6&ndash;B11, B14, B15, B17&ndash;B20 behaviour, S2 (needs Darwin) and the drag-and-drop moves; their status rests on the earlier tests recorded in each section. Two test items (<code>ZZ_AUDIT_1</code>, <code>ZZ_AUDIT_2</code>) were created and deleted in MOC 204 and then removed from the database again.</p>
+<p class="filters"><button data-f="all" class="on">All</button> <button data-f="done">Completed</button> <button data-f="open">Incomplete</button></p>
+<table>
+<tr><th>ID</th><th>Sev.</th><th>Issue</th><th>Status</th></tr>
+<tr data-state="done"><td>S1</td><td class="crit">Critical</td><td>No committee-level row security on items, agendas, members, tasks, item groups, meeting products</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B1</td><td class="high">High</td><td>Items in "mandatory follow-up" sections can never be saved</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B2</td><td class="high">High</td><td>Next / Previous item skips items and whole sections</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B3</td><td class="high">High</td><td>Deleting an item leaves gaps in numbering, order, times and references</td><td>Reproduced &middot; <span class="badge ok">Completed</span> (references not renumbered)</td></tr>
+<tr data-state="done"><td>B4</td><td class="high">High</td><td>Document-retrieval timeout job marks every retrieval as failed within a minute</td><td>Reproduced &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B5</td><td class="high">High</td><td>Moving an item to another meeting keeps old order, times and reference; source agenda not renumbered</td><td>Code-confirmed + data &middot; <span class="badge ok">Completed</span> (item part of the reference not renumbered)</td></tr>
+<tr data-state="done"><td>S2</td><td class="med">Medium</td><td>Unescaped HTML in the Darwin folder report</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B6</td><td class="med">Medium</td><td>"New linked X-file" takes the first body in the database, not the item's body</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B7</td><td class="med">Medium</td><td>Legacy <code>AgendaItem_AgendaSection</code> relation used where it is empty for sub-items</td><td>Code-confirmed + data &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B8</td><td class="med">Medium</td><td>Cannot move an item into a section whose items were all deleted</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B9</td><td class="med">Medium</td><td>Deleting a section ignores postponed / withdrawn items</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B10</td><td class="med">Medium</td><td>Items created from the default-item pop-up get no outline number or reference</td><td>Reproduced &middot; <span class="badge ok">Completed</span> (all parts done; sub-items get no reference)</td></tr>
+<tr data-state="done"><td>B11</td><td class="med">Medium</td><td>Follow-up change notifications never fire (wrong member name)</td><td>Likely &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B12</td><td class="med">Medium</td><td>Numbers assigned as "highest + 1" with no locking</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span> (item saves and breaks locked; existing duplicates and section numbers not touched)</td></tr>
+<tr data-state="done"><td>B13</td><td class="med">Medium</td><td>Reference numbers go stale when a meeting is renumbered</td><td>Data-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>S3</td><td class="low">Low</td><td>Debug "Preview JSON" button shown to every ReadWrite user</td><td>Code-confirmed &middot; <span class="badge ok">Dismissed</span></td></tr>
+<tr data-state="done"><td>S4</td><td class="low">Low</td><td>Move / drag-drop flows trust the UI and do not re-validate on the server</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="done"><td>B14–B20</td><td class="low">Low</td><td>Smaller defects and dead code (see below). All seven done (B14&ndash;B20, last three on 2026-11-26); B20 leaves two data oddities untouched</td><td>Mixed &middot; <span class="badge ok">Completed</span></td></tr>
+</table>
+
+<h2>Security</h2>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">S1</span><span class="badge crit">Critical</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">No committee-level row security on most Agenda entities</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>Entity access rules of <code>AgendaItem</code>, <code>Agenda</code>, <code>AgendaMember</code>, <code>AgendaTask</code>, <code>ItemGroup</code>, <code>MeetingProduct</code>. Only <code>AgendaSection</code> and <code>Attendee</code> have an XPath restricting rows to the user's committees.</dd>
+<dt>Evidence</dt><dd>As <code>test_rw</code> (person with body MOC only) a client-API query returned all <b>73,239</b> agenda items and 4,174 agenda members, but only 154 of 17,623 sections. I then loaded an item of body <b>WGME</b> (<code>10133099406648153</code>), changed it and committed: the server accepted the write. I set the value back afterwards.</dd>
+<dt>Impact</dt><dd>Any ReadWrite user can read and modify agenda items, members and generated meeting documents (<code>MeetingProduct</code> is a file document with create/read/write/delete and no constraint) of committees they do not belong to. ReadOnly users can read all items. The UI hides this because pages start from the (restricted) section list; the API does not.</dd>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_S1_Agenda_Row_Security.mdl</code> (one rule per role: FunctionalAdministrator, ReadWrite, ReadOnly; TechnicalAdministrator unrestricted). Re-check as <code>test_rw</code>: items 73,239 &rarr; 343, members 4,174 &rarr; 24, agendas 41, item groups 168; the WGME item is no longer readable; own-committee item create/edit works. Items are scoped via <code>AgendaItem_DEP_AgendaSection</code> only (7 items without that link stay visible to TechnicalAdministrator only); <code>MeetingProduct</code> has no link to a meeting, so it is limited to its owner.</dd>
+<dt>Fix</dt><dd>Add the same body-through-person-to-account XPath used on <code>AgendaSection</code> to each entity, via <code>AgendaItem_DEP_AgendaSection → AgendaSection_Agenda → Agenda_Meeting → Meeting_Body</code> (shorter paths for <code>Agenda</code> and <code>AgendaMember</code>, <code>ItemGroup</code> through its parent item, <code>MeetingProduct</code> through its agenda). Keep one rule per role (see APP_MAP gotcha). Microflows have "apply entity access" off, so they keep working.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">S2</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">Unescaped HTML in the Darwin folder report</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-25. Applied with <code>changes/AL_S2_Darwin_Report_Escape_HTML.mdl</code>: <code>SUB_Dossier_Node_GetCreate_Report</code> HTML-encodes the message, the item reference and both link targets (<code>CommunityCommons.HTMLEncode</code>) before they are appended to the report (rebuilt flat). Not exercised end to end: the "already exists" answer needs a real Darwin response; only the build, layout check and a normal page load were verified. Lint shows 4 new CONV013 warnings (java action with default error handling).</dd>
+<dt>Where</dt><dd><code>Dossier.SUB_Dossier_Node_GetCreate_Report</code> appends <code>$Message</code> and <code>$Dossier/Reference</code> to <code>Agenda.Report/Content</code> as raw HTML. <code>SUB_Dossier_Node_GetCreate</code> puts the folder name (built from the user-typed item title) into that message ("A folder with the following name already exists… + $NodeName"). Page <code>Agenda_Folders_Report</code> renders <code>Content</code> in an HTML element with <code>innerHTML</code> mode.</dd>
+<dt>Impact</dt><dd>A title such as <code>&lt;img src=x onerror=…&gt;</code> (only <code>:</code> and square brackets are filtered) runs script in the browser of whoever generates Darwin folders, when Darwin answers "already exists". Not exercised: needs a Darwin response.</dd>
+<dt>Fix</dt><dd>HTML-encode every dynamic value (CommunityCommons <code>StringUtils.HTMLEncode</code>), or show the report as a list of non-persistent rows instead of HTML.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">S3</span><span class="badge low">Low</span><span class="ver">Code-confirmed</span><span class="badge ok">Dismissed</span><span class="ttl">Debug "Preview JSON" button for every ReadWrite user</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Dismissed</span> 2026-11-25. Finding withdrawn: the "Preview JSON" button is not a leftover developer tool, it is used by real users, so it stays visible to ReadWrite users exactly as before. A removal was applied first and reverted the same day; the model is back to its original state. Nothing to fix.</dd>
+<dt>Where</dt><dd>Snippet <code>SNP_Agenda_Buttons</code> → <code>ACT_Agenda_Generate_JSON</code> (no visibility condition, template id hard-coded "Test TemplateID - please ignore").</dd>
+<dt>Impact</dt><dd>Shows the whole meeting document request (members, attendees, items) in a dialog. Information leak is limited to what the user could already open, but it is a leftover developer tool.</dd>
+<dt>Fix</dt><dd>Remove, or limit to TechnicalAdministrator.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">S4</span><span class="badge low">Low</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">Move flows rely on the UI for validation</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-25. Applied with <code>changes/AL_S4_Move_Validation.mdl</code>: <code>ACT_AgendaItem_MoveAbove</code> and <code>MoveBelow</code> call <code>VAL_AgendaItem_MoveAboveBelow</code>, <code>MoveInto</code> calls <code>VAL_AgendaItem_MoveInto</code>; an invalid move shows "This item cannot be moved here: an agenda item can have at most two levels of sub-items." and changes nothing (so <code>MoveInto</code> can no longer set <code>ItemType</code> to empty). <code>ACT_AgendaItem_MoveIntoAgendaSection</code> has no validation to call (the item becomes a top-level item, always allowed). The three flows are rebuilt from the existing ones, only the guard after the first retrieve is new. 5 unit tests in <code>changes/AL_UT_Agenda_Move_Validation_S4.mdl</code> call the real action flows (valid and invalid cases); suite 207 of 207 passed. <b>Not click-tested:</b> in edit mode I could select an item, but the item move targets are drag-and-drop zones that I could not drive from the browser tool; an invalid move cannot be reached from the buttons anyway (they are hidden), so the check protects against other callers. Please try one valid drag in edit mode. <b>Update 2026-11-27:</b> drag and drop was later exercised and three drag-and-drop bugs were fixed (<code>changes/AL_FIX_DragDrop_Bugs.mdl</code>: MoveInto, MoveIntoAgendaSection and the default-agenda MoveIntoDefaultAgendaSection), pinned by <code>UT_DragDrop_*</code> unit tests.</dd>
+<dt>Where</dt><dd><code>ACT_AgendaItem_MoveAbove / MoveBelow / MoveInto / MoveIntoAgendaSection</code> never call <code>VAL_AgendaItem_MoveInto</code> or <code>VAL_AgendaItem_MoveAboveBelow</code>; the checks only decide which buttons are visible (<code>DS_VisibilityHelper_*</code>). <code>MoveInto</code> sets <code>ItemType = empty</code> when the target is a sub-sub-item.</dd>
+<dt>Fix</dt><dd>Call the validations inside the action flows.</dd>
+</dl></div></details>
+
+<h2>Functional bugs</h2>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B1</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Items in "mandatory follow-up" sections cannot be saved</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_B1_Mandatory_FollowUp_Validation.mdl</code>: new sub-microflow <code>SUB_AgendaItem_Validate_SectionFollowUp</code> (section + mandatory follow-up check, used by both save validations) now requires the visible <code>FollowUpCeba</code> text (trimmed, non-empty) and shows the message on that field. Re-check as <code>test_rw</code> with section flagged mandatory: empty Follow-up shows the message under the field and blocks the save; typing text saves. <code>FollowUpCeBa_Old</code> was left in the model (retiring it is a separate decision). Test data reverted.</dd>
+<dt>Where</dt><dd><code>VAL_AgendaItem_Save</code> and <code>VAL_AgendaItem_Save_WithoutAttendance</code> require <code>FollowUpCeBa_Old</code> (the old enumeration) when the section has <code>FollowUpCeBaMandatorySection</code>. The item page now edits the text field <code>FollowUpCeba</code> ("Follow-up").</dd>
+<dt>Evidence</dt><dd>I flagged section "asdasd" of MOC 204 as mandatory (reverted), opened ItemL and pressed Save: error "FollowUpCeBa_Old has an issue: …select an intended follow-up". Typing text in the visible Follow-up box and saving again gives the same error. There is no field to fix it. 76 active sections have the flag set.</dd>
+<dt>Impact</dt><dd>Users are blocked in those sections (existing migrated items that still carry the old value are unaffected), and the message shows an internal field name.</dd>
+<dt>Fix</dt><dd>Validate <code>FollowUpCeba</code> (trimmed, non-empty) in both validations and attach the feedback to that field. Decide whether <code>FollowUpCeBa_Old</code> can be retired.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B2</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Next / Previous item skips items and sections</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_B2_Next_Previous_Item.mdl</code>: <code>SUB_Agenda_NextDossier</code> / <code>_PreviousDossier</code> now look in the item's own section first (by sort number), then take the first / last item of the next / previous non-cancelled section that has an item. <code>FirstItemOnAgenda</code> / <code>LastItemOnAgenda</code> follow automatically. Re-check as <code>test_rw</code> on MOC 204: "3 XFile#101" Next &rarr; ItemD (was ItemK), ItemD Previous &rarr; XFile#101, ItemK now has Next &rarr; ItemA (was no button).</dd>
+<dt>Where</dt><dd><code>SUB_Agenda_NextDossier</code> / <code>SUB_Agenda_PreviousDossier</code> compare <code>Dossier.SortNumber</code> across the whole agenda, but <code>SortNumber</code> restarts at 1 in every section.</dd>
+<dt>Evidence</dt><dd>MOC 204: from item "3 XFile#101" (last item of section 1, sort number 7) "Next item" opened "3 ItemK" in section 2, skipping all of ItemD–ItemJ. ItemK then had no Next button, although sections 3, 4 and 5 follow. Ties (same number in several sections) pick an arbitrary item.</dd>
+<dt>Fix</dt><dd>Order by section sort order first, then sort number: find the next item inside the same section, else the first item of the next non-cancelled section. Also use it for <code>FirstItemOnAgenda / LastItemOnAgenda</code> in <code>SUB_AgendaItem_Get_Helper</code>.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B3</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Deleting an item leaves gaps everywhere</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-25 (references excluded). Applied with <code>changes/AL_B3_Delete_Item_Renumber.mdl</code>: <code>SUB_AgendaItem_Remove_UpdateAll</code> now marks the dossier cancelled first and then calls the new <code>SUB_Agenda_Recalculate_AfterRemove</code>, which re-indexes the section's sort numbers and recalculates discussion order, outline numbers and start/end times of the whole agenda (rebuilt flat). The call that refreshed references with an empty list (it did nothing) is removed; <code>Dossier.Reference</code> is built from the Darwin folder number (<code>OrderNumber</code>) and is deliberately not renumbered on delete: open decision. Tested on MOC 204: deleting ItemM (middle of three) gave ItemN outline 2, sort number 2 and start 10:00 (pulled up); test data restored. Section 5 of that agenda already had duplicate discussion orders (3, 3), which the renumbering resolves on its own. The case "item moved to an X-file" (<code>SUB_WrittenProcedure_Dossier_Moved</code>, Cancel = false) is unchanged: it still renumbers before the item is deleted. Unit tests: <code>changes/AL_UT_Agenda_Numbering.mdl</code>.</dd>
+<dt>Where</dt><dd><code>ACT_AgendaItem_Set_Canceled</code> → <code>SUB_AgendaItem_Remove_UpdateAll</code>. The renumbering (<code>OrderDiscussion_Reset</code>, <code>OutlineOrder_Calculate</code>) runs <i>before</i> the dossier is marked cancelled, so the deleted item is still counted. The lists passed to <code>SUB_Agenda_Update_DateTime</code> and <code>SUB_DossierList_Update_Reference</code> (<code>$AgendaItemList_ToCommit</code>) are created empty and never filled, so those two calls do nothing. Sort numbers are not re-indexed either.</dd>
+<dt>Evidence</dt><dd>Deleted "2 ItemM" (middle of three). Afterwards the agenda shows "1 ItemL, 3 ItemN"; in the database ItemN kept outline 3, discussion order 3, sort number 3, start time 10:30 (not pulled up) and reference <code>…/09</code> (gap at 08). The test item was restored.</dd>
+<dt>Fix</dt><dd>Cancel and commit the dossier first, then run all recalculations on the full item list of the agenda (fill the commit list from <code>DS_Agenda_AgendaItemList</code>), then re-index the section's sort numbers.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B4</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Timeout job fails every retrieval at once</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_B4_Retrieval_Timeout.mdl</code>: <code>SE_Agenda_AgendaDocumentsRetrieval_CheckTimeout</code> now compares <code>DocumentRetrievalStarted</code> with <code>[%CurrentDateTime%]</code> minus 5 minutes (same UTC clock the retrieval uses; limit raised from 1 to 5 minutes). Re-check: an agenda put in progress now stays in progress after the next job tick, one started 6 minutes ago is marked failed. Test data reverted.</dd>
+<dt>Where</dt><dd><code>SE_Agenda_AgendaDocumentsRetrieval_CheckTimeout</code> (runs every minute, enabled) compares <code>DocumentRetrievalStarted</code> with "Berlin time shifted to UTC minus 1 minute" (<code>SUB_UTC_To_Berlin</code> = now + 1 or 2 hours). The nanoflow <code>ACT_Agenda_GetItemDocumentNames</code> stores <code>Started = [%CurrentDateTime%]</code> (plain UTC).</dd>
+<dt>Evidence</dt><dd>I set an agenda to "in progress", started at the current UTC time. Within 49 seconds the job had set it to failed.</dd>
+<dt>Impact</dt><dd>Any retrieval still running when the job ticks is marked failed, although the intended limit is one minute of runtime. The nanoflow then deletes the newly retrieved documents or reports failure.</dd>
+<dt>Fix</dt><dd>Compare against <code>[%CurrentDateTime%]</code> minus N minutes (and use a larger N). Use the same clock for <code>Started</code> and for the check.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B5</span><span class="badge high">High</span><span class="ver">Code-confirmed + data</span><span class="badge ok">Completed</span><span class="ttl">Moving an item to another meeting keeps stale numbers</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-25 (item part of the reference excluded). Applied with <code>changes/AL_B5_Move_To_Meeting_Renumber.mdl</code>: <code>ACT_AgendaItem_Move_To_Selected_Section</code> is rebuilt flat and now calls <code>SUB_AgendaItem_MoveToSection_Apply</code> (the move itself, same logic) and <code>SUB_AgendaItem_MoveToMeeting_Renumber</code>: the moved item goes last in the target discussion order, the target <i>and</i> the source agenda are recalculated (sort numbers, discussion order, outline numbers, times, via <code>SUB_Agenda_Recalculate_AfterRemove</code>), and the references of the target meeting are refreshed. Tested on MOC 204 &rarr; 205: ItemN moved from section 4 of MOC 204 to section 4 of MOC 205: source closes the gap, ItemN is last in the target discussion order (10) with start 11:00, reference changed from <code>MOC/26/204/09</code> to <code>MOC/26/205/09</code>; test data restored. <b>Open point:</b> the item number inside the reference (<code>OrderNumber</code>, the Darwin folder number) is kept, so a moved item can get the same reference as an existing item of the target (here <code>MOC/26/205/09</code> twice); same decision as for B3. Unit tests: <code>changes/AL_UT_Agenda_Move_B5.mdl</code>. A no-discussion item gets no discussion order.</dd>
+<dt>Where</dt><dd><code>ACT_AgendaItem_Move_To_Selected_Section</code> changes the section, dossier sort number and children, then renumbers only the <i>target</i> agenda (<code>OutlineOrder</code>, section sort numbers). It does not touch <code>OrderDiscussion</code>, <code>StartTime / EndTime</code> or <code>Dossier.Reference</code> of the moved item, and does not recalculate the source agenda.</dd>
+<dt>Evidence</dt><dd>Code path above. The database has 12 of 143 new-model items whose reference carries a different meeting number than their meeting (e.g. <code>MOC/33/207/01</code> on a meeting numbered 220). Not clicked through.</dd>
+<dt>Impact</dt><dd>Duplicate or out-of-range discussion order and times from the other meeting in the target agenda; gaps and stale numbers in the source agenda.</dd>
+<dt>Fix</dt><dd>After the move: reset <code>OrderDiscussion</code> (append at the end), recompute times and references for the target, and run the same recalculation on the source agenda.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B6</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">New linked X-file gets the "first" body</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_B6_Linked_XFile_Body.mdl</code>: <code>ACT_AgendaItem_Set_Link_WrittenProcedure</code> passes the dossier's own body (<code>$Body_Parent</code>) to <code>SUB_WrittenProcedure_New_Linked</code>; the "first body" retrieve and the decision are gone (an item without a body still passes empty, as before). Re-check as a user with two or more bodies: item of body WGME, Link &gt; X-file shows body WGME (before: MOC). A user with exactly one body still gets that body, set by <code>SUB_WrittenProcedureHelper_Open_New</code>. Test data reverted.</dd>
+<dt>Where</dt><dd><code>ACT_AgendaItem_Set_Link_WrittenProcedure</code>: when the item's dossier <i>has</i> a body it retrieves <code>Body.Body first</code> with no constraint; when it has none it passes the empty body.</dd>
+<dt>Evidence</dt><dd>Creating a linked X-file from a MOC item showed body MOC, but only because MOC has the lowest id in the table. An item of any other committee would get MOC.</dd>
+<dt>Fix</dt><dd>Pass <code>$Body_Parent</code> when present; otherwise the intended default body, selected by a real condition.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B7</span><span class="badge med">Medium</span><span class="ver">Code-confirmed + data</span><span class="badge ok">Completed</span><span class="ttl">Legacy section relation used for sub-items</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-26. Applied with <code>changes/AL_B7_Section_Relation_DEP.mdl</code>: every place that <i>reads</i> the section of an existing item now uses <code>AgendaItem_DEP_AgendaSection</code> (set for all items, sub-items too; in the data no item has the legacy value without the DEP value): <code>SUB_AgendaItem_Update_FirstSave</code>, <code>SUB_AgendaItem_Save_GiveNumbers</code> (new sub-items found no section), <code>ACT_AgendaItem_MoveToWrittenProcedure</code> (meeting of the moved item), <code>SUB_Meeting_Update_Dossier_Reference_Allocation</code>, <code>SUB_Agenda_Prepare_PrepFolders</code>, <code>ACT_Dossier_Meeting_Open</code>, <code>SUB_MeetingFilter_CancelSelected</code>, <code>ACT_LinkingHelper_Create_AgendaItem</code>; <code>SUB_AgendaItem_AgendaSection_Get</code> now returns the item's own section at any depth (no walk up the groups) and <code>OCH_Agenda_FollowUpMandatory</code> uses <code>SUB_AgendaItem_GetRelevantAgendaSection</code> (flat; the flag is right for sub-items). <code>SUB_AgendaItem_Remove_UpdateAll</code> and <code>SUB_AgendaItem_Create_OrderDiscussion</code> were already switched in B3 / B12. Not changed on purpose: the places that write the legacy relation and the validations of the item form (the form field <i>is</i> that relation until the item is saved). The describe-based rebuild lost the module prefix of an association in one filter (build error CE1613); fixed in the script. Unit tests: <code>changes/AL_UT_Agenda_Remaining_Fixes.mdl</code>. Item save clicked through as test_rw.</dd>
+<dt>Where</dt><dd><code>AgendaItem_AgendaSection</code> is emptied for sub-items (<code>SUB_AgendaItem_ChangeChildren</code>, <code>MoveInto</code>) but still read by <code>ACT_AgendaItem_MoveToWrittenProcedure</code> (meeting stays empty), <code>SUB_AgendaItem_Remove_UpdateAll</code> and <code>SUB_AgendaItem_Update_FirstSave</code> (item-group list incomplete), <code>SUB_AgendaItem_AgendaSection_Get</code> (works for two levels only), <code>SUB_AgendaItem_Create_OrderDiscussion</code>, <code>OCH_Agenda_FollowUpMandatory</code> (flag false for sub-items), <code>SUB_AgendaItem_Save_GiveNumbers</code>.</dd>
+<dt>Evidence</dt><dd>619 of the live new-model sub-items and sub-sub-items have no value in this relation.</dd>
+<dt>Fix</dt><dd>Use <code>AgendaItem_DEP_AgendaSection</code> everywhere, or derive the top-level section through the item group chain.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B8</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">Cannot move an item into an emptied section</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_B8_Move_Into_Emptied_Section.mdl</code>: <code>DS_VisibilityHelper_MoveAgendaSection</code> counts only items whose dossier is not cancelled (flow also flattened to one guard; same resulting values). Re-check in edit mode: with all items of a section cancelled and an item selected elsewhere, the section offers "move into"; with one live item it does not. Test data reverted.</dd>
+<dt>Where</dt><dd><code>DS_VisibilityHelper_MoveAgendaSection</code> counts all items of the section, including deleted ones (no <code>IsCanceled</code> filter), and shows "move into" only when the count is 0.</dd>
+<dt>Fix</dt><dd>Add <code>[Agenda.AgendaItem_Dossier/Dossier.Dossier/IsCanceled = false]</code> to the retrieve.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B9</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">Deleting a section ignores postponed / withdrawn items</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_B9_Section_Cancel_All_Items.mdl</code>: <code>ACT_AgendaSection_Cancel</code> no longer excludes postponed / withdrawn items from the "section is empty" check (flow flattened into guards; messages and delete steps unchanged). Re-check: section with only postponed items shows "please move or delete the items" and stays active. Test data reverted.</dd>
+<dt>Where</dt><dd><code>ACT_AgendaSection_Cancel</code> excludes items marked postponed or withdrawn when checking whether the section is empty, then cancels the section.</dd>
+<dt>Impact</dt><dd>Those items stay attached to a cancelled section: invisible on the agenda but still in the data and in exports that query by agenda. No live example exists in the current data.</dd>
+<dt>Fix</dt><dd>Check all non-cancelled items, or deliberately move or cancel the postponed ones first.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B10</span><span class="badge med">Medium</span><span class="ver">Reproduced</span><span class="badge ok">Completed</span><span class="ttl">Default-item pop-up creates items without numbers</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-26. <b>Part c done</b> (<code>changes/AL_B10c_DefaultItems_Parents_Order_References.mdl</code>): a ticked child whose parent is not ticked now brings its parents (new <code>SUB_DefaultItemSelection_AddParents</code>, up to the grandparent); the default sub-items are created in the order of the default agenda (sorted like the default agenda does); <code>ACT_DefaultItemSelection_Confirm</code> refreshes the meeting references (parent items get <code>MOC/26/213/XX</code> like every manually added item). Click-tested on MOC 213: only the five children ticked, six items were created with outline 1, 1.1, 1.1 a, 1.2, 1.3, 1.4 in the default order; test data removed. <b>Still empty:</b> the reference of sub-items (it needs an item number, the open rule about <code>OrderNumber</code> / Darwin folder number, see B3 and B5). Unit tests in <code>changes/AL_UT_Agenda_Remaining_Fixes.mdl</code>. Earlier parts: 2026-11-25. <b>Part b done</b> (<code>changes/AL_B10b_DefaultItems_SortNumbers.mdl</code>: <code>SUB_AgendaItemList_CreateSelected_ForComposition</code> starts the sort numbers after the highest one of the section instead of at 1; rebuilt from the existing flow, nested loops kept; unit tests <code>changes/AL_UT_Agenda_DefaultItems_B10b.mdl</code>; click-tested on MOC 213, items got sort numbers 1-6 and outline numbers; in practice the section is always new here, so the effect is small; test data removed). <b>Part a done</b> (unit test in <code>changes/AL_UT_Agenda_Numbering.mdl</code>; <code>changes/AL_B10a_DefaultItems_OutlineNumbers.mdl</code>: <code>ACT_DefaultItemSelection_Confirm</code> now runs <code>SUB_AgendaitemList_OutlineOrder_Calculate</code>; tested on MOC 213 with comp#44: the 6 new items get 1, 1.1, 1.2 ... ; test data removed). Still open: the Dossier reference stays empty (needs the reference rule decision), a ticked child without its parent is dropped, and the sub-items come out in creation order rather than the default order. Reproduced on MOC 213: adding a section with composition comp#44 and accepting all 6 default items created 6 items with empty <code>OutlineOrder</code> and empty Dossier reference (the older comp#44 items are numbered 1, 1.1, 1.1 a ... with reference MOC/26/213/01). The numbering lives in the item save path (<code>SUB_AgendaItem_Update_FirstSave</code> / <code>SUB_DossierList_Update_Reference</code>), the area of the shelved numbering rework, so it is not fixed in this batch. Test data removed.</dd>
+<dt>Where</dt><dd><code>ACT_DefaultItemSelection_Confirm</code> (new, uncommitted AL-87 work) calls <code>SUB_AgendaItemList_CreateSelected_ForComposition</code> and refreshes; it does not call <code>SUB_AgendaitemList_OutlineOrder_Calculate</code> or the reference calculation. The create flow starts <code>SortNumber</code> at 1 whatever the section already holds, and a ticked sub-item whose parent is unticked is silently dropped (the pop-up text says so).</dd>
+<dt>Evidence</dt><dd>12 items created on 22–23 Nov have no outline number and no reference; other items in the database lack them too (161 and 59 of 1,142 new-model items). Not re-created in the UI.</dd>
+<dt>Fix</dt><dd>Run the outline and reference recalculation at the end of the confirm flow; tick parents automatically when a child is ticked.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B11</span><span class="badge med">Medium</span><span class="ver">Likely</span><span class="badge ok">Completed</span><span class="ttl">Follow-up change notification never fires</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-24. Applied with <code>changes/AL_B11_FollowUp_Change_Notification.mdl</code>: <code>SUB_AgendaItem_CheckValuesHasChangedForSubscriptions</code> asks <code>memberHasChanged</code> for <code>FollowUpCeba</code> and the log text shows the old and new text. Rebuilt flat (an alter is refused because the java actions have error handlers); the other five checks behave as before. Re-check with a subscription to the meeting: changing and saving the Follow-up writes "The Follow-up for the item ... was changed from ... to ...". Test data reverted.</dd>
+<dt>Where</dt><dd><code>SUB_AgendaItem_CheckValuesHasChangedForSubscriptions</code> asks <code>memberHasChanged(item, 'FollowUpCeBa')</code>. The attributes are <code>FollowUpCeBa_Old</code> and <code>FollowUpCeba</code>; the call has "continue on error", so a failed lookup is swallowed. The log text also prints the old enum, not the text field users edit.</dd>
+<dt>Fix</dt><dd>Use the real member name and print the right attribute. Not verified at runtime (depends on how the Java action treats an unknown member).</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B12</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">"Highest + 1" numbering without locking</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-25 (for item saves, breaks and moves). Applied with <code>changes/AL_B12_Lock_Agenda_Numbering.mdl</code> (apply-once: it adds the attribute <code>Agenda.NumberingStamp</code>): new <code>SUB_Agenda_Lock_Numbering</code> changes and commits the Agenda, which keeps its database row locked until the end of the transaction. It is called first thing in <code>SUB_AgendaItem_Update_ToCommit</code> (every item save reads the agenda numbers there) and in <code>SUB_AgendaItem_Create_OrderDiscussion</code> (new break, item moved to another meeting). A second user saving in the same agenda now waits and reads the maximum after the first has committed. Tested by hand: I locked the MOC 204 agenda row in the database for 20 s and pressed Save on an item as test_rw; the save waited 18 s, then completed with "Saved!" and the numbering was unchanged. Unit tests (<code>changes/AL_UT_Agenda_Lock_B12.mdl</code>, 3) check the lock step and that numbering still continues (suite 210 of 210). <b>Not done:</b> (1) the 7 agendas that already have repeated discussion orders (and 12 repeated sort-number groups) are not repaired; they heal the next time their agenda is renumbered (delete / move) or by a one-off script on request; (2) no unique index (the rule spans an agenda, not one column); (3) the section number in <code>ACT_AgendaSection_New</code> is read when the section form opens and committed later, so it is not covered; (4) the lock is held until the end of a save transaction, so a long save blocks other saves of the same agenda for that time.</dd>
+<dt>Where</dt><dd><code>SUB_AgendaItem_Save_GiveNumbers</code>, <code>SUB_AgendaItem_Create_OrderDiscussion</code>, <code>OCH_AgendaItem_isNoDiscussion</code>, <code>ACT_AgendaSection_New</code>, <code>ACT_AgendaItem_Move_To_Selected_Section</code> all read a maximum and add 1.</dd>
+<dt>Impact</dt><dd>Two users working at the same moment can get the same number. The database already holds duplicates: 6 agendas with repeated discussion order, 20 groups of repeated sort numbers, 30 items with no sort number (origin unknown; could be migration or test data).</dd>
+<dt>Fix</dt><dd>Serialise numbering per agenda (a lock object, or recompute the full order on save) and add a validation or unique index.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B13</span><span class="badge med">Medium</span><span class="ver">Data-confirmed</span><span class="badge ok">Completed</span><span class="ttl">References go stale when a meeting is renumbered</span></summary>
+<div class="body"><dl>
+<dt>Status</dt><dd><span class="badge ok">Completed</span> 2026-11-25. Applied with <code>changes/AL_B13_Renumbered_Meeting_Refresh_References.mdl</code>: <code>SUB_MeetingList_Number_Calculate</code> (runs after every meeting save and cancel) collects the meetings whose number changed and queues <code>SUB_Meeting_Update_Dossier_Reference_Allocation</code> for each, which rebuilds the item references (flow rebuilt flat). Tested: MOC 210 number set to 999 and one item reference to <code>MOC/26/999/01</code> in the database, MOC 213 saved as test_rw: number back to 210 and reference back to <code>MOC/26/210/01</code>; test data reverted. Unit tests in <code>changes/AL_UT_Agenda_Numbering.mdl</code>. The 12 items that are already stale are corrected the next time their meeting is renumbered; there is no one-off repair.</dd>
+<dt>Where</dt><dd><code>Dossier.Reference</code> is built from body/year/meeting number only on first save and on delete (<code>SUB_DossierList_Update_Reference</code>). Meeting renumbering (Meeting module) does not refresh it.</dd>
+<dt>Evidence</dt><dd>12 of 143 new-model items carry a reference whose meeting number differs from their meeting. The deletion code path that should refresh references is the empty-list call from B3.</dd>
+<dt>Fix</dt><dd>Recalculate references of all items of an agenda when the meeting number changes.</dd>
+</dl></div></details>
+
+<h3 style="margin-top:28px">Low severity and hygiene</h3>
+<table>
+<tr><th>ID</th><th>Issue</th><th>Detail</th></tr>
+<tr><td>B14</td><td>Letters repeat after 26</td><td><span class="badge ok">Completed</span> 2026-11-26 (<code>changes/AL_B14_Sub_Item_Letters_Beyond_26.mdl</code>: letters continue a..z, aa..zz in <code>SUB_AgendaItem_Set_OrderSubItem</code>, <code>SUB_AgendaitemList_OutlineOrder_Calculate</code> and the default-agenda numbering; unit tests; not changed: the ad-hoc meeting quantifier a..z and the ItemHistory flows). Original finding: <code>SUB_AgendaItem_Set_OrderSubItem</code> and <code>OutlineOrder_Calculate</code> use the string "a…za…z", so the 27th sibling is "a" again; <code>substring</code> fails past 52.</td></tr>
+<tr><td>B15</td><td>UTC versus Berlin mix</td><td><span class="badge ok">Completed</span> 2026-11-25 (<code>changes/AL_B15_Member_Update_Berlin_Day.mdl</code>: both "today" and the last event start are converted to Berlin time before the day is compared; flow rebuilt flat; saving a future meeting works). Original finding: <code>SUB_Agenda_UpdateAgendaMember</code> compares a Berlin-shifted "today" with UTC event dates (wrong near midnight). <code>DocumentRetrievalCompletedDate</code> is stored Berlin-shifted.</td></tr>
+<tr><td>B16</td><td>No-op flows</td><td><span class="badge ok">Completed</span> 2026-11-26 (<code>changes/AL_B16_Drop_NoOp_Agenda_WP_Flows.mdl</code>: the call is dropped from <code>SUB_WrittenProcedure_Save</code> and <code>SUB_WrittenProcedure_Delete_RemoveFromAgenda</code> with one in-place ALTER each, then the three flows are dropped; X-file save clicked through: "Saved!"). Original finding: <code>SUB_Agenda_Update_WP</code>, <code>_Change</code>, <code>_Remove</code> build lists and discard them; they change nothing.</td></tr>
+<tr><td>B17</td><td>Double close page</td><td><span class="badge ok">Completed</span> 2026-11-25 (<code>changes/AL_B17_Next_Agenda_Single_Close.mdl</code>, rebuilt flat: closes the current agenda once, tested MOC 204 &rarr; 205; the old double close was never reproduced, the second close was removed as redundant and risky). <code>ACT_Agenda_Next</code> closes a page before and after opening the next agenda; may close an unrelated page.</td></tr>
+<tr><td>B18</td><td>Duplicated code</td><td><span class="badge ok">Completed</span> 2026-11-26 (<code>changes/AL_B18_Merge_Duplicate_Save_Flows.mdl</code>: <code>ACT_AgendaItem_Save</code> calls <code>SUB_AgendaItem_Save</code>; <code>SUB_AgendaItem_Save_WithoutAttendance</code> and <code>VAL_AgendaItem_Save_WithoutAttendance</code> were identical copies and are dropped, about 145 lines less; item save clicked through: "Saved!"). Original finding: <code>SUB_AgendaItem_Save</code> and <code>_Save_WithoutAttendance</code> (and the two VAL flows) are ~200 lines of copy; they will drift. <code>VAL_AgendaItem_Save</code> ends in an if/else with identical branches.</td></tr>
+<tr><td>B19</td><td>isNoDiscussion handling</td><td><span class="badge ok">Completed</span> 2026-11-25 (<code>changes/AL_B19_NoDiscussion_Reset.mdl</code>: a no-discussion item is reset first and returns, so the early return no longer skips the reset and no discussion order is assigned; tested by ticking "No discussion" on an item, data restored; existing items holding both are untouched). Original finding: <code>OCH_AgendaItem_isNoDiscussion</code> returns early when the first event has no start time (skips the no-discussion reset) and assigns a discussion order even to no-discussion items until saved. 45 legacy items hold both.</td></tr>
+<tr><td>B20</td><td>Misc</td><td><span class="badge ok">Completed</span> 2026-11-26 (<code>changes/AL_B20_Drop_Dead_Default_Items_Flow.mdl</code> drops the dead flow; <code>changes/AL_B20b_Section_Commit_Before_Popup.mdl</code>: <code>ACT_AgendaHelper_Save_Section</code> commits the section before the pop-up starts. The two data oddities (an item type that does not match the depth, children with two parents) are data, not code, and were not touched). Original finding: Dead flow <code>SUB_AgendaItemList_CreateDefault_ForComposition</code> (no callers) adds the sub-item instead of the sub-sub-item to its list; <code>ACT_AgendaHelper_Save_Section</code> shows the default-item pop-up before the section is committed; 1 sub-item and 1 sub-sub-item have an item type that does not match their depth, 2 children have two parents (data).</td></tr>
+</table>
+
+<h2>Checked and found not to be a bug</h2>
+<table>
+<tr><th>Suspicion</th><th>Result</th></tr>
+<tr><td><code>SUB_AgendaItem_Update_ToCommit</code> re-assigns its list parameter, so callers might not see the union (earlier audit "U1")</td><td>Tested: changing ItemL's duration from 30 to 60 minutes shifted every following item's start and end time. It works; I restored the value.</td></tr>
+<tr><td>Follow-up types: <code>_Type_Old = 'Action'</code> in <code>ACT_AgendaItem_Move_To_Other_Module</code> looks legacy</td><td>All follow-up types still have <code>_Type_Old</code> filled.</td></tr>
+<tr><td>Duration stored in UTC minutes could be off by the time zone</td><td><code>DurationDateTime</code> is "not localized", so the minutes are correct.</td></tr>
+<tr><td>Empty-object attribute access ($x/Attr when $x is empty) as a crash</td><td>Not treated as a bug: the module relies on it returning empty throughout and the tested flows work.</td></tr>
+<tr><td>"No unit tests exist for Agenda" (earlier audit)</td><td>Wrong: 17 <code>UT_*</code> microflows exist (item depth, move validations, section save).</td></tr>
+<tr><td>ReadOnly users can change data through <code>ACT_</code> flows</td><td>Flows that change data are granted to ReadWrite only; ReadOnly gets the navigation and cancel flows.</td></tr>
+</table>
+
+<h2>Suggested order of work</h2>
+<ol>
+<li><b>S1</b> row security (one XPath per entity and role), then re-run the client-API check above.</li>
+<li><b>B1</b> and <b>B4</b>: one-line style fixes with immediate user impact.</li>
+<li><b>B3</b>, <b>B2</b>, <b>B5</b>, <b>B13</b>: rework numbering as one "recalculate agenda" microflow called from delete, move, save and meeting renumbering; this also removes most of B12 and B7.</li>
+<li>S2, B6, B8–B11, then the low items.</li>
+</ol>
+<p class="note">Limits: the Darwin integration, document generation and the drag-and-drop page were read but not run. Items marked "Code-confirmed" or "Likely" should be reproduced once before the fix is merged. Nothing in the project was changed by this audit.</p>
+</main>
+<script>
+(function(){var rows=[].slice.call(document.querySelectorAll('[data-state]'));var sum=document.querySelector('.filters').nextElementSibling;
+function c(s){return [].filter.call(sum.querySelectorAll('tr[data-state]'),function(r){return r.dataset.state==s}).length}
+document.getElementById('cDone').textContent=c('done');document.getElementById('cOpen').textContent=c('open');
+[].forEach.call(document.querySelectorAll('.filters button'),function(b){b.onclick=function(){
+[].forEach.call(document.querySelectorAll('.filters button'),function(x){x.classList.toggle('on',x===b)});
+rows.forEach(function(r){r.classList.toggle('hide',b.dataset.f!='all'&&r.dataset.state!=b.dataset.f)})}})})();
+</script>
+</body>
+</html>

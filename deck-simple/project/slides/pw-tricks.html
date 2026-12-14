@@ -1,0 +1,14 @@
+<section id="pw-tricks" class="p3 v nd k-pw-tricks">
+<div class="head">
+<p class="eyebrow">Playwright · design choices · 1 of 2</p>
+<h2>Fast: workers and quick set-up</h2>
+</div>
+<div class="body">
+<div class="grid2">
+<div class="card  rise" style="--i:0;"><x-icon name="Users"></x-icon><p class="tag">Parallel</p><h3>3 workers</h3><p>Each has its own users, person and data.<br><b>Why:</b> they never collide.<br>More than 3 was not faster, and the trial licence allows 6 sessions.</p></div>
+<div class="card  rise" style="--i:1;"><x-icon name="Lightning"></x-icon><p class="tag">Quick set-up</p><h3>Seed through the app</h3><p>One server call per section or item, using the app’s own save logic.<br><b>Why:</b> fast, and numbering is the real one.<br>Forms are still tested by clicking them. <b>How: see the slide after next.</b></p></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Source: Atlas_Light/e2e/README.md. Workers: E2E_WORKERS=3, fullyParallel. Seed flows: Agenda.ACT_E2ESeed_Agenda and ACT_E2ESeed_DefaultAgenda; constant Agenda.E2E_SeedEnabled, true only in configuration PlaywrightTest. Shared scenarios: support/dndScenarios.ts. Every test also uses uniquely named E2E- data so it can run twice.</aside>
+</section>

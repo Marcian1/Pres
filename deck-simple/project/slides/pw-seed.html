@@ -1,0 +1,21 @@
+<section id="pw-seed" class="p3 v nd k-pw-seed">
+<div class="head">
+<p class="eyebrow">Playwright · how seeding works</p>
+<h2>Seeding: ask the app to build the test data</h2>
+</div>
+<div class="body">
+<div class="mfv rise">
+<div class="act pr"><b>Test</b>needs a section and items<span class="mono">seed(page, …)</span></div><div class="ar"></div>
+<div class="act pr"><b>Browser</b>creates a small request object<span class="mono">mx.data.create</span></div><div class="ar"></div>
+<div class="act ac"><b>App</b>runs the same create and save flow as the form<span class="mono">ACT_E2ESeed_Agenda</span></div><div class="ar"></div>
+<div class="act as"><b>Answer</b>true = created, in order<span class="mono">one call per item</span></div>
+</div>
+<div class="mfl rise" style="--i:1;">
+<div><b>Why not click the forms?</b>Filling a form for every item is slow. One call per item is quick.</div>
+<div class="ac"><b>Why the app’s own flow?</b>Numbering and rules are real, not faked in the database.</div>
+<div class="as"><b>Why safe?</b>The flow refuses unless constant E2E_SeedEnabled is true, only in the test configuration.</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Code: Atlas_Light/e2e/support/seed.ts. seedViaApp() loops over the requests in order: it creates an Agenda.E2ESeedRequest with SectionTitle (and ItemTitle for an item), then runs the microflow on it through mx.data.action. A request without itemTitle creates the section; with itemTitle it adds the item at the end. If any answer is not true the test stops with a message that names the configuration to check. Creating through the forms is still tested by one scenario with viaUi: true. This is a normal Mendix client call, shown here as a flow.</aside>
+</section>

@@ -1,0 +1,17 @@
+<section id="wow-context">
+<div class="head">
+<p class="eyebrow">Context files</p>
+<h2>Three levels of .md files, each one short</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0;"><p class="tag">Personal</p><h3>Your own rules</h3><p>Fixed ports per app, how to sign in, "never commit without asking", the UI checklist. Applies to every project you open.</p></div>
+<div class="card rise" style="--i:1;"><p class="tag">Project</p><h3>AGENTS.md · copilot-instructions.md</h3><p>How to build, run and verify this app. Module layout, naming, the gates. Lives in git, shared with the team.</p></div>
+<div class="card rise" style="--i:2;"><p class="tag">Module / folder</p><h3>Nested AGENTS.md · applyTo</h3><p>Rules that only matter in one place: the e2e folder, the MDL scripts, one module's call log.</p></div>
+</div>
+<div class="grid2">
+<div class="card hl rise" style="--i:3;"><h3>Keep them short</h3><p>Every line is read on every request. Under ~150 lines per file. A rule nobody needs this month gets deleted.</p></div>
+<div class="card warm rise" style="--i:4;"><h3>Ask the tool, not the file</h3><p>Do not copy the domain model into a .md file. Tell the assistant to run <span class="mono">mxcli describe</span>; it is always current.</p></div>
+</div>
+<div class="foot"><p>Ways of working</p><p class="pg"></p></div>
+<aside>The most common mistake is a 1,000-line instructions file. It costs tokens on every request and the important rules drown. Our project files hold only what the assistant cannot find out itself: ports, logins, conventions and decisions. Anything mxcli can answer stays out.</aside>
+</section>

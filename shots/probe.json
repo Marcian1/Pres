@@ -1,0 +1,1 @@
+[{"nav":"Microflow profiler","js":"(()=>{let e=document.elementFromPoint(20,150); let out=[]; while(e&&out.length<6){out.push(e.tagName+'.'+(e.className||'')+' w='+e.offsetWidth); e=e.parentElement}; return out})()"}]

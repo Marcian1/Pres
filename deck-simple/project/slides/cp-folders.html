@@ -1,0 +1,35 @@
+<section id="cp-folders" class="p3 v nd k-cp-folders">
+<div class="head">
+<p class="eyebrow">Set-up · 1 of 6</p>
+<h2>Where Copilot reads rules from</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p><b>.github</b> holds everything Copilot reads. Each kind of file loads at its own moment:</p>
+<div class="cpt-key">
+<p><span class="cpt cpt-a">Always</span> every request</p>
+<p><span class="cpt cpt-m">Matching</span> only for matching files</p>
+<p><span class="cpt cpt-o">On demand</span> when the task needs it</p>
+<p><span class="cpt cpt-s">Shared</span> other AI tools too</p>
+</div>
+<p><b>Why:</b> the main file stays short; details load only when they matter.</p>
+</div>
+<div class="code term tree cpt-tree" style="flex:1.7;">
+<span class="ln" style="--d:0.3;">DemoMxcli/</span>
+<span class="ln" style="--d:0.9;">├─ AGENTS.md                   <span class="cpt cpt-s">Shared</span> <span class="dim">one source of truth</span></span>
+<span class="ln" style="--d:1.5;">└─ .github/</span>
+<span class="ln" style="--d:2.1;">   ├─ copilot-instructions.md  <span class="cpt cpt-a">Always</span> <span class="dim">house rules</span></span>
+<span class="ln" style="--d:2.9;">   ├─ instructions/            <span class="cpt cpt-m">Matching</span> <span class="dim">by file type</span></span>
+<span class="ln" style="--d:3.4;">   │   ├─ mdl-scripts.instructions.md</span>
+<span class="ln" style="--d:3.8;">   │   └─ ui-rules.instructions.md</span>
+<span class="ln" style="--d:4.6;">   ├─ prompts/                 <span class="cpt cpt-o">On demand</span> <span class="dim">saved tasks</span></span>
+<span class="ln" style="--d:5.4;">   ├─ skills/                  <span class="cpt cpt-o">On demand</span> <span class="dim">how-to manuals</span></span>
+<span class="ln" style="--d:6.2;">   └─ agents/                  <span class="cpt cpt-o">On demand</span> <span class="dim">helpers</span></span>
+<span class="ln" style="--d:6.6;">       └─ flow-reviewer.agent.md</span>
+</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>The real structure of demo/app-mxcli, shortened (prompts and skills hold many files). Say it simply: instructions are the house rules, skills are the manuals, prompt files are saved tasks, agents are helpers with a narrow job, AGENTS.md is the shared copy for other tools. The next slides open them one by one. Tip: show the .github folder in VS Code while this slide is up.</aside>
+</section>

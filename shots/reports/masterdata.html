@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masterdata module audit</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#5b6675;--line:#dfe3e9;--crit:#b42318;--high:#d9480f;--med:#b7791f;--low:#2f6f9f;--ok:#2b7a4b;--code:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#182029;--ink:#e6eaf0;--mut:#9aa6b6;--line:#2a3542;--crit:#ff8a7a;--high:#ffa56b;--med:#e5b95c;--low:#7fb8e6;--ok:#6fcf97;--code:#202b37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:36px 0 10px}h3{font-size:16px;margin:0}
+.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.card>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.card>summary::-webkit-details-marker{display:none}
+.card .body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.id{font-weight:700;min-width:34px}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.crit{color:var(--crit)}.high{color:var(--high)}.med{color:var(--med)}.low{color:var(--low)}.ok{color:var(--ok)}
+.ver{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.ttl{flex:1;min-width:200px;font-weight:600}
+dl{margin:10px 0 0;display:grid;grid-template-columns:110px 1fr;gap:6px 12px}
+dt{color:var(--mut);font-size:13px}dd{margin:0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;word-break:break-word}
+pre{background:var(--code);padding:8px 10px;border-radius:6px;font-size:13px;overflow-x:auto;margin:6px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.tw{overflow-x:auto}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--med);border-radius:8px;padding:10px 14px;margin:12px 0}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.filters button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 14px;cursor:pointer}.filters button.on{background:var(--ink);color:var(--bg)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Masterdata module audit</h1>
+<p class="sub">Atlas Light · Mendix 11.12.5 · audited 25 Nov 2026 · module <code>Masterdata</code> (95 microflows incl. 11 unit-test flows, 1 nanoflow, 22 entities, 16 pages, 2 scheduled events)</p>
+
+<div class="grid">
+  <div class="stat"><b class="ok" id="cDone">0</b><span>Completed</span></div>
+  <div class="stat"><b class="crit" id="cOpen">0</b><span>Incomplete</span></div>
+  <div class="stat"><b class="crit">0</b><span>Critical</span></div>
+  <div class="stat"><b class="high">3</b><span>High</span></div>
+  <div class="stat"><b class="med">6</b><span>Medium</span></div>
+  <div class="stat"><b class="low">11</b><span>Low</span></div>
+  <div class="stat"><b class="ok">6</b><span>Checked, not a bug</span></div>
+</div>
+
+<h2>How this was checked</h2>
+<ul>
+<li><b>Static review</b>: every non-test Masterdata microflow and the nanoflow were read in full (<code>mxcli describe</code>), plus the access rules of all 22 entities, the 16 pages, the two scheduled events and the callers of the shared flows in other modules (Agenda, Meeting, Dossier, WrittenProcedure, Organisation).</li>
+<li><b>Database checks</b>: read-only SQL on the local <code>atlas-light</code> database.</li>
+<li><b>Runtime tests</b>: I drove the running app as <code>test_fa</code> (FunctionalAdministrator, body MOC, <i>not</i> a global functional admin) and <code>test_rw</code> (ReadWrite). Security findings were checked by reading objects through the client API and asking which members the session may write. Nothing was written. The badges mean:
+  <ul>
+  <li><span class="badge ok">Reproduced</span>: I saw it happen in the app.</li>
+  <li><span class="badge med">Data-confirmed</span>: the wrong values are in the database today.</li>
+  <li><span class="badge med">Code-confirmed</span>: the code path is unambiguous, but I did not click through it.</li>
+  </ul>
+</li>
+<li><b>Test changes</b>: none. No data and nothing in the project model was changed by this audit. Another session restarted the app twice during the tests, which only cost a re-login.</li>
+</ul>
+
+<h2>Summary</h2>
+<p class="filters"><button data-f="all" class="on">All</button> <button data-f="done">Completed</button> <button data-f="open">Incomplete</button></p>
+<div class="tw"><table>
+<tr><th>ID</th><th>Sev.</th><th>Issue</th><th>Status</th></tr>
+<tr data-state="open"><td>S1</td><td class="high">High</td><td>A functional admin of one committee can change or delete global masterdata (years, holidays, follow-up types, countries, business areas)</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>S2</td><td class="med">Medium</td><td>ReadWrite users can edit the Darwin folder structure (level 1) and the month table</td><td>Reproduced &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B1</td><td class="high">High</td><td>The nightly purge never deletes the dossiers, so 219 deleted dossiers are kept forever</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="done"><td>B2</td><td class="high">High</td><td>Deleting a follow-up type no longer checks whether it is used</td><td>Code-confirmed + data &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="open"><td>B3</td><td class="med">Medium</td><td>A year can be deleted with one click, no confirmation and no usage check</td><td>Code-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B4</td><td class="med">Medium</td><td>Darwin root folders created in the UI can never be found by the meeting-product lookup</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B5</td><td class="med">Medium</td><td>A disabled cover-letter template cannot be saved, and Save gives no message</td><td>Code-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="done"><td>B6</td><td class="med">Medium</td><td>Creating a new year passes an empty year to the member-voting update</td><td>Code-confirmed &middot; <span class="badge ok">Completed</span></td></tr>
+<tr data-state="open"><td>B7</td><td class="med">Medium</td><td>Opening the settings without a selected body creates body-less records (48 + 38 so far)</td><td>Data-confirmed &middot; <span class="badge crit">Incomplete</span></td></tr>
+<tr data-state="open"><td>B8&ndash;B18</td><td class="low">Low</td><td>Low severity and hygiene (see table)</td><td><span class="badge crit">Incomplete</span></td></tr>
+</table></div>
+
+<h2>Security</h2>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">S1</span><span class="badge high">High</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ttl">Global masterdata is writable by every functional admin; only the tabs are hidden</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>The Settings page hides the tabs Countries, Follow-up type, Holidays and Year unless <code>Person.isGlobalFuncAdmin</code> is true. That is a page visibility rule only. The entity access rules give <b>every</b> FunctionalAdministrator create, write and delete on <code>Year</code>, <code>Holiday</code>, <code>FollowUpType</code>, <code>Jurisdiction</code> and <code>BusinessArea</code>, with no body or global-admin condition.</dd>
+<dt>Evidence</dt><dd>Signed in as <code>test_fa</code> (body MOC, <code>isGlobalFuncAdmin = false</code>). The four tabs are not shown. From the browser console, <code>mx.data.get</code> returned all rows, and the session may write:
+<pre>Year          72 rows  writable: Name, NameString
+Holiday        5 rows  writable: Name, Date, EndDate, Holiday_HolidayColor
+FollowUpType   5 rows  writable: Name, SortNumber, _Type, _Type_Old, isActive, FollowUpType_Body
+Jurisdiction  32 rows  writable: Code, Name
+BusinessArea  67 rows  writable: all 8 attributes + migration link</pre>
+Delete is also granted by the same rules. I did not write anything.</dd>
+<dt>Impact</dt><dd>A committee-level admin can rename or delete a year, a holiday or a business area used by every committee. Deleting a year breaks references and filters (see B3).</dd>
+<dt>Fix</dt><dd>Give write/delete on these entities only to a role, or an XPath on the current user's Person, that matches "global functional admin". Keep read for everyone else.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">S2</span><span class="badge med">Medium</span><span class="ver">Reproduced</span><span class="badge crit">Incomplete</span><span class="ver">FolderLevel1 done, Month open</span><span class="ttl">ReadWrite can edit Darwin folder level 1 and the month table</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>FolderLevel1</code>: the ReadWrite rule grants <i>write</i> on <code>Title</code> and <code>FolderLevel1_RootFolderDarwin</code> (level 2 and the X-file levels are read-only for ReadWrite). <code>Month</code>: ReadWrite has create, write and delete.</dd>
+<dt>Evidence</dt><dd>As <code>test_rw</code>: <code>FolderLevel1</code> (2 rows) writable members <code>Title, FolderLevel1_RootFolderDarwin</code>; <code>Month</code> (804 rows) writable <code>Number, Month_Year</code>. Not written.</dd>
+<dt>Impact</dt><dd>A normal user can rename a Darwin folder level or move it under another root folder, which changes where new folders are created. Month numbers can be changed or deleted.</dd>
+<dt>Fix</dt><dd>Make the ReadWrite rule on <code>FolderLevel1</code> read-only like level 2. For <code>Month</code>, ReadWrite needs create only because <code>SUB_GetYear</code> runs in the user's context; run that part without entity access instead and make the role read-only.</dd>
+</dl></div></details>
+
+<h2>Bugs</h2>
+
+<details class="card" data-state="open" open>
+<summary><span class="id">B1</span><span class="badge high">High</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">The nightly purge never deletes the dossiers</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SE_DeletedData_HardDelete</code> (enabled, daily 06:03, retention 60 days):
+<ul>
+<li>It creates an empty list <code>$Dossier_ToDelete</code> and deletes that empty list at the end.</li>
+<li><code>SUB_Dossier_HardDelete</code> retrieves the dossiers to delete into its own list (and adds that list to itself), but has no return value, so the caller never gets them.</li>
+<li>The same run then deletes the agenda items and X-files. After that, the dossiers no longer match the next day's query (<code>[AgendaItem_Dossier/… or WrittenProcedure_Dossier/…]</code>), so they are never picked up again.</li>
+<li>The migration rows of those dossiers are still marked <code>AssociatedObjectHardDeleted = true</code>.</li>
+</ul></dd>
+<dt>Evidence</dt><dd>1,913 cancelled dossiers; 219 cancelled more than 60 days ago have neither an agenda item nor an X-file (236 in total). These are the leftovers of past runs.</dd>
+<dt>Impact</dt><dd>Deleted content (titles, descriptions, links, Darwin tasks) is kept although the retention rule says it is removed after 60 days, and the log line claims it was. The migration flag is wrong for those rows.</dd>
+<dt>Fix</dt><dd>Return the list from <code>SUB_Dossier_HardDelete</code> and delete it after the items and X-files. Add a one-off clean-up for the dossiers that are already orphaned (cancelled, older than the retention period, no item and no X-file).</dd>
+</dl></div></details>
+
+<details class="card" data-state="done" open>
+<summary><span class="id">B2</span><span class="badge high">High</span><span class="ver">Code-confirmed + data</span><span class="badge ok">Completed</span><span class="ttl">Deleting a follow-up type no longer checks whether it is used</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>ACT_FollowUpType_Delete</code> starts with a decision captioned "TEMP Disable" that is always <code>true</code>. The usage check ("this follow-up type has been used … set it inactive instead") sits in the unreachable branch, so the type is always deleted.</dd>
+<dt>Evidence</dt><dd>165 of 6,754 follow-ups (action points) have no follow-up type today. Whether all of them come from deleted types cannot be told from the data.</dd>
+<dt>Impact</dt><dd>A functional admin who deletes a type that is in use leaves action points without a type. They then drop out of type-filtered lists and exports. Any FA can do this (S1).</dd>
+<dt>Fix</dt><dd>Remove the "TEMP Disable" decision so the check runs again, or replace delete with "set inactive".</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B3</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">A year can be deleted with one click</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd>Settings &gt; Year: each row has a plain <code>Delete</code> button (page action "delete"), with no confirmation and no check. Meetings, X-file roots, Darwin root folders and months point to the year.</dd>
+<dt>Impact</dt><dd>Meetings of that year lose their year. <code>SUB_DossierList_Update_Reference</code> then refuses to build references ("parameters missing"), and the year filters of the meeting and X-file overviews no longer find them.</dd>
+<dt>Fix</dt><dd>Replace the button with a microflow that refuses when the year is used, and ask for confirmation. Restrict it to global admins (S1).</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B4</span><span class="badge med">Medium</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">Darwin root folders created in the UI are never found</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_RootFolderDarwin_Get</code> filters on <code>DarwinFolderType</code> (prep or public space). <code>Agenda.SUB_Agenda_Create_MeetingProduct</code> asks for the public space. The form <code>RootFolderDarwin_NewEdit</code> only has Folder ID, Module and Year, so <code>DarwinFolderType</code>, <code>NumberMin/Max</code> and <code>hasSBConsultation</code> can never be set from the UI.</dd>
+<dt>Evidence</dt><dd>All 4 root folders created through the form (MOC 2033 ×2, MOC-WGFRA 2026, WGME 2041) have an empty <code>DarwinFolderType</code>. The lookup would answer "Darwin root folder was not found" for them. Also in the table:
+<ul>
+<li>11 rows hold enum values that no longer exist in the model (<code>Meeting_Agenda_items</code>, <code>Written_Procedure</code>).</li>
+<li>10 root folders and 2 X-file roots have no body, so no one can see or fix them in the UI.</li>
+</ul></dd>
+<dt>Fix</dt><dd>Add the Darwin space (and the number range, if still used) to the form and to <code>VAL_RootFolderDarwin_Save</code>; the uniqueness check should include the space. Clean up the rows with removed enum values or without a body.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B5</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">A disabled cover-letter template cannot be saved</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>VAL_DocumentGeneratorTemplateConfiguration_Save</code> runs all its checks only when the template is enabled. Otherwise it returns <code>false</code> without any validation message. <code>ACT_CoverLetterTemplate_Save</code> then does nothing.</dd>
+<dt>Impact</dt><dd>A technical admin who creates a cover letter with "Enabled = No", or disables an existing one, clicks Save and nothing happens. The meeting-product variant (<code>ACT_DocumentGeneratorTemplateConfig_Save</code>) has the opposite gap: it never checks for a second enabled template with the same values.</dd>
+<dt>Fix</dt><dd>Return <code>true</code> for a disabled template once the required fields are filled. Run the "no other enabled duplicate" check only when enabled, and use the same validation for both template types.</dd>
+</dl></div></details>
+
+<details class="card" data-state="done">
+<summary><span class="id">B6</span><span class="badge med">Medium</span><span class="ver">Code-confirmed</span><span class="badge ok">Completed</span><span class="ttl">New year: the member-voting update gets an empty year</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>SUB_GetYear</code> (called when a meeting or X-file falls in a year that does not exist yet). In the "year not found" branch it creates <code>$NewYear</code> and its 12 months, then calls <code>Organisation.SUB_MemberVoting_Year_Update(Year = $Year)</code>. <code>$Year</code> is the empty result of the retrieve; it should be <code>$NewYear</code>.</dd>
+<dt>Impact</dt><dd>The update retrieves the months of an empty year (none) and runs the member-voting clean-up for every member activity with an empty month list. The voting rows for the new year are not prepared.</dd>
+<dt>Fix</dt><dd>Pass <code>$NewYear</code>.</dd>
+</dl></div></details>
+
+<details class="card" data-state="open">
+<summary><span class="id">B7</span><span class="badge med">Medium</span><span class="ver">Data-confirmed</span><span class="badge crit">Incomplete</span><span class="ttl">Settings data sources create records without a body</span></summary>
+<div class="body"><dl>
+<dt>Where</dt><dd><code>FOC_TemplateGeneratorDynamicValues</code> and <code>DS_XFileDarwinConfig</code> look up the record of the current user's selected body and, if none exists, create <b>and commit</b> one. When the user has no selected body, the lookup is empty every time, so each page visit adds a new record without a body.</dd>
+<dt>Evidence</dt><dd>48 <code>TemplateGeneratorDynamicValues</code> and 38 <code>XFileDarwinConfig</code> rows have no body (one row per real body otherwise).</dd>
+<dt>Fix</dt><dd>Return empty (and show "select a body first") when there is no body; delete the body-less rows.</dd>
+</dl></div></details>
+
+<h3 style="margin-top:28px">Low severity and hygiene</h3>
+<div class="tw"><table>
+<tr><th>ID</th><th>Issue</th><th>Detail</th></tr>
+<tr><td>B8</td><td>"Create Year" makes a year without months</td><td><code>ACT_Add_NewYear</code> creates highest year + 1 but no months and no member-voting update (<code>SUB_GetYear</code> repairs the months later). 9 years have 0 months. The table also holds junk years: 1907, 1970, 1999, 2047&ndash;2084, with 2035 and 2049 missing.</td></tr>
+<tr><td>B9</td><td>Business-area activation never runs</td><td>Scheduled event <code>SE_MasterData_IsActive</code> (<code>ACT_BusinessArea_isActive</code>) is disabled, so <code>isActive</code> does not follow the start/end dates. No row is out of step today. The flow also uses end-of-day for one check and start-of-day for the other, so an area ending today is handled differently depending on its current flag.</td></tr>
+<tr><td>B10</td><td>Country delete checks only NCBs</td><td><code>ACT_Jurisdiction_Delete</code> refuses only when an <i>NCB</i> institution uses the country; other institutions keep a link to a deleted country.</td></tr>
+<tr><td>B11</td><td>Country save checks in the wrong order</td><td><code>ACT_Jurisdiction_Save</code> looks for a duplicate code first: an empty code matches any other empty code and shows "This jurisdiction already exists" instead of "Please enter the country code". The duplicate check is case-sensitive (<code>de</code> vs <code>DE</code>).</td></tr>
+<tr><td>B12</td><td>Follow-up type "Action" is found by name</td><td><code>DS_FollowUpType_Action</code> (used to create every action point) retrieves the type named exactly <code>Action</code>. Renaming it breaks action-point creation. <code>SUB_FollowUpType_SetName</code> is excluded; 4 of 5 types have only <code>_Type_Old</code> set, not <code>_Type</code>.</td></tr>
+<tr><td>B13</td><td>Deletes without confirmation or check</td><td>Plain "delete" buttons on Holidays, Darwin level 1 and 2, X-file level 1 and 2 and the template grids. Deleting a level 1 folder leaves its level 2 folders without a parent.</td></tr>
+<tr><td>B14</td><td>Year pickers</td><td>The root-folder form hard-codes <code>Name &gt;= 2023</code>. The X-file root form lists every year, including 1907.</td></tr>
+<tr><td>B15</td><td>OQL list built by string concatenation</td><td><code>SUB_BAList_OQL</code> wraps business-area names in quotes without escaping (one caller). A name with an apostrophe breaks the query. Only admins can name business areas, so the risk is low.</td></tr>
+<tr><td>B16</td><td>Raw API answer shown to users</td><td><code>SUB_GeneratedDocument_Get</code> shows the document generator's raw error body (after <code>main.py:</code>) in a message box.</td></tr>
+<tr><td>B17</td><td>Toast data sources change data</td><td>The three <code>DSS_ToastNotification_*</code> data sources delete objects and change the helper while the page loads. <code>DSS_ToastNotification_AgendaOverview</code> and <code>ACT_ToastNotification_Delete</code> are granted to ReadWrite only, while the item-edit variant also allows ReadOnly.</td></tr>
+<tr><td>B18</td><td>Leftover model clutter</td><td>Merge nodes with one incoming flow in <code>ACT_FollowUpType_Delete</code>, <code>SUB_RootFolderDarwin_Get</code>, <code>VAL_FolderLevel1/2</code>, <code>VAL_XFileLvl1/2</code>. <code>BCO_XFileRoot</code> is empty. A decision caption reads "éxists?".</td></tr>
+</table></div>
+
+<h2>Checked and found not to be a bug</h2>
+<div class="tw"><table>
+<tr><th>Suspicion</th><th>Result</th></tr>
+<tr><td><code>RootFolderDarwin_NewEdit</code> and <code>DocumentGeneratorTemplateConfig_NewEdit</code> showed no page grant in the description, so "New" (Darwin) and the pencil (Templates &gt; Confidentiality labels) would fail for a functional admin</td><td>Both pages open for <code>test_fa</code>. The description omitted the grant.</td></tr>
+<tr><td><code>BCO_RootFolderDarwin</code> overwrites the body with the user's selected body on every save, so editing another committee's root folder would move it</td><td>The grid shows only root folders of the selected body, so the value written is always the same body.</td></tr>
+<tr><td>Holidays saved with a time part make the duplicate-date check miss</td><td>All 5 holidays are stored at midnight.</td></tr>
+<tr><td>Duplicate or empty country codes</td><td>None among the 32 countries.</td></tr>
+<tr><td>"Create Year" could create the same year twice</td><td>It always takes highest + 1.</td></tr>
+<tr><td>Business areas whose active flag disagrees with their dates (B9)</td><td>0 of 67 today.</td></tr>
+</table></div>
+
+<h2>Suggested order of work</h2>
+<ol>
+<li><b>S1</b>: restrict write/delete on the global masterdata entities to global functional admins; <b>S2</b>: make <code>FolderLevel1</code> and <code>Month</code> read-only for ReadWrite.</li>
+<li><b>B1</b>: return and delete the dossier list in the purge job, then a one-off clean-up of the 219 orphaned dossiers.</li>
+<li><b>B2</b> and <b>B3</b>: put the usage checks back (follow-up type, year) and add confirmations (B13 at the same time).</li>
+<li><b>B6</b>, <b>B5</b>, <b>B7</b>: small, isolated fixes.</li>
+<li><b>B4</b>: needs a decision on which root-folder fields are still used (Darwin space, number range, SB) before the form is extended; clean up the stale rows after.</li>
+<li>The low items as time allows.</li>
+</ol>
+<p class="note">Limits: the Darwin calls, the document generator, the Excel import of countries and the purge job were read but not run. The unit tests in the module were not run. "Code-confirmed" items should be reproduced once before the fix is merged.</p>
+</main>
+<script>
+(function(){var rows=[].slice.call(document.querySelectorAll('[data-state]'));var sum=document.querySelector('.filters').nextElementSibling;
+function c(s){return [].filter.call(sum.querySelectorAll('tr[data-state]'),function(r){return r.dataset.state==s}).length}
+document.getElementById('cDone').textContent=c('done');document.getElementById('cOpen').textContent=c('open');
+[].forEach.call(document.querySelectorAll('.filters button'),function(b){b.onclick=function(){
+[].forEach.call(document.querySelectorAll('.filters button'),function(x){x.classList.toggle('on',x===b)});
+rows.forEach(function(r){r.classList.toggle('hide',b.dataset.f!='all'&&r.dataset.state!=b.dataset.f)})}})})();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<section id="util-resmon">
+<div class="head">
+<p class="eyebrow">ResourceMonitor</p>
+<h2>How the runtime is doing, now and last week</h2>
+</div>
+<div class="split">
+<div class="text">
+<p class="rise" style="--i:0;">Memory pools, GC, threads, database connections and sessions, sampled every minute.</p>
+<p class="rise" style="--i:0;">History for 1 hour up to 14 days; old samples are cleaned up by the collector.</p>
+<p class="small rise" style="--i:0;">Useful on Private Cloud, where nobody has a JVM console.</p>
+</div>
+<img class="shot rise" style="--i:1; width:1080px; height:608px;" src="/_blob/dee3b14ae4069ed4b2955ed7b045f9f4" alt="ResourceMonitor dashboard">
+</div>
+<div class="foot"><p>Results · utility modules</p><p class="pg"></p></div>
+<aside>Also has a threads view and a memory pools view; show them live if there is time. A demo-history generator fills 14 days of data so the charts can be shown on a fresh app. A separate MemoryWatch module was built on top and later removed: it duplicated this dashboard, a good example of "plan first".</aside>
+</section>

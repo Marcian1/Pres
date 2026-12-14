@@ -1,0 +1,33 @@
+<section id="pw-example" class="p3 v nd k-pw-example">
+<div class="head">
+<p class="eyebrow">Playwright · an example from Atlas Light</p>
+<h2>One test: drag a break below an item</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p><b>Seed:</b> a section with items and a “Coffee” break, made in one quick call.</p><p><b>Click:</b> drag the break below the first item.</p><p><b>Check:</b> number, title and level of every row.</p><p class="small">Real test from agenda-specific.spec.ts. The title reads like a requirement. The robot code lives in the helper, not the test.</p>
+</div>
+<div class="code term tree" style="flex:1.6; font-size:22px;">
+<span class="ln" style="--d:0.3;">test(<span class="k">'a break can be dragged below an item;</span></span>
+<span class="ln" style="--d:0.5;"><span class="k">  the numbering of the items is not disturbed'</span>,</span>
+<span class="ln" style="--d:0.7;">  async ({ page }) =&gt; {</span>
+<span class="ln" style="--d:1.2;"> </span>
+<span class="ln" style="--d:1.4;">  <span class="c">// Seed</span></span>
+<span class="ln" style="--d:1.8;">  const { agenda, s } = await seed(page,</span>
+<span class="ln" style="--d:2.1;">    { S1: [A, B, C] }, [['Coffee', 'S1']]);</span>
+<span class="ln" style="--d:2.8;"> </span>
+<span class="ln" style="--d:3;">  <span class="c">// Click</span></span>
+<span class="ln" style="--d:3.4;">  await agenda.dragItem(s('S1'), 'Coffee', A, 'below');</span>
+<span class="ln" style="--d:4.2;"> </span>
+<span class="ln" style="--d:4.4;">  <span class="c">// Check: number, title, level</span></span>
+<span class="ln" style="--d:4.8;">  await agenda.expectRows(s('S1'), [</span>
+<span class="ln" style="--d:5.1;">    ['1', A, 0], ['', 'Coffee', 0],</span>
+<span class="ln" style="--d:5.4;">    ['2', B, 0], ['3', C, 0]]);</span>
+<span class="ln" style="--d:5.8;">});</span>
+</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Slightly shortened from e2e/tests/agenda/agenda-specific.spec.ts. No selectors in the test: the helper (AgendaPage) hides them. The empty first column means a break has no number. Each test seeds its own uniquely named data so it can run twice.</aside>
+</section>

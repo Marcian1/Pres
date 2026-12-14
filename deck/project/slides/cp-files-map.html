@@ -1,0 +1,17 @@
+<section id="cp-files-map">
+<div class="head">
+<p class="eyebrow">Where Copilot looks</p>
+<h2>The files that teach Copilot our rules</h2>
+</div>
+<div class="split">
+<div class="code" style="width:820px; flex:none; font-size:24px;">my-mendix-app/<br>&#160;&#160;AGENTS.md<br>&#160;&#160;.github/<br>&#160;&#160;&#160;&#160;copilot-instructions.md<br>&#160;&#160;&#160;&#160;instructions/<br>&#160;&#160;&#160;&#160;&#160;&#160;mdl-scripts.instructions.md<br>&#160;&#160;&#160;&#160;skills/<br>&#160;&#160;&#160;&#160;&#160;&#160;mendix-local-testing/SKILL.md<br>&#160;&#160;&#160;&#160;agents/<br>&#160;&#160;&#160;&#160;&#160;&#160;flow-reviewer.agent.md<br>&#160;&#160;&#160;&#160;prompts/<span class="c">&#160;&#160;# legacy</span><br>&#160;&#160;.vscode/<br>&#160;&#160;&#160;&#160;mcp.json</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:28px;">
+<p><b>Always on</b> · AGENTS.md and copilot-instructions.md hold the rules for every request</p>
+<p><b>By path</b> · *.instructions.md with applyTo, only for matching files</p>
+<p><b>On demand</b> · skills and custom agents, loaded when the task needs them</p>
+<p><b>Tools</b> · mcp.json connects mxcli, Playwright and other MCP servers</p>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>This is the map for the next five slides. VS Code also reads AGENTS.md and CLAUDE.md, and supports nested AGENTS.md files per folder. Prompt files still work but VS Code now calls them legacy; skills replace them. Only files inside the open workspace folder are found, so open the app folder itself, not its parent.</aside>
+</section>

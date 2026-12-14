@@ -1,0 +1,21 @@
+<section id="ut-how" class="p3 v nd k-ut-how">
+<div class="head">
+<p class="eyebrow">Unit tests · how they are built</p>
+<h2>Tests written in Mendix itself</h2>
+</div>
+<div class="body">
+<div class="flow dia rise">
+<div class="step"><x-icon name="Code"></x-icon><h3>UT_ microflow</h3><p>one behaviour each</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Tool"></x-icon><h3>Prepare</h3><p>create its own objects</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Lightning"></x-icon><h3>Act</h3><p>call the real logic</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="CheckCircle"></x-icon><h3>Assert</h3><p>one check per condition</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Search"></x-icon><h3>Report</h3><p>a script reads the log</p></div>
+</div><div class="facts"><div class="fact"><p class="k">Runner</p><p class="val">UnitTesting module</p></div><div class="fact"><p class="k">Where</p><p class="val">Next to the logic, in each module</p></div><div class="fact"><p class="k">Why one check each</p><p class="val">You see which condition failed</p></div><div class="fact"><p class="k">Source of truth</p><p class="val">The runtime log of the last run</p></div></div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>The result rows in the database can be stale, so the report script reads the runtime log instead.</aside>
+</section>

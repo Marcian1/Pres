@@ -1,0 +1,68 @@
+mdl 1;
+
+/**
+ * Lend a book to the borrower on a loan.
+ *
+ * @param $Loan Loan record to save
+ * @returns true when the loan is saved
+ */
+create or modify microflow Library.ACT_Loan_Save (
+  $Loan: Library."Loan"
+)
+returns Boolean as $Success
+folder 'Library/Loans'
+begin
+  retrieve $Book from $Loan/Library.Loan_Book;
+
+  if $Book = empty then
+    show message 'Select a book before saving.' type Warning;
+    return false;
+  end if;
+
+  if $Book/Available = false then
+    show message 'This book is already lent out.' type Warning;
+    return false;
+  end if;
+
+  change $Book (Available = false);
+  change $Loan (
+    LoanDate = [%CurrentDateTime%],
+    DueDate = addDays([%CurrentDateTime%], 14)
+  );
+  commit $Book;
+  commit $Loan refresh;
+  close page;
+  return true;
+end;
+
+/**
+ * Mark a loan returned and make its book available again.
+ *
+ * @param $Loan Loan record to return
+ */
+create or modify microflow Library.ACT_Loan_Return (
+  $Loan: Library."Loan"
+)
+folder 'Library/Loans'
+begin
+  retrieve $Book from $Loan/Library.Loan_Book;
+  change $Loan ("Status" = Library.LoanStatus.Returned);
+  change $Book (Available = true) commit;
+  commit $Loan refresh;
+  return;
+end;
+
+/**
+ * Check whether a book can be lent.
+ *
+ * @param $Book Book to check
+ * @returns true when the book is available
+ */
+create or modify nanoflow Library.NF_Book_CanLend (
+  $Book: Library."Book"
+)
+returns Boolean as $CanLend
+folder 'Library/Books'
+begin
+  return $Book/Available;
+end;

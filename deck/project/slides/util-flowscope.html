@@ -1,0 +1,16 @@
+<section id="util-flowscope">
+<div class="head">
+<p class="eyebrow">FlowScope</p>
+<h2>Which microflow was slow, and why</h2>
+</div>
+<div class="split">
+<div class="text">
+<p class="lead rise" style="--i:0;">A profiler inside the app.</p>
+<p class="rise" style="--i:0;">Every slow run is captured with its steps and the SQL it sent. Sort by duration, filter by flow.</p>
+<p class="small rise" style="--i:0;">Java hooks on the microflow engine and the database profiler. Capture on or off at runtime.</p>
+</div>
+<img class="shot rise" style="--i:1; width:1080px; height:608px;" src="/_blob/5b7e7245ad12f9b901112560cead64f2" alt="FlowScope executions overview">
+</div>
+<div class="foot"><p>Results · utility modules</p><p class="pg"></p></div>
+<aside>Live demo: run the Playground scenarios, then sort by Duration. The fast scenario is correctly not captured. One story from building it: after a column was dropped, the writer still set it, so every save failed silently and nothing was captured. Only clicking through the app found it; every check had passed.</aside>
+</section>

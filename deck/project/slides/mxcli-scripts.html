@@ -1,0 +1,16 @@
+<section id="mxcli-scripts">
+<div class="head">
+<p class="eyebrow">How we keep changes reviewable</p>
+<h2>One script per concern, safe to run twice</h2>
+</div>
+<div class="split">
+<div class="code" style="width:640px; flex:none; font-size:24px;">mdlsource/<br>&#160;&#160;04_flowscope_domain.mdl<br>&#160;&#160;06_flowscope_pages.mdl<br>&#160;&#160;09_flowscope_capture.mdl<br>&#160;&#160;10_resourcemonitor.mdl<br>&#160;&#160;30_logfiles_domain.mdl<br>&#160;&#160;31_logfiles_logic.mdl<br>&#160;&#160;32_logfiles_pages.mdl<br>&#160;&#160;40_darwinplayground_domain.mdl<br>&#160;&#160;41_darwinplayground_logic.mdl<br>&#160;&#160;42_darwinplayground_pages.mdl<br><span class="c">&#160;&#160;… 24 scripts, 4,841 lines</span></div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px;">
+<div class="card"><h3>Numbered, one concern each</h3><p>Domain, logic, pages, app wiring. Easy to read in a pull request.</p></div>
+<div class="card"><h3>Idempotent</h3><p>CREATE OR MODIFY, DROP … IF EXISTS. Running a script twice changes nothing.</p></div>
+<div class="card"><h3>Replayable</h3><p>The same scripts installed DarwinPlayground into Atlas Light and were replayed on a clean copy to prove it.</p></div>
+</div>
+</div>
+<div class="foot"><p>mxcli</p><p class="pg"></p></div>
+<aside>Scripts are the audit trail of what the assistant did to the model. They also make modules portable: instead of exporting and importing a package, you can replay the scripts on another app and get the same result. Rule from our CLAUDE.md: never show raw MDL in chat; describe the change in plain language, then write and run the script.</aside>
+</section>

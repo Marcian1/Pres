@@ -1,0 +1,22 @@
+<section id="pw-speed" class="p3 v nd k-pw-speed">
+<div class="head">
+<p class="eyebrow">Playwright · speed</p>
+<h2>From 40–60 minutes to about 9</h2>
+</div>
+<div class="body">
+<div class="lanes rise" style="--i:0;">
+<div><x-icon name="Users"></x-icon><b>Worker 1</b><span>own users, own body, own data</span></div>
+<div><x-icon name="Users"></x-icon><b>Worker 2</b><span>own users, own body, own data</span></div>
+<div><x-icon name="Users"></x-icon><b>Worker 3</b><span>own users, own body, own data</span></div>
+</div>
+<p class="lead rise" style="--i:1;">Three browsers run at the same time and never see each other’s data. A fourth was not faster: the processor was already full.</p>
+<div class="facts rise" style="--i:2;">
+<div class="fact"><p class="k">Seed</p><p class="val">No form filling to prepare data</p></div>
+<div class="fact"><p class="k">Reuse</p><p class="val">Users kept for the next run</p></div>
+<div class="fact"><p class="k">Stay signed in</p><p class="val">One sign-in and one page per worker</p></div>
+<div class="fact"><p class="k">Share</p><p class="val">Up to 3 tests use one meeting</p></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>At the start a full run took 40 to 60 minutes. Today the 107 tests take about 8 to 9 minutes with the app already running (the test folder README). Setting: workers = 3 and fullyParallel in playwright.config.ts (E2E_WORKERS changes it); each worker gets a "slot": its own FunctionalAdministrator and ReadWrite user, person and body. The trial licence allows 6 sessions. The app is not wiped and restarted between runs unless --fresh is used (that adds about 4 minutes).</aside>
+</section>

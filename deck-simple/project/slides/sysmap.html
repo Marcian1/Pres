@@ -1,0 +1,38 @@
+<section id="sysmap" class="p0 k-sysmap">
+<div class="head">
+<p class="eyebrow">The map · how the pieces fit together</p>
+<h2>What runs where, and what it talks to</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Tiles</a>
+<div class="body">
+<div class="smh"><span>Inside our Mendix apps</span><span></span><span>Outside systems</span></div>
+
+<div class="smr by-cp rise" style="--i:0;">
+<div class="app"><div class="nm"><h3>Atlas Light</h3><p>meetings and agendas</p></div>
+<div class="mods"><a class="chipl" href="#@tests"><x-icon name="Shield"></x-icon>Unit tests <small>246</small></a><a class="chipl" href="#@pw-how"><x-icon name="Users"></x-icon>Playwright UI tests <small>107</small></a></div></div>
+<p class="none" style="grid-column:2 / 4;">Tests check the app itself. Nothing outside.</p>
+</div>
+
+<div class="smr by-cp rise" style="--i:1;">
+<div class="app"><div class="nm"><h3>CEBA</h3><p>dossiers and decisions</p></div>
+<div class="mods"><a class="chipl" href="#@bedrock"><x-icon name="Book"></x-icon>Cleio <small>ask a question</small></a><a class="chipl" href="#@bedrock-arch"><x-icon name="Database"></x-icon>Search index <small>PostgreSQL + pgvector</small></a></div></div>
+<div class="wire"><span>AI calls, no stored keys</span></div>
+<div class="ext"><div class="sys"><span class="ico"><x-icon name="Cloud"></x-icon></span><div><h3>AWS Bedrock</h3><p>the AI model, in the cloud</p></div></div></div>
+</div>
+
+<div class="smr by-cc rise" style="--i:2;">
+<div class="app"><div class="nm"><h3>Any Mendix app</h3><p>import the module, done</p></div>
+<div class="mods"><a class="chipl" href="#@logfiles"><x-icon name="FileText"></x-icon>LogFiles</a><a class="chipl" href="#@resmon"><x-icon name="Pulse"></x-icon>ResourceMonitor</a><a class="chipl" href="#@flowscope"><x-icon name="Stopwatch"></x-icon>FlowScope</a></div></div>
+<p class="none" style="grid-column:2 / 4;">They watch the app itself. Nothing outside.</p>
+</div>
+
+<div class="smr by-cc rise" style="--i:3;">
+<div class="app"><div class="nm"><h3>Any Mendix app</h3><p>needs Darwin folders</p></div>
+<div class="mods"><a class="chipl" href="#@connector"><x-icon name="Plug"></x-icon>Darwin Connector Custom</a><a class="chipl" href="#@playground"><x-icon name="PaperPlane"></x-icon>Darwin console</a></div></div>
+<div class="wire"><span>folders and files</span></div>
+<div class="ext"><div class="sys"><span class="ico"><x-icon name="Server"></x-icon></span><div><h3>Darwin</h3><p>the real document system</p></div></div><p class="or">or, while building</p><a class="sys alt chipl" href="#@mockserver" style="font-weight:400;"><span class="ico"><x-icon name="Laptop"></x-icon></span><div><h3>Darwin mock</h3><p>a pretend Darwin on a laptop</p></div></a></div>
+</div>
+</div>
+<div class="foot"><p>Overview</p><p class="pg"></p></div>
+<aside>Left: what lives inside our Mendix apps. Right: the outside systems they talk to. Only two things leave the app: Cleio's AI calls to AWS Bedrock, and the Darwin connector's calls to the document system (or to the mock while we build). The monitoring modules and the tests only look at the app itself. Every chip is a link to its slides.</aside>
+</section>

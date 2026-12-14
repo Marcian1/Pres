@@ -1,0 +1,29 @@
+mdl 1;
+
+create module Library;
+
+create or modify module role Library.Librarian;
+create or modify module role Library.Member;
+
+create or modify enumeration Library.LoanStatus (
+  Active 'Active',
+  Returned 'Returned'
+);
+
+create or modify persistent entity Library."Book" (
+  "Title": string(200),
+  "Author": string(100),
+  "Available": boolean default true
+);
+
+@Position(500, 100)
+create or modify persistent entity Library."Loan" (
+  "BorrowerName": string(100),
+  "LoanDate": datetime,
+  "DueDate": datetime not localized,
+  "Status": Library.LoanStatus default Active
+);
+
+create or modify association Library.Loan_Book
+from Library."Loan" to Library."Book"
+type reference;

@@ -1,0 +1,14 @@
+<section id="ceba-hybrid">
+<div class="head">
+<p class="eyebrow">Search quality and speed</p>
+<h2>Hybrid search, measured on 50,000 dossiers</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0;"><p class="big" style="font-size:64px;">5 s → 0.2 s</p><h3>Keyword search</h3><p>A stored full-text column with a GIN index. Was 5–6 s, now 0.15–0.44 s.</p></div>
+<div class="card rise" style="--i:1;"><p class="big" style="font-size:64px;">1.5–2.2 s</p><h3>Vector search, exact</h3><p>Compares the question with every passage. Never misses a match.</p></div>
+<div class="card warm rise" style="--i:2;"><p class="big" style="font-size:64px; color:#C0651A;">~8 ms</p><h3>Approximate index (HNSW)</h3><p>Much faster, but can skip the right passage. Not chosen.</p></div>
+</div>
+<div class="card hl rise" style="--i:3;"><h3>A decision, written down with its date</h3><p>Exact results matter more than 2 seconds for dossier questions, so exact vector search stays (2 Dec 2026). Exact document references in the question get a strong boost, so "what does dossier X say" finds dossier X first.</p></div>
+<div class="foot"><p>Results · AtlasCeba</p><p class="pg"></p></div>
+<aside>Keyword search finds exact terms and references; vector search finds meaning ("budget cuts" matches "reduction of appropriations"). Using both, then reranking, gives the best of each. The HNSW decision is in the app map with its date and reason, so it can be revisited if the data grows tenfold.</aside>
+</section>

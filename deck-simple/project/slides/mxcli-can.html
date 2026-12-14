@@ -1,0 +1,18 @@
+<section id="mxcli-can" class="p1 v t-mx k-mxcli-can k-can">
+<div class="head">
+<p class="eyebrow">mxcli · strengths and limits</p>
+<h2>What it can and cannot do</h2>
+</div>
+<div class="body">
+<div class="cn">
+<div class="cn-lists">
+<div class="cn-yes rise"><h3>✓ It can</h3><div class="cn-chips"><span>Entities, flows, nanoflows, pages, security</span><span>Show what uses an element first</span><span>Work with Studio Pro closed</span><span>Start the app and run tests</span></div></div>
+<div class="cn-no rise" style="--i:1;"><h3>✕ It cannot, or watch out</h3><div class="cn-chips"><span>Write while Studio Pro is open</span><span>Promise safety: it warns it can corrupt a project</span><span>Run a plain “create” script twice</span><span>Replace clicking through the app</span></div></div>
+<p class="small muted rise" style="--i:2;">Nanoflows, undo and Mendix 10: see the side-by-side table.</p>
+</div>
+<figure class="cn-vis rise" style="--i:1;"><div class="code term cn-term"><span class="ln" style="--d:0.3;">$ mxcli exec add-book.mdl</span><span class="ln g" style="--d:0.9;">✓ applied</span><span class="ln" style="--d:1.6;">$ mxcli exec add-book.mdl</span><span class="ln bad" style="--d:2.2;">✕ Library.Book already exists</span><span class="ln dim" style="--d:2.9;"># fix: “create or modify”, safe to re-run</span></div><figcaption><b>Illustration.</b> It fails loudly, not silently: the second run stops on “create”.</figcaption></figure>
+</div>
+</div>
+<div class="foot"><p>mxcli</p><p class="pg"></p></div>
+<aside>Use create or modify so a script can run twice. The terminal is an illustration of the behaviour we saw, with shortened output.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="logfiles-vs" class="p2 v nd k-logfiles-vs">
+<div class="head">
+<p class="eyebrow">LogFiles · someone will ask</p>
+<h2>Why not the Marketplace Logging Module?</h2>
+</div>
+<div class="body">
+<p class="lead rise" style="--i:0;">It also keeps the log inside the app. Fine for warnings; we needed <b>all</b> the lines, in production, without slowing users down.</p>
+<table class="keys rise vs3" style="--i:1;">
+<tr><th></th><th>Marketplace Logging Module</th><th>LogFiles (ours)</th></tr>
+<tr><td><b>Saving a line</b></td><td>each message saved as a Mendix object</td><td>queued; a background thread saves 2,000 at a time, the user never waits</td></tr>
+<tr><td><b>Advice for production</b></td><td>Warning and up only (its own advice)</td><td>Info and up; tested at 2 million lines a day</td></tr>
+<tr><td><b>Log level</b></td><td>one setting for the whole app</td><td>per log node, on a page; Debug and Trace switch off by themselves</td></tr>
+<tr><td><b>Big logs</b></td><td>a list of messages</td><td>a word in 5.3 M lines: 38 ms; one download per day</td></tr>
+<tr><td><b>A flood of lines</b></td><td>every line written</td><td>200,000 lines in 0.45 s: app unaffected, overflow counted</td></tr>
+</table>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>The Marketplace Logging Module (CAPE Groep) is a good module and simpler to set up. Its own listing warns that writing every message to the database can slow the app and advises Warning and up in production. On Mendix Cloud you can also download logs from the portal; our apps run on private cloud, where that is not possible. LogFiles measurements are from our test app (PostgreSQL, trigram index).</aside>
+</section>

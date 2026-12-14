@@ -1,0 +1,30 @@
+<section id="cleio-what" class="p3 v nd k-idcard k-cleio-what">
+<div class="head">
+<p class="eyebrow">AI search · step 2 of 2 · dossiers</p>
+<h2>Cleio, the dossier search</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="idc-top">
+<div class="idc-who rise" style="--i:0;">
+<span class="ico"><x-icon name="Book"></x-icon></span>
+<p class="like">A <em>librarian</em> who only quotes your dossiers.</p>
+<p class="what">The tickets idea, adapted to dossiers: ask in plain words, get an answer with its sources.</p>
+</div>
+<div class="idc-shot rise" style="--i:1;"><img src="/_blob/32fb26dc15c7d1739e86454a57a9f669" style="width:1060px; left:0; top:0;" alt=""><p class="cap">Real screen · the Ask page</p></div>
+</div>
+<div class="ba rise" style="--i:2;">
+<div class="bf"><b>Before</b><p>To find when something was decided, people search many dossiers by hand and need the right words.</p></div>
+<div class="arr">→</div>
+<div class="af"><b>After</b><p>Ask in plain words. Cleio answers only from recorded decisions and lists the dossiers it used.</p></div>
+</div>
+<div class="facts4 rise" style="--i:3;">
+<div><b>Who uses it</b><span>People who work with dossiers</span></div>
+<div><b>Where it runs</b><span>In the app; AI on AWS</span></div>
+<div><b>Built with</b><span>GitHub Copilot</span></div>
+<div class="num"><b>Key number</b><span>50,000</span> <span style="font-size:22px;font-weight:500;color:#5A6684">passages searched in about 2 s</span></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Same building blocks as Ask tickets (search, rerank, answer, call log), adapted to dossiers: only dossiers with an outcome are indexed, and every answer links to the dossier it came from. This technique is called RAG: search first, then let the model write only from what was found. The 50,000 figure is our scale test; the keyword step went from 5 to 6 s down to under 0.5 s, the meaning search takes about 1.5 to 2.2 s.</aside>
+</section>

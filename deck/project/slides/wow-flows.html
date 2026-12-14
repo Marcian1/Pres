@@ -1,0 +1,24 @@
+<section id="wow-flows">
+<div class="head">
+<p class="eyebrow">Readable flows</p>
+<h2>Flows read left to right, never downwards</h2>
+</div>
+<div class="flow rise" style="--i:0;">
+<div class="step"><h3>Validate</h3><p>SUB_CheckInput</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Search</h3><p>SUB_FindChunks</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Rank</h3><p>SUB_Rerank</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Answer</h3><p>SUB_AskModel</p></div>
+<x-connector></x-connector>
+<div class="step"><h3>Log</h3><p>SUB_WriteCallLog</p></div>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:1;"><h3>One main line</h3><p>A flat chain of single guards. No nested if/else, no merge diamonds.</p></div>
+<div class="card rise" style="--i:2;"><h3>Big flow? Extract.</h3><p>Over ~12 activities, split into named sub-microflows: pure extraction, same inputs, outputs and errors.</p></div>
+<div class="card hl rise" style="--i:3;"><h3>Prove it still works</h3><p>Run the feature before and after the split. A reviewer agent checks the layout numbers.</p></div>
+</div>
+<div class="foot"><p>Ways of working</p><p class="pg"></p></div>
+<aside>Assistants happily write a 40-activity flow that works and nobody can read. This rule makes the output reviewable by a human in Studio Pro. It was added after three rounds of "this flow is unreadable" feedback, and it lives in the instructions and in a skill so every session follows it.</aside>
+</section>

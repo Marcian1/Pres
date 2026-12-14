@@ -1,0 +1,24 @@
+<section id="deck-built" class="p4 v nd k-deck-built">
+<div class="head">
+<p class="eyebrow">One more thing</p>
+<h2>How this presentation was built with AI</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+
+<div class="bp-loop">
+<div class="st rise" style="--i:0;"><x-icon name="Chat"></x-icon><h3>You write notes</h3><p>One note per slide in the review page</p></div><div class="ar rise">→</div><div class="st rise" style="--i:1;"><x-icon name="Code"></x-icon><h3>AI edits</h3><p>Claude Code changes the slide files</p></div><div class="ar rise">→</div><div class="st rise" style="--i:2;"><x-icon name="Tool"></x-icon><h3>Build</h3><p>A script packs it into one HTML file</p></div><div class="ar rise">→</div><div class="st rise" style="--i:3;"><x-icon name="Window"></x-icon><h3>AI checks</h3><p>Opens every changed slide, takes screenshots</p></div><div class="ar rise">→</div><div class="st rise" style="--i:4;"><x-icon name="Lightbulb"></x-icon><h3>You review</h3><p>Notes already done disappear</p></div>
+</div>
+<div class="bp-tech">
+<div class="rise" style="--i:5;"><b>No PowerPoint</b><p>Plain HTML and CSS: one file per slide, an order file, one style sheet.</p></div>
+<div class="rise" style="--i:6;"><b>One offline file</b><p>Node.js inlines screenshots, videos and reports as base64. Works without internet.</p></div>
+<div class="rise" style="--i:7;"><b>Real clips</b><p>Playwright records the running apps; desktop apps captured frame by frame.</p></div>
+<div class="rise" style="--i:8;"><b>Small scripts</b><p>Slide menu, clip controls, zoom and report viewer: about 300 lines of JavaScript.</p></div>
+<div class="rise" style="--i:9;"><b>Research</b><p>Web search and transcripts; every source sits in the speaker notes.</p></div>
+<div class="rise" style="--i:10;"><b>House rules for the AI</b><p>An AGENTS.md file explains the deck to any AI: the same trick as Copilot&#39;s instructions.</p></div>
+</div>
+<p class="bp-take rise" style="--i:11;"><b>18</b> review rounds · about <b>150</b> notes applied · <b>133</b> slides · written in conversation, not by hand</p>
+</div>
+<div class="foot"><p>The bigger picture</p><p class="pg"></p></div>
+<aside>The deck is a folder of HTML files: one per slide, a deck.json with the order and the parts, and one CSS file. build.js (Node.js) reads them in order, inlines every image, video clip and report as base64, turns icon names into SVG and bakes in page numbers, so the result is one self-contained HTML file that works offline. review.js adds a notes panel to each slide; notes are pasted into the chat, Claude Code edits the slide files, rebuilds, and records each applied note so the review page removes it. After each change it opens the changed slides with Playwright, waits for the animations and takes screenshots, then looks at them for overlaps. Video clips are Playwright recordings of the running apps; the Studio Pro clip is a series of window captures turned into a video; the local AI clip replays real token timings. The web research used search and transcripts, with sources kept in these notes. An AGENTS.md file in the project explains to any AI model how the deck is built, which files are live and which rules the user gave, so a new session starts without re-explaining.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="connector-model" class="p2 v nd k-connector-model">
+<div class="head">
+<p class="eyebrow">Darwin Connector Custom · folders · how it was modeled</p>
+<h2>One run object, one row per folder</h2>
+</div>
+<div class="body">
+<div class="cxm">
+<div class="ents rise">
+<div class="ent"><h4>DarwinNodeBatch</h4><ul><li>Root folder <span>· where it starts</span></li><li>Status <span>· running, done</span></li><li>Summary <span>· “3 created, 2 existed”</span></li></ul></div>
+<p class="link">1 run ↓ many folders</p>
+<div class="ent"><h4>DarwinNodeItem</h4><ul><li>Name and parent <span>· the path</span></li><li>Result <span>· created or existed</span></li><li>MetadataStatus <span>· applied or failed</span></li></ul></div>
+</div>
+<div class="chain rise" style="--i:1;">
+<div class="lnk"><b class="n">1</b><p>The button opens the pop-up<small>ACT_CreateFolders_*</small></p></div>
+<div class="lnk"><b class="n">2</b><p>Create every folder, one by one<small>SUB_DarwinNodeBatch_CreateFolders</small></p></div>
+<div class="lnk"><b class="n">3</b><p>Then put the metadata on them<small>SUB_DarwinNodeBatch_ApplyMetadata</small></p></div>
+<div class="lnk"><b class="n">4</b><p>Close the run and write the summary<small>Finish · MetadataSummary</small></p></div>
+</div>
+</div>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Both entities are non-persistent: they only live during the pop-up, so Darwin stays the one source of truth. The flows are a flat left-to-right chain of small named steps; the names follow ACT_ for what the user clicks and SUB_ for the logic and the REST calls. The call to Darwin goes through the marketplace connector for the sign-in ticket. Nothing in the module is specific to one app, so it can be exported and imported anywhere.</aside>
+</section>

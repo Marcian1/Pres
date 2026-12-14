@@ -1,0 +1,146 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T09:44:49Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "How we build Mendix with AI",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "agenda",
+    "timeline",
+    "numbers",
+    "ch2",
+    "what-changed",
+    "helps-not",
+    "role-shift",
+    "ch3",
+    "landscape",
+    "unexplored",
+    "ch4",
+    "maia-now",
+    "maia-skills",
+    "maia-fit",
+    "ch5",
+    "mxcli-what",
+    "mxcli-commands",
+    "mxcli-gates",
+    "mxcli-scripts",
+    "mxcli-demo",
+    "ch8",
+    "util-overview",
+    "util-flowscope",
+    "util-flowscope-detail",
+    "util-resmon",
+    "util-logfiles",
+    "util-darwin-custom",
+    "util-darwin-console",
+    "util-darwin-mock",
+    "util-packaging",
+    "atlas-light",
+    "ch9",
+    "ceba-cleio",
+    "ceba-rag-pipeline",
+    "ceba-hybrid",
+    "ceba-bedrock-why",
+    "ceba-bedrock-admin",
+    "ceba-testing",
+    "break",
+    "ch6",
+    "cp-modes",
+    "cp-files-map",
+    "cp-instructions",
+    "cp-applyto",
+    "cp-skills",
+    "cp-agents",
+    "cp-mcp",
+    "cp-models",
+    "cp-github",
+    "cp-vs-claude",
+    "ch7",
+    "wow-loop",
+    "wow-context",
+    "wow-skill-anatomy",
+    "wow-guardrails",
+    "wow-done",
+    "wow-lessons",
+    "wow-mockups",
+    "wow-mocks",
+    "wow-flows",
+    "wow-tokens",
+    "wow-prompts",
+    "wow-mistakes",
+    "ch10",
+    "risks",
+    "cost",
+    "starter-kit",
+    "next-steps",
+    "handoff",
+    "thanks"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Opening: what we built in five weeks, in numbers.",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Why AI matters for a low-code team, and where it does not help.",
+      "start": "ch2"
+    },
+    "s3": {
+      "description": "The AI tools around Mendix and when to use each one.",
+      "start": "ch3"
+    },
+    "s4": {
+      "description": "Maia, the Mendix-native assistant inside Studio Pro.",
+      "start": "ch4"
+    },
+    "s5": {
+      "description": "mxcli turns the Mendix model into text that any AI can read and write.",
+      "start": "ch5"
+    },
+    "s6": {
+      "description": "Results: Atlas Light and the reusable utility modules, including Darwin.",
+      "start": "ch8"
+    },
+    "s7": {
+      "description": "Results: AI features in AtlasCeba and Atlas Light.",
+      "start": "ch9"
+    },
+    "s8": {
+      "description": "GitHub Copilot in depth: modes, instruction files, skills, agents, MCP.",
+      "start": "ch6"
+    },
+    "s9": {
+      "description": "Ways of working: .md files, skills, guardrails, verification and token tips.",
+      "start": "ch7"
+    },
+    "s10": {
+      "description": "Risks, governance, a starter kit and hand-off.",
+      "start": "ch10"
+    }
+  },
+  "faces": {
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+    }
+  },
+  "designSystems": []
+}

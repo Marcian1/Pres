@@ -1,0 +1,4 @@
+[
+  {"nav":"Darwin console","js":"(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Send'); b.click(); return !!b})()","wait":5000},
+  {"name":"darwin-console-response","js":"(()=>{const sc=document.querySelector('.mx-scrollcontainer-wrapper.region-content, .region-content .mx-scrollcontainer-wrapper, .mx-scrollcontainer-middle .mx-scrollcontainer-wrapper'); const h=[...document.querySelectorAll('*')].find(e=>/^RESPONSE$/i.test(e.textContent.trim())&&e.children.length===0); if(h) h.scrollIntoView({block:'start'}); return h?h.tagName:'none'})()","wait":1500}
+]

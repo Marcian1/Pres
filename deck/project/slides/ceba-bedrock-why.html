@@ -1,0 +1,16 @@
+<section id="ceba-bedrock-why">
+<div class="head">
+<p class="eyebrow">AWSBedrockImplementation_New</p>
+<h2>Why we wrote our own AWS Bedrock module</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0;"><h3>Cloud sign-in</h3><p>Web identity, IRSA and EKS Pod Identity through the standard AWS credentials chain. No keys in the app.</p></div>
+<div class="card rise" style="--i:1;"><h3>Fast and stable</h3><p>One client per region, reused. Fixed a "connection pool shut down" failure.</p></div>
+<div class="card rise" style="--i:2;"><h3>More models</h3><p>Cohere rerank, open-weight models, new reply formats, without waiting for a connector release.</p></div>
+<div class="card rise" style="--i:3;"><h3>Private logs</h3><p>Call logs never hold prompts or answers; failures get detailed diagnostics.</p></div>
+<div class="card rise" style="--i:4;"><h3>11 MB → 1 MB</h3><p>Only the AWS libraries we use are in the package.</p></div>
+<div class="card rise" style="--i:5;"><h3>Testable locally</h3><p>A Bedrock emulator on the laptop checks sign-in and answers like the real service.</p></div>
+</div>
+<div class="foot"><p>Results · AtlasCeba</p><p class="pg"></p></div>
+<aside>The Marketplace connector is fine for a demo but did not fit a Private Cloud deployment on Kubernetes with pod identities and strict logging rules. The custom module keeps the same idea, a Mendix-friendly API, but owns the parts we need to control. It is a reusable package, not tied to AtlasCeba.</aside>
+</section>

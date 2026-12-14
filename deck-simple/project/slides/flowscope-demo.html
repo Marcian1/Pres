@@ -1,0 +1,20 @@
+<section id="flowscope-demo" class="p2 v nd k-flowscope-demo">
+<div class="head">
+<p class="eyebrow">FlowScope · live demo</p>
+<h2>Find the slow step in a slow microflow</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="split wide">
+<div class="bigclip cut zoom"><video autoplay muted playsinline src="/_clip/fs-run" style="top:0px" onloadedmetadata="this.currentTime=5.5" ontimeupdate="if(this.currentTime>32.4||this.ended){this.currentTime=5.5;this.play()}" onended="this.currentTime=5.5;this.play()"></video><p class="cap">Real recording</p></div>
+<div class="text">
+<div class="srow"><b class="n">1</b><p><b>Run a sample flow</b> that is slow on purpose.</p></div>
+<div class="srow"><b class="n">2</b><p><b>It appears</b> on top of the list: 3.4 s.</p></div>
+<div class="srow"><b class="n">3</b><p><b>Open it</b>: every step, its time and share of the run.</p></div>
+<div class="srow"><b class="n">4</b><p><b>Queries</b>: the same query repeated is easy to spot.</p></div>
+</div>
+</div>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Real screen recording (9 December 2026, looped) of FlowScope in our MendixUtility test app. The sample flow has a delay, a loop with commits and an external call, so the slow parts stand out.</aside>
+</section>

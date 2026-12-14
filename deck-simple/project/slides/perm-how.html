@@ -1,0 +1,17 @@
+<section id="perm-how" class="p2 v nd k-perm-how">
+<div class="head">
+<p class="eyebrow">Darwin Connector Custom · permissions · how it works</p>
+<h2>Pick, mark, apply</h2>
+</div>
+<div class="body">
+<div class="cx3">
+<div class="cxs rise" style="--i:0;"><div class="pic fx"><img src="/_blob/c206" alt=""></div><h3><b class="n">1</b>Pick</h3><p>Tick folders and groups. Ticks stay while you browse or search.</p><p class="tech">Tech · group looked up by name in Darwin</p></div>
+<div class="cxa">→</div>
+<div class="cxs rise" style="--i:1;"><div class="pic fx"><img src="/_blob/c207" alt=""></div><h3><b class="n">2</b>Mark</h3><p>Ten rights, each Keep, Add or Remove.</p><p class="tech">Tech · reads the folder’s current rights first</p></div>
+<div class="cxa">→</div>
+<div class="cxs rise" style="--i:2;"><div class="pic fx"><img src="/_blob/c208" alt=""></div><h3><b class="n">3</b>Apply</h3><p>One write per folder and group, then a tick or the error.</p><p class="tech">Tech · one POST sets the group’s full list</p></div>
+</div>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Real screens. The current rights are read first (GET permissions); the wanted list is worked out per group (current, plus Add, minus Remove); a write is only sent when something changes. Real Darwin replaces a group's rights on a second POST, so POST alone covers add, change and remove. The same flow is used by the create-folders run when it is asked to set groups.</aside>
+</section>

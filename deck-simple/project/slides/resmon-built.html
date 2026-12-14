@@ -1,0 +1,21 @@
+<section id="resmon-built" class="p2 v nd how k-resmon-built">
+<div class="head">
+<p class="eyebrow">ResourceMonitor · how it was built</p>
+<h2>Read, store every minute, draw</h2>
+</div>
+<div class="body">
+<div class="flow dia rise">
+<div class="step"><x-icon name="Search"></x-icon><h3>Read</h3><p>Java asks the JVM and runtime</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="CheckCircle"></x-icon><h3>Snapshot</h3><p>the values right now</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="FlowArrow"></x-icon><h3>Collector</h3><p>one point per minute</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Tool"></x-icon><h3>Cleanup</h3><p>old points deleted</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Lightning"></x-icon><h3>Charts</h3><p>pick a time range</p></div>
+</div><table class="keys rise" style="--i:1;"><tr><th>Key microflow</th><th>What it does, in plain words</th></tr><tr><td><b class="mono">SUB_CaptureSnapshot</b></td><td>Reads all the numbers right now (the Java part)</td></tr><tr><td><b class="mono">SE_CollectPoint</b></td><td>Every minute: saves one point and removes old ones</td></tr><tr><td><b class="mono">DS_Snapshot</b></td><td>Opens the dashboard: fresh numbers plus the charts</td></tr><tr><td><b class="mono">SUB_LoadHistory</b></td><td>Loads the chart points for the period you picked</td></tr></table>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>SUB_CaptureSnapshot is also meant to be called from your own microflows.</aside>
+</section>

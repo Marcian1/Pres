@@ -1,0 +1,16 @@
+<section id="cp-agents">
+<div class="head">
+<p class="eyebrow">Specialists</p>
+<h2>Custom agents: a role with its own rules and tools</h2>
+</div>
+<div class="split">
+<div class="code" style="width:900px; flex:none; font-size:24px;"><span class="c"># .github/agents/flow-reviewer.agent.md (sketch)</span><br>---<br><span class="k">description:</span> Read-only reviewer for Mendix<br>&#160;&#160;microflows and nanoflows touched in a change.<br><span class="k">tools:</span> read, search, terminal<br>---<br>For each flow you are given:<br>1. Run `./mxcli -p &lt;app&gt;.mpr -c<br>&#160;&#160;&#160;"describe microflow M.F with handles"`.<br>2. Check: one line for the main path, branches<br>&#160;&#160;&#160;below it, no line crossing an activity.<br>3. Report PASS or FAIL per flow, with the<br>&#160;&#160;&#160;coordinates at fault and a fix. Edit nothing.</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px;">
+<p class="lead">A second pair of eyes that cannot change anything.</p>
+<p>We use exactly this reviewer at the end of every flow change. Read-only tools make it safe to run without watching.</p>
+<p class="small muted">Tool names differ per editor version; check the Copilot docs when you write yours.</p>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Custom agents are personas: their own instructions, their own allowed tools, their own context. Good first agents for a Mendix team: a flow reviewer, a security reviewer that checks entity access and page roles, and a release-notes writer. Keep them read-only unless there is a reason not to.</aside>
+</section>

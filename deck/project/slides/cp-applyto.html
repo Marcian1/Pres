@@ -1,0 +1,16 @@
+<section id="cp-applyto">
+<div class="head">
+<p class="eyebrow">Rules per file type</p>
+<h2>*.instructions.md with applyTo</h2>
+</div>
+<div class="split">
+<div class="code" style="width:960px; flex:none; font-size:24px;"><span class="c"># .github/instructions/mdl-scripts.instructions.md</span><br>---<br><span class="k">applyTo:</span> "mdlsource/**/*.mdl"<br>---<br># MDL scripts<br>- Start every script with `mdl 1;`<br>- Put `DROP MICROFLOW IF EXISTS X;` before CREATE<br>- No @position or @anchor: the builder lays out flows<br>- More than ~12 activities: extract sub-microflows<br>- Run `./mxcli check &lt;script&gt;` before `exec`<br>- Never show raw MDL in chat; describe the change</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px;">
+<p class="lead">Loaded only when Copilot works on a matching file.</p>
+<p>Keeps the always-on file short, and puts each rule next to the work it is about.</p>
+<p class="small muted">Rules taken from our own project files; the file itself is an example to copy.</p>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Good candidates for path rules in a Mendix repo: MDL scripts, Java actions under javasource, the theme SCSS, and the e2e test folder. Each gets its own short file. The global instructions file then only holds what applies everywhere: ports, the definition of done, git rules.</aside>
+</section>

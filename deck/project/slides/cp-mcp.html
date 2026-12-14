@@ -1,0 +1,16 @@
+<section id="cp-mcp">
+<div class="head">
+<p class="eyebrow">Tools for the agent</p>
+<h2>MCP: plug mxcli and a browser into Copilot</h2>
+</div>
+<div class="split">
+<div class="code" style="width:860px; flex:none; font-size:24px;"><span class="c">// .vscode/mcp.json (sketch)</span><br>{ "servers": {<br>&#160;&#160;&#160;&#160;"mxcli": {<br>&#160;&#160;&#160;&#160;&#160;&#160;"type": "stdio", "command": "./mxcli",<br>&#160;&#160;&#160;&#160;&#160;&#160;"args": ["mcp", "-p", "App.mpr"] },<br>&#160;&#160;&#160;&#160;"playwright": {<br>&#160;&#160;&#160;&#160;&#160;&#160;"type": "stdio", "command": "npx",<br>&#160;&#160;&#160;&#160;&#160;&#160;"args": ["@playwright/mcp@latest"] }<br>} }</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:20px;">
+<div class="card"><h3>mxcli</h3><p>Model commands as tools: describe, check, exec, lint.</p></div>
+<div class="card"><h3>A browser</h3><p>The agent opens the running app, clicks and takes screenshots.</p></div>
+<div class="card"><h3>Later</h3><p>Studio Pro’s own MCP server, once we are on Mendix 11.</p></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>MCP, the Model Context Protocol, is the standard way to give an assistant tools. Without it Copilot can still run mxcli in the terminal; with it, the tools are described and typed, which means fewer wrong commands. The browser tool is what makes "click through the feature" possible for the agent. Check `mxcli mcp --help` for the exact arguments on your version.</aside>
+</section>

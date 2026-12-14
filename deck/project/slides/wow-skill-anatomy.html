@@ -1,0 +1,17 @@
+<section id="wow-skill-anatomy">
+<div class="head">
+<p class="eyebrow">Skills</p>
+<h2>Anatomy of a skill</h2>
+</div>
+<div class="split">
+<div class="code" style="width:900px; flex:none; font-size:24px;"><span class="c"># .github/skills/mendix-local-testing/SKILL.md</span><br>---<br><span class="k">name:</span> mendix-local-testing<br><span class="k">description:</span> Use when starting a Mendix app<br>&#160;&#160;locally, signing in, or preparing test users.<br>---<br>1. Check the app is not already running.<br>2. Start it with the fixed ports and ALL<br>&#160;&#160;&#160;database flags (the configuration does<br>&#160;&#160;&#160;not set the database).<br>3. Sign in yourself; create one test user<br>&#160;&#160;&#160;per role if none exist.<br>4. Verify by clicking through the app.</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:28px;">
+<p><b>The description is the trigger.</b> The assistant reads only the names and descriptions until a task matches.</p>
+<p><b>The body is a recipe.</b> Numbered steps, exact commands, the traps.</p>
+<p><b>Extra files are allowed:</b> scripts, templates, examples next to SKILL.md.</p>
+<p class="small muted">Ours: flow authoring, local testing, tooling lessons (~40 gotchas).</p>
+</div>
+</div>
+<div class="foot"><p>Ways of working</p><p class="pg"></p></div>
+<aside>A skill is a recipe that loads only when needed, so it costs nothing until it is used. Write the description as "use when ..." with the words people actually type. If a skill never triggers, the description is wrong, not the body. Maia 11.11 and later reads the same kind of skills, and mxcli init generates a set of them for you.</aside>
+</section>

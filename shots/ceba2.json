@@ -1,0 +1,6 @@
+[
+  {"goto":"index.html","wait":4000},
+  {"name":"ceba-ask-card","js":"mx.ui.openForm('DossierRAGSearch/DossierAsk.page.xml',{location:'content'})","wait":6000,"clip":{"x":370,"y":280,"width":940,"height":340}},
+  {"name":"bedrock-overview","js":"mx.ui.openForm('AWSBedrockImplementation_New/Overview.page.xml',{location:'content'})","wait":6000,"clip":{"x":150,"y":120,"width":1400,"height":780}},
+  {"js":"(()=>[...document.querySelectorAll('.mx-tabcontainer-tabs a, [role=tab]')].map(t=>t.textContent.trim()))()"}
+]

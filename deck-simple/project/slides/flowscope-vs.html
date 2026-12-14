@@ -1,0 +1,20 @@
+<section id="flowscope-vs" class="p2 v nd k-logfiles-vs">
+<div class="head">
+<p class="eyebrow">FlowScope · someone will ask</p>
+<h2>Why not NanoProfiler from the Marketplace?</h2>
+</div>
+<div class="body">
+<p class="lead rise" style="--i:0;">NanoProfiler is good and it gave us the idea. We wanted slow runs <b>kept</b> and <b>clickable</b>, not lines in a log.</p>
+<table class="keys rise vs3" style="--i:1;">
+<tr><th></th><th>NanoProfiler</th><th>FlowScope (ours)</th></tr>
+<tr><td><b>Where you read it</b></td><td>the app log; statistics as a CSV export</td><td>a screen: slow runs, click for steps and queries</td></tr>
+<tr><td><b>After a restart</b></td><td>statistics are gone (kept in memory)</td><td>slow runs are still there (kept in the database)</td></tr>
+<tr><td><b>Queries</b></td><td>how often, and the SQL text</td><td>also the average time of each query</td></tr>
+<tr><td><b>Set-up</b></td><td>add a snippet and a start-up step</td><td>import it, one switch</td></tr>
+<tr><td><b>Part of a microflow</b></td><td><b>times just the part you mark</b></td><td>every activity, nothing to mark</td></tr>
+<tr><td><b>Running right now</b></td><td><b>shows a flow that is still running</b></td><td>saves a run after it finishes</td></tr>
+</table>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>Compared with the NanoProfiler source in our projects and its Marketplace listing. Both read the MicroflowEngine log. Only one database hook can be active in the runtime: if NanoProfiler uses it, FlowScope shows runs without queries.</aside>
+</section>

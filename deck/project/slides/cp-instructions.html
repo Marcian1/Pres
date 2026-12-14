@@ -1,0 +1,16 @@
+<section id="cp-instructions">
+<div class="head">
+<p class="eyebrow">Real example · Atlas Light end-to-end tests</p>
+<h2>A real copilot-instructions.md</h2>
+</div>
+<div class="split">
+<div class="code" style="width:1020px; flex:none; font-size:24px;"><span class="k"># Instructions for AI agents in this folder</span><br>Read README.md first. Rules in short:<br>1. Run tests with `node run.js`. Never install<br>&#160;&#160;&#160;Playwright or browsers globally.<br>2. Tests are database independent: create all<br>&#160;&#160;&#160;data in the test, unique `E2E-` names.<br>3. The app runs on :8081, config PlaywrightTest.<br>4. Shared scenarios live ONCE in<br>&#160;&#160;&#160;support/dndScenarios.ts.<br>5. App bug? Mark it test.fail(true, 'KNOWN BUG')<br>&#160;&#160;&#160;instead of weakening the assertion.<br>6. Never commit .env or .auth/.</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:20px;">
+<div class="card"><h3>Point to the README</h3><p>Don’t copy it. One source of truth.</p></div>
+<div class="card"><h3>Numbered rules</h3><p>Each one is checkable.</p></div>
+<div class="card"><h3>Say the trap</h3><p>Rule 5 stops “fixing” a test by weakening it.</p></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>This is the real file from the Atlas Light Playwright suite, shortened a little. The same text is saved as AGENTS.md next to it, so any assistant picks it up. Notice what is not there: no essay about testing philosophy. Every line is a rule you can check in a review.</aside>
+</section>

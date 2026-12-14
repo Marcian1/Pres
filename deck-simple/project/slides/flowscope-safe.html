@@ -1,0 +1,18 @@
+<section id="flowscope-safe" class="p2 v nd k-flowscope-why">
+<div class="head">
+<p class="eyebrow">FlowScope · is it safe?</p>
+<h2>Why it will not break your app</h2>
+</div>
+<div class="body">
+<div class="why6">
+<div class="w rise" style="--i:0;"><x-icon name="Search"></x-icon><div><h3>It only watches</h3><p>It changes none of your microflows.</p></div></div>
+<div class="w rise" style="--i:1;"><x-icon name="Plug"></x-icon><div><h3>You switch it on</h3><p>Off on a new app. One switch turns it off.</p></div></div>
+<div class="w rise" style="--i:2;"><x-icon name="Shield"></x-icon><div><h3>Its errors stay inside</h3><p>If it fails, your database call carries on.</p></div></div>
+<div class="w rise" style="--i:3;"><x-icon name="Stopwatch"></x-icon><div><h3>Nobody waits for saving</h3><p>Saving happens later, in the background.</p></div></div>
+<div class="w rise" style="--i:4;"><x-icon name="Warning"></x-icon><div><h3>Hard limits</h3><p>Queue full? It drops a run and counts it.</p></div></div>
+<div class="w rise" style="--i:5;"><x-icon name="Database"></x-icon><div><h3>Keeps only slow runs</h3><p>Over 1 second. Old ones are deleted.</p></div></div>
+</div>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>From the Java code: every hook is wrapped in try/catch; at most 5,000 runs watched at once, 1,000 waiting to be saved, 500 steps and 200 queries per run. Be honest if asked: while capture is on it does a little extra work on every microflow, and we have not measured that under real load. Switch it on when hunting a problem.</aside>
+</section>

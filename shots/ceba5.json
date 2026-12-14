@@ -1,0 +1,7 @@
+[
+  {"goto":"index.html","wait":4000},
+  {"js":"mx.ui.openForm('AWSBedrockImplementation_New/Overview.page.xml',{location:'content'})","wait":6000},
+  {"click":["Call log"],"wait":2500},
+  {"js":"(()=>{const ths=[...document.querySelectorAll('[role=columnheader]')]; const op=ths.find(t=>t.textContent.includes('Operation')); const inp=op&&op.querySelector('input'); inp.click(); inp.focus(); return 'ok'})()","type":"search"},
+  {"name":"bedrock-calllog-crop","wait":1500,"clip":{"x":0,"y":405,"width":1600,"height":495}}
+]

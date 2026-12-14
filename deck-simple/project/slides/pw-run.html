@@ -1,0 +1,31 @@
+<section id="pw-run" class="p3 v nd k-pw-run">
+<div class="head">
+<p class="eyebrow">Playwright · a real run</p>
+<h2>What a run looks like: 3 robots at once</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p><b>Three workers</b> run tests at the same time, each with its own users and data.</p><p>Each line is a test. RUN starts it, PASS ends it, with the time it took.</p><p class="small">Real excerpt from our run log (111 passed, 1 known bug, 8 min 55 s for 112 tests). Test names shortened.</p>
+</div>
+<div class="code term tree" style="flex:1.6; font-size:23px;">
+<span class="ln" style="--d:0.3;"><span class="dim">START  112 tests (incl. setup/cleanup), 3 worker(s)</span></span>
+<span class="ln" style="--d:0.9;">RUN    5/112  Default agendas ▸ drag &amp; drop &gt; drop below: …</span>
+<span class="ln" style="--d:1;">RUN    5/112  … &gt; new items are listed flat, in order</span>
+<span class="ln" style="--d:1.1;">RUN    5/112  … &gt; moving an item up and down</span>
+<span class="ln" style="--d:2.4;"><span class="g">PASS</span>   5/112  new items are listed flat, in order  (15.0s)</span>
+<span class="ln" style="--d:2.6;">RUN    6/112  … &gt; dropping below the item it follows</span>
+<span class="ln" style="--d:3;"><span class="g">PASS</span>   6/112  drop below: reorders siblings  (16.8s)</span>
+<span class="ln" style="--d:3.3;">RUN    7/112  … &gt; drop into: becomes a sub-item</span>
+<span class="ln" style="--d:3.7;"><span class="g">PASS</span>   7/112  moving an item up and down  (18.6s)</span>
+<span class="ln" style="--d:4.1;"><span class="g">PASS</span>   8/112  dropping below the item it follows  (12.4s)</span>
+<span class="ln" style="--d:4.6;"><span class="g">PASS</span>   9/112  drop into: becomes a sub-item  (11.3s)</span>
+<span class="ln" style="--d:5.6;"> </span>
+<span class="ln" style="--d:5.9;"><span class="g">END    passed: 111 passed, 1 expected-fail (known bugs),</span></span>
+<span class="ln" style="--d:6.2;"><span class="g">       0 UNEXPECTED, 0 skipped, 8m55s</span></span>
+</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Source: Atlas_Light/e2e/run-logs/2026-11-29T20-19-45/progress.log, written by support/progress-reporter.ts. Lines are shortened but real; the first three RUN lines are three workers starting at once. An expected-fail is a known app bug that the suite records instead of hiding.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="pw-tricks2" class="p3 v nd k-pw-tricks2">
+<div class="head">
+<p class="eyebrow">Playwright · design choices · 2 of 2</p>
+<h2>Safe to repeat: no copies, safe switch</h2>
+</div>
+<div class="body">
+<div class="grid2">
+<div class="card  rise" style="--i:2;"><x-icon name="FlowArrow"></x-icon><p class="tag">No copies</p><h3>One scenario, two screens</h3><p>Drag and drop is written once and run on the meeting agenda and the default agendas.<br><b>Why:</b> one fix covers both.</p></div>
+<div class="card  rise" style="--i:3;"><x-icon name="Lock"></x-icon><p class="tag">Safe switch</p><h3>Seeding off by default</h3><p>The seed flows refuse to run unless a constant is on, and only the test configuration sets it.<br><b>Why:</b> no test shortcut in production.</p></div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>Source: Atlas_Light/e2e/README.md. Workers: E2E_WORKERS=3, fullyParallel. Seed flows: Agenda.ACT_E2ESeed_Agenda and ACT_E2ESeed_DefaultAgenda; constant Agenda.E2E_SeedEnabled, true only in configuration PlaywrightTest. Shared scenarios: support/dndScenarios.ts. Every test also uses uniquely named E2E- data so it can run twice.</aside>
+</section>

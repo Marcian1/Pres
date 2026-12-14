@@ -1,0 +1,8 @@
+[
+  {"name": "sp10-home"},
+  {"name": "flowscope-executions", "nav": "Microflow profiler"},
+  {"name": "resourcemonitor-dashboard", "nav": "Resource monitor"},
+  {"name": "logfiles-logs", "nav": "Logs"},
+  {"name": "logfiles-playground", "nav": "LogFiles playground"},
+  {"name": "darwin-console", "nav": "Darwin console"}
+]

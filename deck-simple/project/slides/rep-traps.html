@@ -1,0 +1,16 @@
+<section id="rep-traps" class="p1 k-rep-traps ">
+<div class="head">
+<p class="eyebrow">The comparison · traps</p>
+<h2>What can go wrong without a warning</h2>
+</div>
+<div class="body">
+<div class="grid3 tr3">
+<div class="card warm rise" style="--i:0;"><p class="tag">Studio Pro MCP server (Concord)</p><div class="trp"><div class="trp-say ok">Says ✓ SUCCESS</div><div class="trp-ne">≠</div><div class="trp-saved"><span class="ent">Ticket</span><span class="lnk bad">←</span><span class="ent">Category</span><small>link saved the wrong way</small></div></div><h3>Says “success”, saves something else</h3><ul><li>Unknown settings skipped, no error.</li><li>A failed change still deleted a link.</li></ul><p class="catch"><b>Catch it:</b> look at the model in Studio Pro.</p></div>
+<div class="card rise" style="--i:1;"><p class="tag">mxcli</p><div class="trp"><div class="code term trp-term"><span class="ln" style="--d:0.4;">$ mxcli exec tickets.mdl</span><span class="ln bad" style="--d:1.0;">✕ Bench.Ticket already exists</span></div></div><h3>Fails loudly, not silently</h3><ul><li>A script run twice stops on “create”.</li><li>Old spellings work, with a warning.</li></ul><p class="catch"><b>Catch it:</b> read the output; make scripts safe to re-run.</p></div>
+<div class="card rise" style="--i:2;"><p class="tag">Maia</p><div class="trp"><div class="trp-row"><span>Ticket 7</span><span class="st">Open</span><span class="btn">Close ✓</span></div><small class="trp-db">database: <b>Closed</b> · screen: still <b>Open</b></small></div><h3>Says “done”, the screen disagrees</h3><ul><li>The list kept the old value until reload.</li><li>One security click left to you.</li></ul><p class="catch"><b>Catch it:</b> click through the app.</p></div>
+</div>
+<p class="lead rise" style="--i:3;">For all three: every check was green while a closed ticket still showed “Open”. Only clicking through found it.</p>
+</div>
+<div class="foot"><p>Comparison report</p><p class="pg"></p></div>
+<aside>This is the main message of the comparison. Silent means the tool reported success and gave no error. The Studio Pro MCP server is the riskiest here because it answered SUCCESS while the saved model was different: unknown properties were dropped, two entities in one call were stored in reverse order (flipping the association), a failed update still removed an association, and calls fail for a short while after the app opens. mxcli’s problems are loud: a script with plain “create” fails the second time, and older spellings give deprecation warnings. Maia said the change was pushed to the client, but the list did not update; it also left out the nanoflow and needed one Update security click. The lesson for every tool: mx check and lint are not enough, click through the feature in the running app.</aside>
+</section>

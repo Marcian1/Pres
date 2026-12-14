@@ -1,0 +1,25 @@
+<section id="ut-example" class="p3 v nd k-ut-example">
+<div class="head">
+<p class="eyebrow">Unit tests · an example from Atlas Light</p>
+<h2>One test: a colon in the title is rejected</h2>
+</div>
+<div class="body">
+<div class="mfv rise">
+<div class="ev s"></div><div class="ar"></div>
+<div class="act pr"><b>Create</b>AgendaSection<span class="mono">Title = 'S'</span></div><div class="ar"></div>
+<div class="act pr"><b>Create</b>Dossier<span class="mono">'Risk: review'</span></div><div class="ar"></div>
+<div class="act pr"><b>Create</b>AgendaItem<span class="mono">in the section</span></div><div class="ar"></div>
+<div class="act ac"><b>Call microflow</b>VAL_AgendaItem_Save<span class="mono">returns $Valid</span></div><div class="ar"></div>
+<div class="act as"><b>Assert</b>$Valid = false<span class="mono">message shows the value</span></div><div class="ar"></div>
+<div class="ev e"></div>
+</div>
+<div class="mfl rise" style="--i:1;">
+<div><b>Prepare</b>The test creates all its own data.</div>
+<div class="ac"><b>Act</b>It calls the real validation logic.</div>
+<div class="as"><b>Assert</b>The answer must be “not valid”, and a failure prints the real value.</div>
+</div>
+<p class="small muted rise" style="--i:2;">Each test checks one behaviour and sits next to the logic, in its own module. Runner: the UnitTesting module; a script reads the result from the log.</p>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>This is how the test looks in Studio Pro: a normal microflow in module Agenda, folder UnitTesting (Agenda.UT_B18_ValAgendaItemSave_ColonInTitle_Invalid). Simplified to five activities; names shortened. Blue = prepare, orange = act, green = assert. Best moment to open the real microflow in Studio Pro if you can.</aside>
+</section>

@@ -1,0 +1,25 @@
+<section id="next-deprec" class="p3 v nd k-plan">
+<div class="head">
+<p class="eyebrow">What's next · 3 of 4 · deprecations</p>
+<h2>Deprecations</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="planpic rise" style="--i:0;">
+<div class="bars"><p class="tot"><b>3</b> deprecations</p>
+<div class="dep"><b>Old string behaviour</b><span>Removed in Mendix 12. Switch on the new setting and re-test.</span></div>
+<div class="dep"><b>Entity image not optimised</b><span>One entity in a module.</span></div>
+<div class="dep"><b>Exposed action image not optimised</b><span>One Java action in a module.</span></div>
+</div>
+<p class="cap">All of them on one of our apps, 10 December 2026.</p>
+</div>
+<div class="planrows">
+<div class="pr rise" style="--i:1;"><b>Why</b><p>The next major version removes the old behaviour.</p></div>
+<div class="pr rise" style="--i:2;"><b>How</b><p>Read each one, change it, run the tests.</p></div>
+<div class="pr rise" style="--i:3;"><b>Care</b><p>The string setting changes how empty text behaves.</p></div>
+<div class="pr rise" style="--i:4;"><b>Goal</b><p>Zero before the upgrade.</p></div>
+</div>
+</div>
+<div class="foot"><p>AI-assisted · planned</p><p class="pg"></p></div>
+<aside>Real output of the Mendix check tool (mx check) on a copy of Atlas Light, run on 10 December 2026. Small list, but the string behaviour one is the important one: empty and missing text are treated differently, so test the screens and rules that compare text.</aside>
+</section>

@@ -1,0 +1,25 @@
+<section id="concord-how" class="p1 v t-co k-concord-how">
+<div class="head">
+<p class="eyebrow">Concord · how it works</p>
+<h2>Changes appear live while you watch</h2>
+</div>
+<div class="body">
+<div class="flow dia">
+<div class="step"><x-icon name="Chat"></x-icon><h3>You ask</h3><p>in the Concord pane</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Users"></x-icon><h3>Your agent</h3><p>Claude Code, Codex, Copilot CLI</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Link"></x-icon><h3>MCP server</h3><p>built into Studio Pro</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Tool"></x-icon><h3>Open app</h3><p>changes appear live</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="CheckCircle"></x-icon><h3>You check</h3><p>undo or save</p></div>
+</div><div class="facts"><div class="fact"><p class="k">Where</p><p class="val">Pane in Studio Pro</p></div><div class="fact"><p class="k">From version</p><p class="val">11.10</p></div><div class="fact"><p class="k">Concord adds</p><p class="val">Guidance, guardrails, memory</p></div><div class="fact"><p class="k">Support</p><p class="val">Community</p></div></div>
+<div class="grid2">
+<div class="card warm rise" style="--i:2;"><p class="tag">For us today</p><h3>Blocked at work</h3><p>Company security policy blocks the <b>Concord extension</b>. What you see here was tried outside work.</p></div>
+<div class="card rise" style="--i:3;"><p class="tag">Can it run on AWS Bedrock?</p><h3>Yes, through the agent</h3><p>Concord calls no AI model itself. Claude Code can run on <b>AWS Bedrock</b>. Not tried by us yet.</p></div>
+</div>
+</div>
+<div class="foot"><p>Concord</p><p class="pg"></p></div>
+<aside>The MCP server is Mendix’s; Concord is the extension around it. AWS Bedrock: Concord only starts an agent; the model choice belongs to the agent. Claude Code supports Amazon Bedrock officially: set CLAUDE_CODE_USE_BEDROCK=1, an AWS region and the normal AWS credentials (or a Bedrock API key), and request access to the models in the Bedrock console. Then the Studio Pro MCP server, Concord and the agent run on the laptop, and only the model calls go to our AWS account. We have not tried this combination yet. For Codex and Copilot CLI I found no confirmed Bedrock setup.</aside>
+</section>

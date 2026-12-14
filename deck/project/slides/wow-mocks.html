@@ -1,0 +1,13 @@
+<section id="wow-mocks">
+<div class="head">
+<p class="eyebrow">Mocks for external systems</p>
+<h2>Never wait for a test environment again</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0;"><p class="tag">Darwin mock</p><h3>A fake document system on localhost</h3><p>Node, no dependencies. Folders, files, permissions, the full sign-in chain (OTDS ticket + IGAM token). A dashboard with a request log, latency and "fail the next request".</p><p class="small">21 smoke + 14 behaviour tests</p></div>
+<div class="card rise" style="--i:1;"><p class="tag">Bedrock emulator</p><h3>A fake cloud AI service on port 8787</h3><p>Checks the AWS sign-in (STS, SigV4) like the real one, answers embedding, rerank and chat calls, or forwards to a local model. Fault injection by model id.</p><p class="small">No cloud account, no cost, no data leaves the laptop</p></div>
+</div>
+<div class="card hl rise" style="--i:2;"><h3>Why it pays off</h3><p>The assistant can run the whole feature end to end, as often as it likes, including the failures that are hard to provoke for real: expired tokens, timeouts, rejected requests.</p></div>
+<div class="foot"><p>Ways of working</p><p class="pg"></p></div>
+<aside>Both mocks were built with the assistant from the API descriptions in a day or two each. They found real bugs: a rejected token that was reused, a create call that listed 44 fields. A mock is also safe to demo: no client data, no secrets.</aside>
+</section>

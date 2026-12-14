@@ -1,0 +1,21 @@
+<section id="playground-built" class="p2 v nd how k-playground-built">
+<div class="head">
+<p class="eyebrow">Darwin console · how it was built</p>
+<h2>The API description does the work</h2>
+</div>
+<div class="body">
+<div class="flow dia rise">
+<div class="step"><x-icon name="Code"></x-icon><h3>API spec</h3><p>ships with the module</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="FlowArrow"></x-icon><h3>Import</h3><p>read on first start</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Search"></x-icon><h3>Form</h3><p>built per operation</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="Lock"></x-icon><h3>Sign-in</h3><p>tickets fetched for you</p></div>
+<x-connector></x-connector>
+<div class="step"><x-icon name="PaperPlane"></x-icon><h3>Send</h3><p>Java does the call</p></div>
+</div><table class="keys rise" style="--i:1;"><tr><th>Key flow</th><th>What it does, in plain words</th></tr><tr><td><b class="mono">ASU_DarwinPlayground</b></td><td>At first start: creates the settings and imports the API spec</td></tr><tr><td><b class="mono">ACT_Request_ApplyOperation</b></td><td>You pick an operation: its fields are filled in</td></tr><tr><td><b class="mono">NAN_Request_EnsureOtds</b></td><td>Before sending: gets a sign-in ticket if there is no valid one</td></tr><tr><td><b class="mono">ACT_Request_Send</b></td><td>Sends the request and shows the answer</td></tr></table>
+</div>
+<div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
+<aside>The Send button runs a nanoflow that checks the sign-in first and then calls ACT_Request_Send.</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="mxcli" class="p1 v t-mx k-mxcli">
+<div class="head">
+<p class="eyebrow">mxcli · the language</p>
+<h2>The app as text</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p>A command-line tool that reads and writes the <b>.mpr</b> directly, in a small language called <b>MDL</b>.</p><p class="small"><b>.mpr</b> = the Mendix project file Studio Pro opens. Read it as “Mendix project”. <b>MDL</b> = Mendix Definition Language.</p>
+<p>Any assistant that can write text can then build entities, flows and pages.</p>
+<p class="small">Open source (mendixlabs). Alpha: it says so itself.</p>
+</div>
+<div class="code" style="flex:1; font-size:26px;"><span class="k">create persistent entity</span> Bench.Ticket (<br>&#160;&#160;Title: String(200),<br>&#160;&#160;Status: Enumeration(Bench.Status) default 'Open'<br>);<br><br><span class="k">create microflow</span> Bench.ACT_Ticket_Close ($Ticket: Bench.Ticket)<br>returns boolean as $Success<br><span class="k">begin</span><br>&#160;&#160;if $Ticket/Status = Bench.Status.Closed then<br>&#160;&#160;&#160;&#160;show message 'This ticket is already closed.' type Warning;<br>&#160;&#160;&#160;&#160;return false;<br>&#160;&#160;end if;<br>&#160;&#160;change $Ticket (Status = Bench.Status.Closed) commit refresh;<br>&#160;&#160;return true;<br><span class="k">end</span>;</div>
+</div>
+</div>
+<div class="foot"><p>mxcli</p><p class="pg"></p></div>
+<aside>A shortened example: one entity and one microflow.</aside>
+</section>

@@ -1,0 +1,31 @@
+<section id="cp-agents" class="p3 v nd k-cp-agents">
+<div class="head">
+<p class="eyebrow">Set-up · 4 of 6 · agents</p>
+<h2>Agents: a helper with a narrow job</h2>
+</div>
+<div class="body">
+<div class="split">
+<div class="text">
+<p><b>An agent is a role with its own rules and tools.</b></p><p>The tools line limits what it may do. This one can search and run commands, but <b>cannot edit</b>.</p><p><b>Why:</b> it can check the work without being able to change it.</p>
+</div>
+<div class="code term tree" style="flex:1.6; font-size:23px;">
+<span class="ln" style="--d:0.3;">.github/agents/</span>
+<span class="ln" style="--d:0.8;">└─ flow-reviewer.agent.md</span>
+<span class="ln" style="--d:1.4;"> </span>
+<span class="ln" style="--d:1.7;"><span class="dim">── flow-reviewer.agent.md ──</span></span>
+<span class="ln" style="--d:2.2;">---</span>
+<span class="ln" style="--d:2.5;">description: Read-only reviewer for the microflows</span>
+<span class="ln" style="--d:2.9;">  and nanoflows touched in a session.</span>
+<span class="ln" style="--d:3.4;">tools: ['search', 'runCommands', 'codebase']</span>
+<span class="ln" style="--d:3.9;">---</span>
+<span class="ln" style="--d:4.3;">You are a read-only reviewer. Do not edit any file.</span>
+<span class="ln" style="--d:4.9;"> </span>
+<span class="ln" style="--d:5.1;">Judge: main line on one y · no line through an</span>
+<span class="ln" style="--d:5.5;">activity · nothing too close · flows not too big.</span>
+<span class="ln" style="--d:6;">Report PASS or FAIL per flow, with the reason.</span>
+</div>
+</div>
+</div>
+<div class="foot"><p>GitHub Copilot</p><p class="pg"></p></div>
+<aside>The tools line is the safety: no edit tool means the reviewer cannot change a flow. Excerpt shortened from the real file.</aside>
+</section>
