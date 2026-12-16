@@ -7,9 +7,5 @@
     "/^mxcli\s/": true,
     "netstat": true
   },
-  "terminal.integrated.env.windows": {
-    "PATH": "C:\Program Files\PostgreSQL\18\bin;${env:PATH}",
-    "PGPASSWORD": "postgres"
-  },
   "files.associations": { "*.mdl": "sql" }
 }

@@ -1,6 +1,6 @@
 # Live demo: mxcli + GitHub Copilot (about 6 minutes)
 
-Prerequisites: VS Code with GitHub Copilot (signed in), mxcli on PATH, Mendix 11.12.5, local Postgres (postgres/postgres), Node (for the Playwright browser).
+Prerequisites: VS Code with GitHub Copilot (signed in), mxcli on PATH, Mendix 11.12.5, Node (for the Playwright browser). No database server: the app uses the built-in Mendix database (HSQLDB).
 
 ## Run it
 1. Unzip, open this folder in VS Code. Trust the workspace. Start the `playwright` MCP server when VS Code offers it (`.vscode/mcp.json`).

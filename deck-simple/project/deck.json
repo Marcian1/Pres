@@ -47,7 +47,6 @@
   "reading",
   "rep-traps",
   "jobs",
-  
   "part3",
   "p2-route",
   "cp-folders",
@@ -63,6 +62,8 @@
   "ut-example",
   "pw-card",
   "pw-slow",
+  "pw-nest",
+  "pw-section",
   "pw-run",
   "pw-why",
   "pw-how",
@@ -134,11 +135,14 @@
   "part4",
   "lessons",
   "news-mxcli",
+  "pause-ai",
   "part5",
   "ai-news",
   "ai-costs",
   "ai-then",
   "ai-horizon",
+  "ai-bugs",
+  "ai-context",
   "local-what",
   "local-hw",
   "local-demo",
@@ -147,7 +151,9 @@
   "future-scifi",
   "future-games",
   "thanks",
-  "deck-built"
+  "deck-built",
+  "built-how",
+  "built-loop"
  ],
  "sections": {
   "s1": {

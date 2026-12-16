@@ -4,8 +4,8 @@ Two apps, both a blank Mendix **11.12.5** web app, same start state, same prompt
 
 | App folder | Used for | App port | Admin port | Database |
 |---|---|---|---|---|
-| `app-mxcli` | mxcli + GitHub Copilot (VS Code agent mode) | 8087 | 9097 | `demo_mxcli` |
-| `app-maia` | Maia in Studio Pro 11.12.5 (Maia, or Maia with AWS Bedrock) | 8088 | 9098 | `demo_maia` |
+| `app-mxcli` | mxcli + GitHub Copilot (VS Code agent mode) | 8087 | 9097 | Built-in (HSQLDB) |
+| `app-maia` | Maia in Studio Pro 11.12.5 (Maia, or Maia with AWS Bedrock) | 8088 | 9098 | Built-in (HSQLDB) |
 
 ## Why two apps, not one
 Both tools would write the same module into the same model, so the second run would collide with the first (or start from a finished app). Two identical blank apps give both runs the same starting line, and you can show the results side by side. Maia with Bedrock is a Studio Pro setting, not an app property, so `app-maia` serves both Maia variants: run one, press the reset (below), run the other.
@@ -15,7 +15,7 @@ Both tools would write the same module into the same model, so the second run wo
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\reset-demo.ps1 -App mxcli   # or maia, or both
 ```
-It stops the app, restores the folder and drops the database. Close Studio Pro / VS Code windows on the app first.
+It stops the app and restores the folder; the built-in database lives inside it, so it is reset too. Close Studio Pro / VS Code windows on the app first.
 
 ## Demo 1: after the mxcli slides (VS Code + Copilot)
 Prep (5 min, before the talk): open `app-mxcli` in VS Code, Copilot Chat in **Agent** mode, pick your strongest model. Check that Chat > "Configure" lists the instructions, the skills and the agent. Check `mxcli --version` works in the VS Code terminal. Studio Pro is NOT needed.

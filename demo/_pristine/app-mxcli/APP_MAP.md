@@ -9,7 +9,7 @@ Demo app for the AI team presentation. It starts empty (blank 11.12.5 web app). 
 Custom modules: `MyFirstModule` (template home page only), plus `Library` once the demo prompt has run. Everything else (Administration, Atlas_Core, Atlas_Web_Content, DataWidgets, FeedbackModule, NanoflowCommons) is Marketplace content: do not edit it.
 
 ## 3. Run it (fixed values, never change)
-App http://localhost:8087, admin port 9097, database `demo_mxcli` on localhost:5432 (`postgres`/`postgres`, local dummy credentials), admin `MxAdmin` / `admin`. Start and verify recipe: skill `run-and-verify`.
+App http://localhost:8087, admin port 9097, Mendix built-in database (HSQLDB), admin `MxAdmin` / `admin`. Start and verify recipe: skill `run-and-verify`.
 
 ## 4. How to look things up fast
 ```

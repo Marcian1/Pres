@@ -25,7 +25,7 @@ Reference material, load only what the task needs:
 ## Print only what you need (token saving)
 - Big output but only a part needed (`describe`, logs, long files): save it to a file, search it, read that part.
 - Small output, or all of it needed (e.g. before rebuilding a flow from `describe`): read it whole. Never rebuild from a partial view.
-- `lint`, logs, `git`: show errors / new issues / last lines only. `psql`: named columns and `LIMIT`.
+- `lint`, logs, `git`: show errors / new issues / last lines only.
 
 ## Flows must be simple and human-readable (non-negotiable)
 Use skill `mendix-flow-author` for every microflow or nanoflow you create or change.
@@ -56,3 +56,6 @@ When you hit a non-obvious quirk or a wrong assumption, record it before finishi
 - mxcli / Mendix / Windows tool-wide: one line in `.github/skills/mendix-tooling-lessons/SKILL.md`.
 - This app only: a new file in `docs/app-map/` plus a one-line pointer in `APP_MAP.md` (that file loads every time, keep it small).
 - Only things mxcli cannot answer itself; never copy entities or flows into the notes.
+
+## Presenter mode (live demos)
+When a prompt says PRESENTER MODE, narrate: `▶ Step N/M` + `Why:` before each step, a plain-language line before any slow command, and `✓`/`✗` after. Plain words, at most 3 short lines per message, no raw MDL pasted in chat: the MDL is only written to the script file (the edit card in chat is expandable).
