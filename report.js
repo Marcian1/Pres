@@ -8,6 +8,7 @@
     box = document.createElement('div');
     box.className = 'rv';
     box.innerHTML = '<div class="rv-bar"><b></b><span>Scroll to read · Esc closes</span><button data-a="tab">Open in a new tab ↗</button><button data-a="x" class="rv-x">Close ✕</button></div><iframe title="report"></iframe>';
+    if (el.dataset.kind === 'sketch') box.querySelector('.rv-bar span').textContent = 'A working sketch: click around · Esc closes';
     box.querySelector('b').textContent = el.dataset.title || 'Report';
     const f = box.querySelector('iframe');
     const html = new TextDecoder().decode(Uint8Array.from(atob(REPORTS[el.dataset.report].split(',')[1]), c => c.charCodeAt(0)));

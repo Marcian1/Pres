@@ -618,5 +618,25 @@
   {
     "id": "deck-built",
     "text": "can we have some technical aspects for this presentation explain visually, like this review process is cool to show in a clip or gif or something like this , to not have only this slide with text but to also have something visual"
+  },
+  {
+    "id": "demo-maia",
+    "text": "no I meant to remove the check box, this is wrong .... rebuild these slides to simply annoucne a demo and remove these checkboxes"
+  },
+  {
+    "id": "demo-mxcli",
+    "text": "same here let's remove this"
+  },
+  {
+    "id": "connector-built",
+    "text": "can we make the sketches clickable? so that I could present them to the audience, do that for all places where sketches / mocks are mentioned in the app. I want to open them and see how these work"
+  },
+  {
+    "id": "ai-then",
+    "text": "put some references from where we got the information from / source for these slides with bigger picture, I think it's worth it, clickable links are the best"
+  },
+  {
+    "id": "built-loop",
+    "text": "remove this claude code mentioning from this clip please, I like the format and what you did here but do the same but for another slide"
   }
 ]

@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogFiles – mockup (Mendix 10.24)</title>
+<!--
+  LogFiles mockup. Three files, three roles:
+    atlas-shim.css  = what Atlas Core + Data widgets already style in a real app. Mock only, NOT copied to Mendix.
+    main.scss/.css  = the module stylesheet. Copied as-is to themesource/logfiles/web/main.scss.
+    mock.js         = fake data and clicks. In Mendix this is widgets, nanoflows and microflows (see README.md).
+  The markup uses the DOM and class names Mendix 10.24 renders (tab container, radio buttons, Data grid 2 v3,
+  Switch, pop-up), so main.scss styles the mock and the real page the same way.
+  Every block below carries a MX: comment naming the Mendix widget that produces it.
+-->
+<style>/* MOCK ONLY. Imitates what Atlas Core, Data widgets and the Switch widget already style in a real Mendix 10.24 app,
+   so the mockup looks like the app. Do NOT copy this file into Mendix; only main.scss goes there. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 14px/1.5 "Open Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0A1325; background: #F8F8F8; }
+h1, h3, h4 { margin: 0; font-weight: 600; }
+button, input, select { font: inherit; }
+
+/* layout imitation (Atlas top bar layout) */
+.mock-topbar { height: 56px; background: #0A1325; color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 24px; font-weight: 600; }
+.mock-logo { width: 22px; height: 22px; border-radius: 6px; background: #264AE5; display: inline-block; }
+.mock-content { padding: 32px 24px 48px; max-width: 1320px; margin: 0 auto; }
+
+/* Atlas layout grid */
+.row { display: flex; flex-wrap: wrap; margin: 0 -10px; }
+.row > [class*="col-"] { padding: 0 10px; flex: 1 1 100%; max-width: 100%; }
+@media (min-width: 768px) { .row > .col-md-6 { flex: 0 0 50%; max-width: 50%; } }
+
+/* Atlas forms */
+.form-group { margin-bottom: 16px; }
+.control-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #3B4252; }
+.form-control { display: block; width: 100%; height: 36px; padding: 0 10px; color: #0A1325; background: #fff; border: 1px solid #CED0D3; border-radius: 4px; }
+.form-control:focus { outline: none; border-color: #264AE5; box-shadow: 0 0 0 3px rgba(38, 74, 229, .15); }
+select.form-control { padding-right: 28px; }
+
+/* Atlas buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px; border: 1px solid #CED0D3; border-radius: 4px; background: #fff; color: #0A1325; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: #F5F6F6; }
+.btn-primary { background: #264AE5; border-color: #264AE5; color: #fff; }
+.btn-primary:hover { background: #1D39B8; border-color: #1D39B8; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* Atlas tab container */
+.nav-tabs { display: flex; list-style: none; margin: 0; padding: 0; border-bottom: 1px solid #E7E8EA; }
+.nav-tabs > li > a { display: block; padding: 10px 16px; color: #6C7180; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.nav-tabs > li.active > a { color: #264AE5; border-bottom-color: #264AE5; font-weight: 600; }
+.tab-pane { display: none; padding-top: 20px; }
+.tab-pane.active { display: block; }
+
+/* Atlas radio buttons */
+.mx-radiobuttons.inline { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Data grid 2 (Data widgets 3.0) base */
+.widget-datagrid .table { width: 100%; }
+.widget-datagrid .table-content { display: grid; }
+.widget-datagrid .tr { display: contents; }
+.widget-datagrid .th, .widget-datagrid .td { padding: 8px 12px; border-bottom: 1px solid #E7E8EA; min-width: 0; }
+.widget-datagrid .th { font-weight: 600; background: #F5F6F6; }
+.widget-datagrid .table-footer { display: flex; align-items: center; justify-content: center; padding: 12px; }
+
+/* Switch widget */
+.widget-switch-btn-wrapper { width: 44px; height: 24px; border-radius: 12px; background: #CED0D3; position: relative; cursor: pointer; transition: background .15s; }
+.widget-switch-btn-wrapper.checked { background: #264AE5; }
+.widget-switch-btn { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.widget-switch-btn-wrapper.checked .widget-switch-btn { left: 23px; }
+
+/* Mendix pop-up */
+.mock-modal-backdrop { position: fixed; inset: 0; background: rgba(10, 19, 37, .45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; z-index: 10; }
+.mock-modal-backdrop[hidden] { display: none; }
+.modal-dialog { width: 100%; max-width: 760px; max-height: 88vh; display: flex; }
+.modal-content { background: #fff; border-radius: 6px; box-shadow: 0 12px 40px rgba(10, 19, 37, .25); display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid #E7E8EA; display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; }
+.modal-header h4 { font-size: 17px; }
+.modal-header .close { border: 0; background: none; font-size: 22px; line-height: 1; color: #6C7180; cursor: pointer; }
+.modal-body { padding: 20px; overflow-y: auto; min-height: 0; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid #E7E8EA; display: flex; justify-content: flex-end; gap: 8px; }
+.mock-confirm { max-width: 460px; }
+
+/* Column widths. In Mendix the Data grid sets these itself from each column's width setting:
+   log grid Time 200px, Level 110px, Node 190px, Message auto-fill. */
+.lf-cols { grid-template-columns: 200px 110px 190px minmax(0, 1fr); }
+.lf-daycols { grid-template-columns: minmax(180px, 1fr) 130px 100px 100px 100px 150px; }
+.lf-levelcols { grid-template-columns: minmax(200px, 1fr) 160px 200px 60px; }
+</style>
+<style>.lf-hint {
+  font-size: 12px;
+  color: #6C7180;
+  margin: 6px 0 0;
+}
+
+.lf-intro {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+.lf-mono {
+  font-family: Consolas, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+}
+
+.lf-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6C7180;
+  margin-bottom: 4px;
+}
+
+.lf-card {
+  background: #fff;
+  border: 1px solid #E7E8EA;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 2px rgba(10, 19, 37, 0.04);
+}
+
+.lf-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+
+.lf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.lf-title {
+  font-size: 26px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+
+.lf-sub {
+  margin: 0;
+  color: #6C7180;
+}
+
+.lf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #F5F6F6;
+  color: #6C7180;
+}
+.lf-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lf-status--on {
+  background: #E8F6EA;
+  color: #2E9E3F;
+}
+
+.lf-status--on::before {
+  animation: lf-pulse 2s ease-in-out infinite;
+}
+
+.lf-status--limited {
+  background: #FEF3E0;
+  color: #D97706;
+}
+
+@keyframes lf-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.lf-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  background: #fff;
+  border: 1px solid #E7E8EA;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.lf-stat {
+  padding: 14px 20px;
+  border-left: 1px solid #E7E8EA;
+  min-width: 0;
+}
+
+.lf-stat:first-child {
+  border-left: 0;
+}
+
+.lf-stat-label {
+  display: block;
+  font-size: 12px;
+  color: #6C7180;
+}
+
+.lf-stat-value {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lf-stat-value--bad {
+  color: #E33F4E;
+}
+
+.lf-tabs > .nav-tabs > li > a {
+  font-weight: 600;
+}
+
+.lf-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  align-items: flex-end;
+  background: #fff;
+  border: 1px solid #E7E8EA;
+  border-radius: 8px 8px 0 0;
+  padding: 16px 20px 4px;
+}
+
+.lf-filter .lf-field {
+  margin-bottom: 12px;
+}
+
+.lf-filter .form-control[type=datetime-local] {
+  width: 210px;
+}
+
+.lf-segmented.mx-radiobuttons {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 3px;
+  border-radius: 6px;
+  background: #F5F6F6;
+  border: 1px solid #E7E8EA;
+}
+.lf-segmented.mx-radiobuttons .radio {
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.lf-segmented.mx-radiobuttons input[type=radio] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.lf-segmented.mx-radiobuttons label {
+  display: block;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3B4252;
+  white-space: nowrap;
+  line-height: 22px;
+  transition: background 0.12s, color 0.12s;
+}
+.lf-segmented.mx-radiobuttons label::before, .lf-segmented.mx-radiobuttons label::after {
+  display: none;
+}
+.lf-segmented.mx-radiobuttons label:hover {
+  color: #0A1325;
+}
+.lf-segmented.mx-radiobuttons input:checked + label {
+  background: #fff;
+  color: #264AE5;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(10, 19, 37, 0.12);
+}
+.lf-segmented.mx-radiobuttons input:focus-visible + label {
+  outline: 2px solid #264AE5;
+  outline-offset: 1px;
+}
+
+.lf-grid.widget-datagrid {
+  background: #fff;
+  border: 1px solid #E7E8EA;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.lf-grid.widget-datagrid .th {
+  background: #F5F6F6;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6C7180;
+  padding: 9px 14px;
+}
+.lf-grid.widget-datagrid .td {
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.lf-grid.widget-datagrid .tr[role=row]:last-child > .td {
+  border-bottom: 0;
+}
+
+#tab-search .lf-grid.widget-datagrid, .lf-filter + .lf-grid.widget-datagrid {
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.lf-gridfilters.widget-datagrid-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 20px 16px;
+  background: #fff;
+}
+
+.lf-gridfilter {
+  flex: 0 1 260px;
+  min-width: 180px;
+}
+
+.lf-gridfilter--wide {
+  flex: 1 1 380px;
+}
+
+.lf-gridfilter .form-control {
+  padding-left: 34px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236C7180' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 11px center;
+}
+
+.lf-grid .tr.lf-row {
+  cursor: pointer;
+}
+
+.lf-grid .tr.lf-row:hover > .td {
+  background: #EEF1FD;
+}
+
+.lf-grid .tr.lf-row--error > .td {
+  background: #FDF2F3;
+}
+
+.lf-grid .tr.lf-row--error > .td:first-child {
+  box-shadow: inset 3px 0 0 #E33F4E;
+}
+
+.lf-grid .tr.lf-row--warning > .td:first-child {
+  box-shadow: inset 3px 0 0 #D97706;
+}
+
+.lf-grid .tr.lf-row--error:hover > .td {
+  background: #FBE4E7;
+}
+
+.lf-time {
+  font-family: Consolas, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  color: #3B4252;
+  white-space: nowrap;
+}
+
+.lf-time-date {
+  color: #6C7180;
+  margin-right: 6px;
+}
+
+.lf-node {
+  font-family: Consolas, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  color: #3B4252;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lf-msg {
+  font-family: Consolas, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  min-width: 0;
+}
+
+.lf-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6C7180;
+  white-space: nowrap;
+}
+.lf-level::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lf-level--critical, .lf-level--error {
+  color: #E33F4E;
+}
+
+.lf-level--warning {
+  color: #D97706;
+}
+
+.lf-level--info {
+  color: #264AE5;
+}
+
+.lf-level--debug, .lf-level--trace {
+  color: #8A8F9C;
+}
+
+.lf-gridfooter.table-footer {
+  gap: 16px;
+  border-top: 1px solid #E7E8EA;
+}
+
+.lf-empty {
+  grid-column: 1/-1;
+  padding: 40px 16px;
+  text-align: center;
+  color: #6C7180;
+}
+
+.lf-days .td:last-child {
+  justify-content: flex-end;
+}
+
+.lf-days .btn {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.lf-day {
+  font-weight: 600;
+}
+
+.lf-day-live {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #E8F6EA;
+  color: #2E9E3F;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lf-muted {
+  color: #6C7180;
+}
+
+.lf-saved {
+  margin-left: 12px;
+  font-size: 13px;
+  color: #2E9E3F;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.lf-saved--show {
+  opacity: 1;
+}
+
+.lf-retention {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.lf-retention-days {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  color: #264AE5;
+  font-variant-numeric: tabular-nums;
+}
+.lf-retention-days::after {
+  content: "days";
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6C7180;
+  margin-top: 4px;
+}
+
+.lf-retention-text {
+  color: #3B4252;
+}
+
+.lf-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 18px;
+  font-size: 13px;
+}
+.lf-facts dt {
+  color: #6C7180;
+}
+.lf-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.lf-levels {
+  margin-bottom: 16px;
+}
+
+.lf-levels .td:last-child {
+  justify-content: flex-end;
+}
+
+.lf-levels select.form-control {
+  height: 30px;
+  width: 130px;
+  font-size: 13px;
+}
+
+.lf-until--soon {
+  color: #D97706;
+  font-weight: 600;
+}
+
+.lf-icon-btn {
+  border: 0;
+  background: none;
+  color: #6C7180;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 16px;
+  line-height: 1;
+}
+.lf-icon-btn:hover {
+  background: #FDF2F3;
+  color: #E33F4E;
+}
+
+.lf-addrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.lf-addrow .form-group {
+  margin: 0;
+  flex: 0 1 200px;
+}
+
+.lf-addrow .form-group:first-child {
+  flex: 1 1 240px;
+}
+
+.lf-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.lf-detail-facts > div {
+  background: #F5F6F6;
+  border-radius: 6px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.lf-detail-facts .lf-value {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lf-pre {
+  font-family: Consolas, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #F5F6F6;
+  border: 1px solid #E7E8EA;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+}
+
+.lf-pre--stack {
+  color: #3B4252;
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  .lf-head {
+    flex-direction: column;
+  }
+
+  .lf-stat {
+    border-left: 0;
+    border-top: 1px solid #E7E8EA;
+  }
+
+  .lf-stat:first-child {
+    border-top: 0;
+  }
+
+  .lf-segmented.mx-radiobuttons {
+    flex-wrap: wrap;
+  }
+}
+.lf-equal > [class*=col-] {
+  display: flex;
+  flex-direction: column;
+}
+
+.lf-equal > [class*=col-] > .lf-card {
+  flex: 1 1 auto;
+}
+</style>
+</head>
+<body>
+
+<div class="mock-topbar"><span class="mock-logo"></span>Your app</div>
+
+<main class="mock-content">
+<!-- MX: page LogFiles.Logs (layout: the app's main layout). Container class lf-page -->
+<div class="lf-page">
+
+  <!-- MX: container lf-head. Title/sub = Text widgets. Status = Text with dynamic class (Settings/CaptureState) -->
+  <header class="lf-head">
+    <div>
+      <h1 class="lf-title">Logs</h1>
+      <p class="lf-sub">Application log of all instances. Searchable and downloadable for 14 days.</p>
+    </div>
+    <span id="captureStatus" class="lf-status lf-status--on">Capturing</span>
+  </header>
+
+  <!-- MX: data view on LogFiles.Settings (DS_Settings). Four Text widgets, values kept up to date by the writer -->
+  <div class="lf-stats">
+    <div class="lf-stat"><span class="lf-stat-label">Lines today</span><span class="lf-stat-value" id="statToday">–</span></div>
+    <div class="lf-stat"><span class="lf-stat-label">Errors today</span><span class="lf-stat-value lf-stat-value--bad" id="statErrors">–</span></div>
+    <div class="lf-stat"><span class="lf-stat-label">Stored, 14 days</span><span class="lf-stat-value" id="statStored">–</span></div>
+    <div class="lf-stat"><span class="lf-stat-label">Last cleanup</span><span class="lf-stat-value" id="statCleanup">–</span></div>
+  </div>
+
+  <!-- MX: Tab container, class lf-tabs -->
+  <div class="mx-tabcontainer lf-tabs">
+    <ul class="mx-tabcontainer-tabs nav nav-tabs" role="tablist">
+      <li class="active"><a href="#" data-tab="search" role="tab">Search</a></li>
+      <li><a href="#" data-tab="days" role="tab">Day files</a></li>
+      <li><a href="#" data-tab="settings" role="tab">Settings</a></li>
+    </ul>
+
+    <div class="mx-tabcontainer-content tab-content">
+
+      <!-- ============================== SEARCH ============================== -->
+      <div class="mx-tabcontainer-pane tab-pane active" id="tab-search" role="tabpanel">
+
+        <!-- MX: data view on non-persistent LogFiles.SearchFilter (DS_SearchFilter), class lf-filter, vertical form -->
+        <div class="lf-filter">
+          <div class="form-group lf-field">
+            <label class="control-label">Time</label>
+            <!-- MX: Radio buttons on SearchFilter/Range (enum), horizontal, class lf-segmented. On change: NAN_SearchFilter_ApplyRange -->
+            <div class="mx-radiobuttons inline lf-segmented" id="range">
+              <div class="radio"><input type="radio" name="range" id="r15m" value="15m"><label for="r15m">15 min</label></div>
+              <div class="radio"><input type="radio" name="range" id="r1h" value="1h" checked><label for="r1h">1 hour</label></div>
+              <div class="radio"><input type="radio" name="range" id="r24h" value="24h"><label for="r24h">24 hours</label></div>
+              <div class="radio"><input type="radio" name="range" id="r7d" value="7d"><label for="r7d">7 days</label></div>
+              <div class="radio"><input type="radio" name="range" id="r14d" value="14d"><label for="r14d">14 days</label></div>
+            </div>
+          </div>
+          <!-- MX: two Date pickers (date + time) on SearchFilter/From and /To. On change: set Range = Custom -->
+          <div class="form-group lf-field">
+            <label class="control-label" for="from">From</label>
+            <input class="form-control" type="datetime-local" id="from" step="1">
+          </div>
+          <div class="form-group lf-field">
+            <label class="control-label" for="to">To</label>
+            <input class="form-control" type="datetime-local" id="to" step="1">
+          </div>
+          <div class="form-group lf-field">
+            <label class="control-label">Level and above</label>
+            <!-- MX: Radio buttons on SearchFilter/MinLevel (enum), horizontal, class lf-segmented -->
+            <div class="mx-radiobuttons inline lf-segmented" id="minLevel">
+              <div class="radio"><input type="radio" name="lvl" id="lTrace" value="0"><label for="lTrace">Trace</label></div>
+              <div class="radio"><input type="radio" name="lvl" id="lDebug" value="1"><label for="lDebug">Debug</label></div>
+              <div class="radio"><input type="radio" name="lvl" id="lInfo" value="2" checked><label for="lInfo">Info</label></div>
+              <div class="radio"><input type="radio" name="lvl" id="lWarn" value="3"><label for="lWarn">Warning</label></div>
+              <div class="radio"><input type="radio" name="lvl" id="lErr" value="4"><label for="lErr">Error</label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MX: Data grid 2 (Data widgets 3.0) on LogFiles.LogLine, source Database,
+                 XPath [Timestamp >= $SearchFilter/From][Timestamp <= $SearchFilter/To][Severity >= $SearchFilter/MinSeverity],
+                 sort Timestamp desc, paging "Load more" (no total count), page size 50, row class by Level, on click: pop-up LogLine_Detail -->
+        <div class="widget-datagrid lf-grid" id="grid">
+          <!-- MX: the grid's own filters placeholder: two Text filters linked to Message and Node (contains) -->
+          <div class="widget-datagrid-header header-filters lf-gridfilters">
+            <div class="filter-container lf-gridfilter lf-gridfilter--wide">
+              <input class="form-control" id="qMessage" type="search" placeholder="Search in message, e.g. NotOnOrAfter or j.doe" autocomplete="off">
+            </div>
+            <div class="filter-container lf-gridfilter">
+              <input class="form-control" id="qNode" type="search" placeholder="Node, e.g. SAML_SSO" list="nodeList" autocomplete="off">
+            </div>
+          </div>
+          <div class="widget-datagrid-content">
+            <div class="table" role="grid">
+              <div class="table-content lf-cols" role="rowgroup" id="gridBody">
+                <div class="tr" role="row">
+                  <div class="th" role="columnheader"><div class="column-container"><div class="column-header">Time</div></div></div>
+                  <div class="th" role="columnheader"><div class="column-container"><div class="column-header">Level</div></div></div>
+                  <div class="th" role="columnheader"><div class="column-container"><div class="column-header">Node</div></div></div>
+                  <div class="th" role="columnheader"><div class="column-container"><div class="column-header">Message</div></div></div>
+                </div>
+                <!-- rows rendered by mock.js -->
+              </div>
+            </div>
+          </div>
+          <div class="widget-datagrid-footer table-footer lf-gridfooter">
+            <span class="paging-status lf-hint" id="pagingStatus"></span>
+            <button class="btn btn-primary widget-datagrid-load-more" id="loadMore" type="button">Load more</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== DAY FILES ============================== -->
+      <div class="mx-tabcontainer-pane tab-pane" id="tab-days" role="tabpanel">
+        <p class="lf-hint lf-intro">One text file per day, all instances merged by time. Written every night at 00:15 for the day before, removed after 14 days.</p>
+        <!-- MX: Data grid 2 on LogFiles.LogDay (generalization System.FileDocument), sort Day desc, no paging (max 15 rows).
+                 Today's row comes from the same entity (Status = Live); "Build file" calls ACT_LogDay_BuildNow. -->
+        <div class="widget-datagrid lf-grid lf-days">
+          <div class="widget-datagrid-content">
+            <div class="table" role="grid">
+              <div class="table-content lf-daycols" role="rowgroup" id="daysBody">
+                <div class="tr" role="row">
+                  <div class="th"><div class="column-header">Day</div></div>
+                  <div class="th lf-num"><div class="column-header">Lines</div></div>
+                  <div class="th lf-num"><div class="column-header">Errors</div></div>
+                  <div class="th lf-num"><div class="column-header">Warnings</div></div>
+                  <div class="th lf-num"><div class="column-header">Size</div></div>
+                  <div class="th"><div class="column-header"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== SETTINGS ============================== -->
+      <div class="mx-tabcontainer-pane tab-pane" id="tab-settings" role="tabpanel">
+        <!-- MX: data view on LogFiles.Settings (one object), Layout grid with two columns -->
+        <div class="row lf-equal">
+          <div class="col-lg-6 col-md-6 col-sm-12">
+            <div class="lf-card">
+              <h3 class="lf-card-title">Capture</h3>
+              <!-- MX: Switch widget on Settings/CaptureEnabled -->
+              <div class="form-group">
+                <label class="control-label">Capture logs</label>
+                <div class="widget-switch" id="captureSwitch">
+                  <div class="widget-switch-btn-wrapper widget-switch-btn-wrapper-default checked" role="switch" aria-checked="true" tabindex="0">
+                    <div class="widget-switch-btn right"></div>
+                  </div>
+                </div>
+              </div>
+              <!-- MX: Text box on Settings/MaxLinesPerDay -->
+              <div class="form-group">
+                <label class="control-label" for="maxLines">Maximum lines per day</label>
+                <input class="form-control" id="maxLines" type="text" value="5,000,000">
+                <p class="lf-hint">Above this, only Warning and higher are kept for the rest of the day.</p>
+              </div>
+              <button class="btn btn-primary" type="button" id="saveCapture">Save</button>
+              <span class="lf-saved" id="savedNote">Saved, active on all instances within 30 s</span>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-6 col-sm-12">
+            <div class="lf-card">
+              <h3 class="lf-card-title">Retention</h3>
+              <div class="lf-retention">
+                <span class="lf-retention-days">14</span>
+                <span class="lf-retention-text">Log lines and day files are kept this long. Anything older is deleted every night at 01:00.</span>
+              </div>
+              <dl class="lf-facts">
+                <dt>Last cleanup</dt><dd id="cleanupLast">–</dd>
+                <dt>Next cleanup removes</dt><dd id="cleanupNext">–</dd>
+              </dl>
+              <!-- MX: Action button "Clean up now" -> ACT_Cleanup_RunNow (confirmation, then runs SUB_Cleanup) -->
+              <button class="btn btn-default" type="button" id="cleanupNow">Clean up now</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lf-card">
+          <h3 class="lf-card-title">Log levels per node</h3>
+          <p class="lf-hint lf-intro">Only these levels are captured. Debug and Trace switch back automatically at "Until", so they are never left on by accident.</p>
+          <!-- MX: Data grid 2 on LogFiles.NodeLevel, no paging. Level = Drop-down (editable in grid), delete = Action button -->
+          <div class="widget-datagrid lf-grid lf-levels">
+            <div class="widget-datagrid-content">
+              <div class="table" role="grid">
+                <div class="table-content lf-levelcols" role="rowgroup" id="levelsBody">
+                  <div class="tr" role="row">
+                    <div class="th"><div class="column-header">Node</div></div>
+                    <div class="th"><div class="column-header">Level</div></div>
+                    <div class="th"><div class="column-header">Until</div></div>
+                    <div class="th"><div class="column-header"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- MX: data view on a new NodeLevel (NAN_NodeLevel_New), horizontal row of inputs, class lf-addrow -->
+          <div class="lf-addrow">
+            <div class="form-group">
+              <label class="control-label" for="newNode">Node</label>
+              <!-- MX: Combo box on NodeLevel/Node with the nodes seen so far (LogFiles.SeenNode) -->
+              <input class="form-control" id="newNode" list="nodeList" placeholder="e.g. UserCommons" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label class="control-label" for="newLevel">Level</label>
+              <select class="form-control" id="newLevel">
+                <option>Trace</option><option selected>Debug</option><option>Info</option><option>Warning</option><option>Error</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="control-label" for="newFor">For</label>
+              <select class="form-control" id="newFor">
+                <option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="4">4 hours</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="button" id="addLevel">Add</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</main>
+
+<datalist id="nodeList"></datalist>
+
+<!-- MX: pop-up page LogFiles.LogLine_Detail (Pop-up layout, no fixed height: one scroll, in .modal-body) -->
+<div class="mock-modal-backdrop" id="detailBackdrop" hidden>
+  <div class="modal-dialog mx-window lf-detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-content mx-window-content">
+      <div class="modal-header mx-window-header">
+        <button type="button" class="close" data-close aria-label="Close">×</button>
+        <h4 id="detailTitle">Log line</h4>
+      </div>
+      <div class="modal-body mx-window-body">
+        <!-- MX: Layout grid of Text widgets -->
+        <div class="lf-detail-facts">
+          <div><span class="lf-label">Time</span><span class="lf-value lf-mono" id="dTime"></span></div>
+          <div><span class="lf-label">Level</span><span class="lf-value" id="dLevel"></span></div>
+          <div><span class="lf-label">Node</span><span class="lf-value lf-mono" id="dNode"></span></div>
+          <div><span class="lf-label">Instance</span><span class="lf-value lf-mono" id="dPod"></span></div>
+        </div>
+        <span class="lf-label">Message</span>
+        <!-- MX: Text widget, class lf-pre (pre-wrap, no own scroll) -->
+        <div class="lf-pre" id="dMessage"></div>
+        <div id="dStackWrap">
+          <span class="lf-label">Stack trace</span>
+          <div class="lf-pre lf-pre--stack" id="dStack"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" type="button" data-close>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MX: confirmation of the "Clean up now" action button (Mendix's own confirmation dialog) -->
+<div class="mock-modal-backdrop" id="confirmBackdrop" hidden>
+  <div class="modal-dialog mx-window mock-confirm" role="alertdialog" aria-modal="true">
+    <div class="modal-content mx-window-content">
+      <div class="modal-header mx-window-header"><h4>Clean up now?</h4></div>
+      <div class="modal-body mx-window-body"><p id="confirmText"></p></div>
+      <div class="modal-footer">
+        <button class="btn btn-default" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="button" id="confirmYes">Clean up</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>/* MOCK ONLY: fake data and behaviour. In Mendix each handler below is a widget setting, nanoflow or microflow;
+   the name in the comment is the planned Mendix document (see README.md). */
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const LEVELS = ['Trace', 'Debug', 'Info', 'Warning', 'Error', 'Critical'];
+  const now = new Date();
+  const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
+  const fmt = new Intl.NumberFormat('en-GB');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---- fake log data (deterministic) ---------------------------------------------------------
+  let seed = 20261202;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const hex = (n) => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(rnd() * 16)]).join('');
+  const int = (a, b) => a + Math.floor(rnd() * (b - a));
+  const users = ['j.doe', 'a.martin', 'k.smith', 'm.rossi', 'l.bauer', 'p.novak', 's.lind'];
+  const pods = ['app-uat-0', 'app-uat-1'];
+
+  const STACK_SAML = `com.mendix.saml.SAMLException: Assertion is no longer valid
+\tat saml20.implementation.AssertionValidator.checkConditions(AssertionValidator.java:212)
+\tat saml20.implementation.AssertionValidator.validate(AssertionValidator.java:88)
+\tat saml20.implementation.SAMLRequestHandler.processResponse(SAMLRequestHandler.java:341)
+\tat saml20.implementation.SAMLRequestHandler.processRequest(SAMLRequestHandler.java:122)
+\tat com.mendix.externalinterface.connector.RequestHandler.processRequest(RequestHandler.java:42)
+\tat org.eclipse.jetty.server.handler.HandlerWrapper.handle(HandlerWrapper.java:122)`;
+  const STACK_NPE = `com.mendix.modules.microflowengine.MicroflowException: An error has occurred while executing microflow 'Orders.ACT_Order_Submit'
+\tat Orders.ACT_Order_Submit (JavaAction : 'Validate address')
+Caused by: java.lang.NullPointerException: Cannot invoke "String.trim()" because "value" is null
+\tat orders.actions.ValidateAddress.executeAction(ValidateAddress.java:47)
+\tat orders.actions.ValidateAddress.executeAction(ValidateAddress.java:1)
+\tat com.mendix.systemwideinterfaces.core.UserAction.execute(UserAction.java:46)`;
+  const STACK_OOM = `java.lang.OutOfMemoryError: Java heap space
+\tat java.base/java.util.Arrays.copyOf(Arrays.java:3541)
+\tat com.mendix.datastorage.internal.ResultSetReader.readAll(ResultSetReader.java:96)`;
+
+  const T = [
+    [6, 'SAML_SSO', 0, () => `Incoming SAML response for request _${hex(32)} (binding HTTP-POST, ${int(5, 9)}.${int(0, 9)} kB)`],
+    [5, 'SAML_SSO', 1, () => `Signature on assertion _${hex(32)} validated with certificate CN=idp.example.org`],
+    [3, 'SAML_SSO', 1, () => `Attributes in assertion: email, samaccountname, firstname, lastname, groups`],
+    [6, 'SAML_SSO', 2, () => `User ${pick(users)} signed in through identity provider 'corporate-idp'`],
+    [0.6, 'SAML_SSO', 4, () => `Assertion rejected for request _${hex(32)}: NotOnOrAfter ${new Date(now - int(1, 600) * MIN).toISOString()} is in the past (allowed clock skew 0 s)`, STACK_SAML],
+    [0.8, 'SAML_SSO', 3, () => `No account found for samaccountname '${pick(users)}', a new account will be created`],
+    [3, 'UserCommons', 0, () => `Entering ProvisionUser for '${pick(users)}'`],
+    [3, 'UserCommons', 1, () => `Claim 'groups' = 'APP_USERS, APP_EDITORS'`],
+    [2, 'UserCommons', 1, () => `Mapped 4 of 5 claims for '${pick(users)}'; not mapped: department`],
+    [4, 'SSO_Provisioning', 2, () => `Login ${pick(users)}: OK, role ReadWrite, groups APP_USERS`],
+    [0.7, 'SSO_Provisioning', 3, () => `Login ${pick(users)}: refused, no matching group in claim 'groups' ('APP_USERS, APP_EDITORS')`],
+    [8, 'REST Consume', 2, () => `GET https://api.example.org/v2/documents/${int(1000, 99999)} -> 200 (${int(40, 900)} ms)`],
+    [0.8, 'REST Consume', 3, () => `POST https://api.example.org/v2/folders -> 504 Gateway Timeout after 30000 ms`],
+    [1, 'ConnectionBus_Queries', 3, () => `Query took ${int(1500, 9000)} ms: SELECT "orders$order"."id", "orders$order"."status" FROM "orders$order" WHERE "orders$order"."status" = 'Open'`],
+    [10, 'Jetty', 1, () => `GET /xas/ handled in ${int(3, 180)} ms`],
+    [2, 'WebUI', 2, () => `Session of ${pick(users)} expired after 10 minutes without activity`],
+    [2, 'Scheduler', 2, () => `Scheduled event 'Orders.SE_SyncStatus' finished in ${int(200, 4000)} ms`],
+    [0.5, 'MicroflowEngine', 4, () => `An error has occurred while executing microflow 'Orders.ACT_Order_Submit'`, STACK_NPE],
+    [0.04, 'Core', 5, () => `Out of memory: Java heap space`, STACK_OOM],
+    [0.04, 'Core', 2, () => `Mendix Runtime successfully started, the application is now available.`],
+  ];
+  const totalW = T.reduce((s, t) => s + t[0], 0);
+  const pickT = () => { let r = rnd() * totalW; for (const t of T) { r -= t[0]; if (r <= 0) return t; } return T[0]; };
+  const make = (time, t) => ({ time, node: t[1], sev: t[2], msg: t[3](), stack: t[4] || '', pod: pick(pods) });
+
+  const LINES = [];
+  for (let i = 0; i < 40000; i++) LINES.push(make(new Date(now - 14 * DAY * rnd()), pickT()));
+  // a burst of SSO errors in the last hour, so the default view has something to find
+  for (let i = 0; i < 9; i++) LINES.push(make(new Date(now - int(2, 55) * MIN - int(0, 59000)), T[4]));
+  LINES.sort((a, b) => b.time - a.time);
+  const NODES = [...new Set(LINES.map((l) => l.node))].sort();
+  $('#nodeList').innerHTML = NODES.map((n) => `<option value="${esc(n)}">`).join('');
+
+  // ---- formatting --------------------------------------------------------------------------
+  const pad = (n, l = 2) => String(n).padStart(l, '0');
+  const sameDay = (a, b) => a.toDateString() === b.toDateString();
+  const hms = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const dayShort = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  const dayLong = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const localInput = (d) => `${iso(d)}T${hms(d)}`;
+  const fileLine = (l) => `${iso(l.time)} ${hms(l.time)}.${pad(l.time.getMilliseconds(), 3)} ${LEVELS[l.sev].toUpperCase().padEnd(8)} ${l.node.padEnd(22)} [${l.pod}] ${l.msg}${l.stack ? '\n' + l.stack.split('\n').map((s) => '    ' + s.trim()).join('\n') : ''}`;
+  const mb = (bytes) => bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + ' GB' : (bytes / 1e6).toFixed(1) + ' MB';
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+  // ---- tabs (Tab container) ----------------------------------------------------------------
+  $$('.lf-tabs .nav-tabs a').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    $$('.lf-tabs .nav-tabs li').forEach((li) => li.classList.toggle('active', li === a.parentElement));
+    $$('.lf-tabs .tab-pane').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + a.dataset.tab));
+  }));
+
+  // ---- search (SearchFilter data view + Data grid 2 on LogLine) ----------------------------
+  const RANGES = { '15m': 15 * MIN, '1h': HOUR, '24h': DAY, '7d': 7 * DAY, '14d': 14 * DAY };
+  const PAGE = 50;
+  let shown = PAGE, results = [];
+
+  // NAN_SearchFilter_ApplyRange: Range -> From/To
+  function applyRange(key) {
+    $('#to').value = localInput(now);
+    $('#from').value = localInput(new Date(now - RANGES[key]));
+  }
+  $$('#range input').forEach((r) => r.addEventListener('change', () => { applyRange(r.value); shown = PAGE; search(); }));
+  ['#from', '#to'].forEach((s) => $(s).addEventListener('change', () => { $$('#range input').forEach((r) => (r.checked = false)); shown = PAGE; search(); }));
+  $$('#minLevel input').forEach((r) => r.addEventListener('change', () => { shown = PAGE; search(); }));
+  let timer;
+  ['#qMessage', '#qNode'].forEach((s) => $(s).addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { shown = PAGE; search(); }, 250); }));
+
+  // XPath [Timestamp >= From][Timestamp <= To][Severity >= MinSeverity] + grid text filters (contains)
+  function search() {
+    const from = new Date($('#from').value), to = new Date($('#to').value);
+    const minSev = +document.querySelector('#minLevel input:checked').value;
+    const q = $('#qMessage').value.trim().toLowerCase(), n = $('#qNode').value.trim().toLowerCase();
+    results = LINES.filter((l) => l.time >= from && l.time <= to && l.sev >= minSev
+      && (!q || l.msg.toLowerCase().includes(q) || l.stack.toLowerCase().includes(q))
+      && (!n || l.node.toLowerCase().includes(n)));
+    render();
+  }
+
+  function render() {
+    const body = $('#gridBody');
+    body.querySelectorAll('.tr.lf-row, .lf-empty').forEach((r) => r.remove());
+    const page = results.slice(0, shown);
+    if (!page.length) body.insertAdjacentHTML('beforeend', '<div class="lf-empty">No log lines in this time window. Widen the time or lower the level.</div>');
+    body.insertAdjacentHTML('beforeend', page.map((l, i) => {
+      const lvl = LEVELS[l.sev].toLowerCase();
+      const rowCls = l.sev >= 4 ? ' lf-row--error' : l.sev === 3 ? ' lf-row--warning' : '';
+      const date = sameDay(l.time, now) ? '' : `<span class="lf-time-date">${dayShort(l.time)}</span>`;
+      return `<div class="tr lf-row${rowCls}" role="row" tabindex="0" data-i="${i}">
+        <div class="td"><span class="lf-time">${date}${hms(l.time)}.${pad(l.time.getMilliseconds(), 3)}</span></div>
+        <div class="td"><span class="lf-level lf-level--${lvl}">${LEVELS[l.sev]}</span></div>
+        <div class="td"><span class="lf-node" title="${esc(l.node)}">${esc(l.node)}</span></div>
+        <div class="td"><span class="lf-msg">${esc(l.msg)}</span></div></div>`;
+    }).join(''));
+    const more = results.length > shown;
+    $('#loadMore').hidden = !more;
+    // Load-more paging: no total count query (a count over millions of rows is the slow part)
+    $('#pagingStatus').textContent = page.length ? `Showing ${fmt.format(page.length)} lines, newest first${more ? '' : ' · end of results'}` : '';
+  }
+  $('#loadMore').addEventListener('click', () => { shown += PAGE; render(); });
+
+  // row click -> pop-up LogLine_Detail
+  function openDetail(l) {
+    $('#dTime').textContent = `${iso(l.time)} ${hms(l.time)}.${pad(l.time.getMilliseconds(), 3)}`;
+    $('#dLevel').innerHTML = `<span class="lf-level lf-level--${LEVELS[l.sev].toLowerCase()}">${LEVELS[l.sev]}</span>`;
+    $('#dNode').textContent = l.node;
+    $('#dPod').textContent = l.pod;
+    $('#dMessage').textContent = l.msg;
+    $('#dStack').textContent = l.stack;
+    $('#dStackWrap').hidden = !l.stack;
+    openModal('#detailBackdrop');
+  }
+  $('#gridBody').addEventListener('click', (e) => { const r = e.target.closest('.lf-row'); if (r) openDetail(results[+r.dataset.i]); });
+  $('#gridBody').addEventListener('keydown', (e) => { const r = e.target.closest('.lf-row'); if (r && e.key === 'Enter') openDetail(results[+r.dataset.i]); });
+
+  // ---- pop-ups ------------------------------------------------------------------------------
+  let lastFocus;
+  function openModal(sel) { lastFocus = document.activeElement; $(sel).hidden = false; $(sel).querySelector('[data-close], .btn')?.focus(); }
+  function closeModals() { $$('.mock-modal-backdrop').forEach((m) => (m.hidden = true)); lastFocus?.focus(); }
+  $$('[data-close]').forEach((b) => b.addEventListener('click', closeModals));
+  $$('.mock-modal-backdrop').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) closeModals(); }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); });
+
+  // ---- day files (Data grid 2 on LogDay) ----------------------------------------------------
+  const SCALE = 230; // the mock holds a sample; real days have a few hundred times more lines
+  const DAYS = [];
+  for (let d = 0; d <= 14; d++) {
+    const start = startOfDay(new Date(now - d * DAY)), end = new Date(+start + DAY);
+    const lines = LINES.filter((l) => l.time >= start && l.time < end);
+    const count = lines.length * SCALE + int(0, SCALE);
+    DAYS.push({ day: start, lines, count, errors: lines.filter((l) => l.sev >= 4).length * SCALE, warnings: lines.filter((l) => l.sev === 3).length * SCALE, bytes: count * 168, live: d === 0, built: d !== 0 });
+  }
+  function renderDays() {
+    const body = $('#daysBody');
+    body.querySelectorAll('.tr.lf-dayrow').forEach((r) => r.remove());
+    body.insertAdjacentHTML('beforeend', DAYS.map((d, i) => `<div class="tr lf-dayrow" role="row">
+      <div class="td"><span class="lf-day">${dayLong(d.day)}</span>${d.live ? '<span class="lf-day-live">Live</span>' : ''}</div>
+      <div class="td lf-num">${fmt.format(d.count)}</div>
+      <div class="td lf-num">${fmt.format(d.errors)}</div>
+      <div class="td lf-num">${fmt.format(d.warnings)}</div>
+      <div class="td lf-num">${d.built ? mb(d.bytes) : '<span class="lf-muted">–</span>'}</div>
+      <div class="td">${d.built
+        ? `<button class="btn btn-default" type="button" data-dl="${i}">Download</button>`
+        : `<button class="btn btn-default" type="button" data-build="${i}">${d.building ? 'Building…' : 'Build file'}</button>`}</div></div>`).join(''));
+  }
+  $('#daysBody').addEventListener('click', (e) => {
+    const dl = e.target.closest('[data-dl]'), bd = e.target.closest('[data-build]');
+    if (dl) download(DAYS[+dl.dataset.dl]);
+    if (bd) { // ACT_LogDay_BuildNow
+      const d = DAYS[+bd.dataset.build]; if (d.building) return;
+      d.building = true; renderDays();
+      setTimeout(() => { d.building = false; d.built = true; renderDays(); }, 1200);
+    }
+  });
+  // Download button = Mendix "Download file" on the LogDay FileDocument
+  function download(d) {
+    const text = ['# MOCK SAMPLE: the real file holds every line of the day (' + fmt.format(d.count) + ' lines).', ...[...d.lines].reverse().map(fileLine)].join('\n') + '\n';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = `app-log-${iso(d.day)}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---- header stats -------------------------------------------------------------------------
+  let lastCleanup = { at: new Date(startOfDay(now).getTime() + HOUR + 12e3), lines: 1102334, files: 1 };
+  function renderStats() {
+    $('#statToday').textContent = fmt.format(DAYS[0].count);
+    $('#statErrors').textContent = fmt.format(DAYS[0].errors);
+    $('#statStored').textContent = (DAYS.reduce((s, d) => s + d.count, 0) / 1e6).toFixed(1) + ' M lines';
+    $('#statCleanup').textContent = `Today ${hms(lastCleanup.at).slice(0, 5)}`;
+    $('#cleanupLast').textContent = `Today ${hms(lastCleanup.at).slice(0, 5)} · ${lastCleanup.lines ? `${fmt.format(lastCleanup.lines)} lines and ${lastCleanup.files} day file removed` : 'nothing to remove'}`;
+    const cutTomorrow = startOfDay(new Date(now - 13 * DAY));
+    $('#cleanupNext').textContent = `Everything before ${dayLong(cutTomorrow)} (tonight 01:00)`;
+  }
+
+  // ---- settings -----------------------------------------------------------------------------
+  const sw = $('#captureSwitch .widget-switch-btn-wrapper');
+  function toggleCapture() {
+    const on = !sw.classList.contains('checked');
+    sw.classList.toggle('checked', on); sw.setAttribute('aria-checked', on);
+  }
+  sw.addEventListener('click', toggleCapture);
+  sw.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleCapture(); } });
+  $('#saveCapture').addEventListener('click', () => { // ACT_Settings_Save
+    const on = sw.classList.contains('checked');
+    const st = $('#captureStatus');
+    st.className = 'lf-status' + (on ? ' lf-status--on' : '');
+    st.textContent = on ? 'Capturing' : 'Paused';
+    const n = parseInt($('#maxLines').value.replace(/\D/g, ''), 10);
+    if (n) $('#maxLines').value = fmt.format(n);
+    $('#savedNote').classList.add('lf-saved--show');
+    setTimeout(() => $('#savedNote').classList.remove('lf-saved--show'), 2500);
+  });
+
+  const LEVELS_SET = [
+    { node: '*', level: 'Info', until: null, fixed: true },
+    { node: 'SAML_SSO', level: 'Trace', until: new Date(+now + 95 * MIN) },
+    { node: 'UserCommons', level: 'Debug', until: new Date(+now + 95 * MIN) },
+  ];
+  const needsUntil = (lvl) => lvl === 'Trace' || lvl === 'Debug';
+  const untilText = (u) => {
+    if (!u) return '<span class="lf-muted">stays</span>';
+    const m = Math.round((u - now) / MIN), soon = m < 30;
+    return `<span><span class="${soon ? 'lf-until--soon' : ''}">${hms(u).slice(0, 5)}</span> <span class="lf-muted">(in ${[m >= 60 ? Math.floor(m / 60) + ' h' : '', m % 60 ? (m % 60) + ' min' : ''].filter(Boolean).join(' ')})</span></span>`;
+  };
+  function renderLevels() {
+    const body = $('#levelsBody');
+    body.querySelectorAll('.tr.lf-levelrow').forEach((r) => r.remove());
+    body.insertAdjacentHTML('beforeend', LEVELS_SET.map((r, i) => `<div class="tr lf-levelrow" role="row">
+      <div class="td"><span class="lf-mono">${r.fixed ? '* <span class="lf-muted">(all other nodes)</span>' : esc(r.node)}</span></div>
+      <div class="td"><select class="form-control" data-lvl="${i}" aria-label="Level for ${esc(r.node)}">${LEVELS.slice(0, 5).map((l) => `<option${l === r.level ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="td">${untilText(r.until)}</div>
+      <div class="td">${r.fixed ? '' : `<button class="lf-icon-btn" type="button" data-del="${i}" aria-label="Remove ${esc(r.node)}">×</button>`}</div></div>`).join(''));
+  }
+  $('#levelsBody').addEventListener('change', (e) => { // OCH_NodeLevel_Level: Debug/Trace always get an end time
+    const s = e.target.closest('[data-lvl]'); if (!s) return;
+    const r = LEVELS_SET[+s.dataset.lvl]; r.level = s.value;
+    r.until = needsUntil(r.level) ? (r.until || new Date(+now + 2 * HOUR)) : null;
+    renderLevels();
+  });
+  $('#levelsBody').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { LEVELS_SET.splice(+b.dataset.del, 1); renderLevels(); } });
+  $('#newLevel').addEventListener('change', () => { $('#newFor').disabled = !needsUntil($('#newLevel').value); });
+  $('#addLevel').addEventListener('click', () => { // ACT_NodeLevel_Add
+    const node = $('#newNode').value.trim();
+    if (!node) { $('#newNode').focus(); return; }
+    const lvl = $('#newLevel').value;
+    const row = { node, level: lvl, until: needsUntil(lvl) ? new Date(+now + +$('#newFor').value * HOUR) : null };
+    const at = LEVELS_SET.findIndex((r) => r.node.toLowerCase() === node.toLowerCase());
+    if (at >= 0) LEVELS_SET[at] = { ...LEVELS_SET[at], ...row }; else LEVELS_SET.push(row);
+    $('#newNode').value = '';
+    renderLevels();
+  });
+
+  // ACT_Cleanup_RunNow (with Mendix confirmation)
+  $('#cleanupNow').addEventListener('click', () => {
+    $('#confirmText').textContent = `Deletes all log lines and day files from before ${dayLong(startOfDay(new Date(now - 14 * DAY)))}. This cannot be undone.`;
+    openModal('#confirmBackdrop');
+  });
+  $('#confirmYes').addEventListener('click', () => {
+    closeModals();
+    lastCleanup = { at: new Date(), lines: 0, files: 0 };
+    renderStats();
+  });
+
+  // ---- start --------------------------------------------------------------------------------
+  applyRange('1h');
+  search();
+  renderDays();
+  renderStats();
+  renderLevels();
+})();
+</script>
+</body>
+</html>

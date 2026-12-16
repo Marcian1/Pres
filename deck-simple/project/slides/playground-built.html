@@ -15,6 +15,7 @@
 <x-connector></x-connector>
 <div class="step"><x-icon name="PaperPlane"></x-icon><h3>Send</h3><p>Java does the call</p></div>
 </div><table class="keys rise" style="--i:1;"><tr><th>Key flow</th><th>What it does, in plain words</th></tr><tr><td><b class="mono">ASU_DarwinPlayground</b></td><td>At first start: creates the settings and imports the API spec</td></tr><tr><td><b class="mono">ACT_Request_ApplyOperation</b></td><td>You pick an operation: its fields are filled in</td></tr><tr><td><b class="mono">NAN_Request_EnsureOtds</b></td><td>Before sending: gets a sign-in ticket if there is no valid one</td></tr><tr><td><b class="mono">ACT_Request_Send</b></td><td>Sends the request and shows the answer</td></tr></table>
+<div class="sk-row rise" style="--i:2;"><span>It started as a sketch</span><button class="sk-b" data-report="/_report/sk-playground" data-kind="sketch" data-title="Sketch · API playground">API playground ↗</button><button class="sk-b" data-report="/_report/sk-console" data-kind="sketch" data-title="Sketch · request console">Request console ↗</button></div>
 </div>
 <div class="foot"><p>Claude Code + mxcli</p><p class="pg"></p></div>
 <aside>The Send button runs a nanoflow that checks the sign-in first and then calls ACT_Request_Send.</aside>

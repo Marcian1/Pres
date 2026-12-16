@@ -144,3 +144,14 @@ Each "module" has a plain slide and a `*-built` slide (what it is, why it is use
 - Deck is 140 slides. demo-maia/demo-mxcli show only the "Watch for" card (`.dm.solo`). New: `pw-nest`, `pw-section` (clips `pw-nest`, `pw-section`), `pause-ai` (before part5), `ai-bugs` (SWE-bench line chart), `ai-context` (context window bars), `built-how` (pipeline picture, CSS `.bf`), `built-loop` (clip of one real review round; the chat part is a replay). `ai-news` now shows prices (user asked), ai-costs still has the output-price bars.
 - Atlas Light clips: hide the client logo (`.mx-name-image2`) AND the meeting title (it carries the body abbreviation); a new meeting comes with default agenda sections, hide or remove them; answer "Not now" on the DARWIN folders pop-up. Test meetings dated March 2031 (location "Demo room") are left in the local DB.
 - deck-built numbers: 19 rounds, about 155 notes, 140 slides.
+
+## Update 2026-12-16 (round 20: local models on Mendix)
+- Deck is 143 slides. New after `local-demo`: `local-mx` (0/6 without help, 5 to 6 of 6 with help), `local-mx-tasks` (task grid), `local-mx-pick` (which model for which job). CSS prefix `lm-`. Source: the user's report "Local models vs Claude: Mendix test" (14 Dec 2026, run on another computer with an RTX 5070 laptop, 8 GB): gpt-oss 20b, Gemma 4 E4B, Gemma 4 26B. Keep the "one run per task, a hint, not a ranking" line; Claude's 6/6 was not a blind test, so it is only in the notes.
+- deck-built numbers: 20 rounds, about 155 notes, 143 slides.
+
+## Update 2026-12-16 (round 21)
+- demo-maia and demo-mxcli only announce the demo (`.dm-go`): no checklist, the user rejected it twice.
+- Clickable sketches: `node tools/sketches.js` copies 11 HTML mock-ups into `shots/reports/sk-*.html` (internal gateway and scope names replaced); `data-report="/_report/sk-..." data-kind="sketch"` opens them in report.js. Used on connector-built, playground-built, logfiles-built, flowscope-built, bedrock-how. The live Darwin mock server is not linked: its data holds client markings.
+- Bigger-picture slides carry a `.bp-srcs` line with clickable sources (ai-costs, ai-then, ai-horizon, ai-bugs, ai-context, local-what, local-hw); future-pred links each card. Pages were opened and the main figures found on them on 16 Dec 2026. Weak ones (secondary write-ups): the 40 h figure, the January 2027 cyberattack date.
+- built-loop re-recorded on connector-built ("AI chat", no tool name; user rule: do not name Claude Code in this clip). It was recorded from a before and an after copy of the review page served from one local port, so the note in localStorage is really cleared.
+- deck-built numbers: 21 rounds, about 160 notes, 143 slides.

@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folder permissions pop-up mockup</title>
+<!--
+  Mockup only. A small script fakes Darwin so the flow can be tried; nothing is sent anywhere.
+  Tab 1 is the demo. Tab 2 explains how each part is built in Mendix.
+  In the pop-up, the "Mendix notes" switch shows the widget or flow behind each part and the Darwin calls made.
+-->
+<style>
+  :root {
+    --brand:#264AE5; --brand-dark:#1C3BC0; --text:#0A1325; --muted:#6C7180; --border:#CED0D3; --line:#E7E8EA;
+    --bg:#F5F6F8; --panel:#FAFAFB; --hover:#F1F4FE; --sel:#EAF0FF;
+    --ok:#17783A; --ok-bg:#E7F5EC; --err:#B42318; --err-bg:#FDECEA;
+    --mx:#7A5200; --mx-bg:#FFF6DC; --mx-line:#E4C15B;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:var(--bg); }
+  button, input { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  code { font:12.5px ui-monospace,Consolas,monospace; background:#EEF0F4; border-radius:4px; padding:1px 5px; }
+  .muted { color:var(--muted); }
+  .hint { color:var(--muted); font-size:12.5px; margin:0 0 10px; }
+
+  /* ---------- buttons and inputs ---------- */
+  .btn { height:36px; padding:0 16px; border-radius:8px; border:1px solid var(--border); background:#fff; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .btn:hover:not(:disabled) { background:var(--hover); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--brand-dark); }
+  .btn-icon { width:36px; padding:0; font-size:16px; }
+  .textbtn { border:0; background:none; padding:4px 6px; border-radius:6px; color:var(--brand); font-weight:600; cursor:pointer; }
+  .textbtn:hover:not(:disabled) { background:var(--hover); }
+  .textbtn:disabled { color:var(--muted); cursor:not-allowed; }
+  .input { height:36px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:#fff; width:100%; }
+  .input:focus { outline:2px solid var(--brand); border-color:var(--brand); }
+  input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:var(--brand); cursor:pointer; flex:none; }
+  .chk { display:flex; align-items:flex-start; gap:10px; cursor:pointer; }
+
+  /* ---------- page chrome ---------- */
+  .top { background:#fff; border-bottom:1px solid var(--line); }
+  .top-in { max-width:1000px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .top h1 { margin:0; padding:14px 0; font-size:16px; }
+  .tabs { display:flex; gap:4px; }
+  .tab { border:0; background:none; padding:16px 14px 13px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; }
+  .tab:hover { color:var(--text); }
+  .tab.on { color:var(--brand); border-bottom-color:var(--brand); }
+  .page { max-width:1000px; margin:0 auto; padding:32px 24px 72px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:24px; margin-bottom:16px; }
+  .card h2 { margin:0 0 4px; font-size:20px; }
+  .card h3 { margin:0 0 10px; font-size:15px; }
+  .host, .try { max-width:600px; margin-left:auto; margin-right:auto; }
+  .host label.l { display:block; margin:16px 0 4px; font-weight:600; }
+  .row { display:flex; gap:12px; }
+  .row .input { flex:0 0 140px; }
+  .err { color:var(--err); margin-top:8px; min-height:1px; }
+  .try ol { margin:0 0 16px; padding-left:20px; }
+  .try li { margin-bottom:6px; }
+  .try .tools { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px; border-top:1px dashed var(--line); }
+
+  /* ---------- pop-up ---------- */
+  .backdrop { position:fixed; inset:0; background:rgba(10,19,37,.5); display:none; z-index:10; }
+  .backdrop.open { display:block; }
+  .popup { position:absolute; inset:20px; max-width:1320px; margin:0 auto; background:#fff; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 8px 30px rgba(10,19,37,.3); }
+  .ph { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px; border-bottom:1px solid var(--line); }
+  .ph h2 { margin:0; font-size:18px; }
+  .ph .sub { color:var(--muted); font-size:13px; }
+  .ph-r { display:flex; align-items:center; gap:10px; }
+  .close { border:0; background:none; font-size:24px; line-height:1; color:var(--muted); padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .close:hover { background:var(--hover); }
+  .mxswitch { display:flex; align-items:center; gap:8px; padding:5px 10px; border:1px dashed var(--mx-line); background:var(--mx-bg); color:var(--mx); border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; user-select:none; }
+
+  .pb { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.2fr) 330px 330px; }
+  .left { display:flex; flex-direction:column; min-width:0; min-height:0; border-right:1px solid var(--line); }
+  .rightwrap { display:contents; }
+  .col { overflow:auto; min-height:0; padding:0 18px 8px; background:var(--panel); border-right:1px solid var(--line); }
+  .col:last-child { border-right:0; }
+
+  .searchrow { display:flex; gap:8px; padding:12px 16px 0; }
+  .searchbox { position:relative; flex:1; min-width:0; }
+  .searchbox .input { padding-right:30px; }
+  .searchbox .x { position:absolute; right:4px; top:5px; width:26px; height:26px; border:0; border-radius:6px; background:none; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; }
+  .searchbox .x:hover { background:var(--hover); }
+  .navrow { display:flex; align-items:center; gap:8px; padding:10px 16px 12px; }
+  .crumbs { flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:2px; height:36px; padding:0 8px; border:1px solid var(--border); border-radius:8px; background:var(--panel); overflow:hidden; white-space:nowrap; }
+  .crumbs button { border:0; background:none; padding:4px 8px; border-radius:6px; cursor:pointer; }
+  .crumbs button:hover { background:var(--hover); }
+  .crumbs .cur { font-weight:700; padding:4px 8px; }
+  .crumbs .sep { color:var(--muted); }
+
+  .infobar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 16px; min-height:44px; border-top:1px solid var(--line); background:var(--panel); }
+  .infobar .chk { align-items:center; }
+  .ib-r { display:flex; align-items:center; gap:8px; margin-left:auto; text-align:right; }
+
+  .grid { flex:1; min-height:0; overflow:auto; border-top:1px solid var(--line); }
+  .grid table { width:100%; border-collapse:collapse; }
+  .grid th { position:sticky; top:0; z-index:1; background:#fff; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:9px 12px; border-bottom:1px solid var(--line); }
+  .grid td { padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .grid tbody tr:hover { background:var(--hover); }
+  .grid tr.sel, .grid tr.sel:hover { background:var(--sel); }
+  .grid tr.file td { color:var(--muted); }
+  .c-chk { width:46px; padding-left:16px !important; }
+  .c-go { width:34px; text-align:right; color:var(--muted); }
+  .name { display:flex; align-items:center; gap:10px; }
+  .ic { width:18px; height:18px; flex:none; }
+  .link { border:0; background:none; padding:0; color:var(--brand); font-weight:600; cursor:pointer; text-align:left; }
+  .link:hover { text-decoration:underline; }
+  .id { font:13px ui-monospace,Consolas,monospace; }
+  .empty { padding:56px 24px; text-align:center; color:var(--muted); }
+
+  .sec { padding:14px 0; border-bottom:1px solid var(--line); }
+  .sec:last-child { border-bottom:0; }
+  .sec h3 { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:14px; }
+  .sec h3 .grow { flex:1; }
+  .num { width:20px; height:20px; border-radius:50%; background:var(--brand); color:#fff; font-size:12px; display:grid; place-items:center; flex:none; }
+  .count { min-width:22px; padding:0 7px; border-radius:99px; background:var(--sel); color:var(--brand); font-size:12px; text-align:center; }
+  .sel-list { list-style:none; margin:0; padding:0; max-height:176px; overflow:auto; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .sel-list li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 12px; border-bottom:1px solid var(--line); }
+  .sel-list li:last-child { border-bottom:0; }
+  .sel-list small { display:block; color:var(--muted); font-size:12px; line-height:1.3; }
+  .sel-list .none { display:block; color:var(--muted); padding:12px; }
+  .rm { border:0; background:none; color:var(--muted); width:26px; height:26px; border-radius:6px; font-size:18px; line-height:1; cursor:pointer; flex:none; }
+  .rm:hover { background:var(--hover); color:var(--text); }
+
+  .chiprow { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .chiprow:empty { display:none; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:2px 2px 2px 8px; border-radius:6px; background:var(--sel); font-size:13px; }
+  .chip b { font:12px ui-monospace,Consolas,monospace; color:var(--muted); font-weight:500; }
+  .chip button { border:0; background:none; color:var(--muted); padding:0 5px; border-radius:4px; font-size:16px; line-height:1.2; cursor:pointer; }
+  .chip button:hover { background:#fff; color:var(--text); }
+  .findrow { display:flex; gap:8px; }
+  .glist { margin-top:8px; max-height:190px; overflow:auto; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .opt { display:flex; align-items:center; gap:10px; padding:7px 10px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .opt:last-child { border-bottom:0; }
+  .opt:hover { background:var(--hover); }
+  .opt span { flex:1; }
+  .opt code { color:var(--muted); }
+  .ginfo { color:var(--muted); font-size:12.5px; margin-top:6px; }
+  .pad { padding:12px; color:var(--muted); }
+
+  .perm { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dashed var(--line); }
+  .perm:last-child { border-bottom:0; }
+  .perm .pl { font-weight:500; }
+  .perm.is-add .pl { color:var(--ok); font-weight:600; }
+  .perm.is-rem .pl { color:var(--err); font-weight:600; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; background:#fff; flex:none; }
+  .seg label { position:relative; cursor:pointer; }
+  .seg input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer; }
+  .seg span { display:block; padding:4px 10px; font-size:12.5px; color:var(--muted); border-left:1px solid var(--line); }
+  .seg label:first-child span { border-left:0; }
+  .seg input:checked + span { color:var(--text); background:#EEF0F4; font-weight:600; }
+  .seg input[value=add]:checked + span { background:var(--ok); color:#fff; }
+  .seg input[value=remove]:checked + span { background:var(--err); color:#fff; }
+  .seg input:focus-visible + span { outline:2px solid var(--brand); outline-offset:-2px; }
+
+  .pf { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; border-top:1px solid var(--line); background:#fff; }
+  .pf .msg { color:var(--err); font-weight:500; }
+  .pf .acts { display:flex; gap:8px; margin-left:auto; }
+
+  .run { flex:1; min-height:0; overflow:auto; padding:28px 24px; background:var(--panel); }
+  .run-in { max-width:780px; margin:0 auto; }
+  .run-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+  .run-head h3 { margin:0; font-size:16px; }
+  .bar { height:8px; border-radius:99px; background:var(--line); overflow:hidden; margin:10px 0 16px; }
+  .bar > div { height:100%; width:0; background:var(--brand); transition:width .25s; }
+  .bar > div.ok { background:var(--ok); }
+  .bar > div.bad { background:var(--err); }
+  .alert { padding:12px 14px; border-radius:8px; margin-bottom:14px; }
+  .alert.ok { background:var(--ok-bg); color:var(--ok); }
+  .alert.bad { background:var(--err-bg); color:var(--err); }
+  .runlist { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:10px; }
+  .runlist > li { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .runlist > li:last-child { border-bottom:0; }
+  .runlist .t { flex:1; min-width:0; }
+  .runlist small { display:block; color:var(--muted); }
+  .runlist .note { color:var(--muted); font-size:13px; white-space:nowrap; }
+  .lines { list-style:none; margin:6px 0 0; padding:0; }
+  .lines li { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px; padding:2px 0; }
+  .lines .gn { font-weight:500; }
+  .lines .what { color:var(--muted); font-size:13px; }
+  .tk { display:inline-block; padding:0 6px; border-radius:4px; font-size:12px; font-weight:600; }
+  .tk.add { background:var(--ok-bg); color:var(--ok); }
+  .tk.rem { background:var(--err-bg); color:var(--err); }
+  .st { width:20px; height:20px; margin-top:1px; border-radius:50%; flex:none; display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .st.Waiting { border:2px solid var(--border); }
+  .st.Working { border:2px solid var(--brand); border-right-color:transparent; animation:spin .8s linear infinite; }
+  .st.Done { background:var(--ok); color:#fff; }
+  .st.Failed { background:var(--err); color:#fff; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .st.Working { animation:none; } .bar > div { transition:none; } }
+
+  /* Mendix notes (mockup only) */
+  .mx { display:none; margin:8px 16px; padding:6px 10px; border:1px dashed var(--mx-line); background:var(--mx-bg); color:var(--mx); border-radius:6px; font-size:12px; line-height:1.45; }
+  .mx b { font:600 11.5px ui-monospace,Consolas,monospace; }
+  .col .mx { margin:12px 0 0; }
+  body.mxon .mx { display:block; }
+  .logwrap { display:none; background:#0F1729; color:#C9D3F0; border-top:1px solid #1B2540; }
+  body.mxon .logwrap { display:block; }
+  .loghead { display:flex; justify-content:space-between; gap:12px; padding:6px 14px; font:12px ui-monospace,Consolas,monospace; color:#8FA0CC; border-bottom:1px solid #1B2540; }
+  .logbody { max-height:118px; overflow:auto; padding:6px 14px; font:12px/1.55 ui-monospace,Consolas,monospace; }
+  .ll { white-space:pre-wrap; word-break:break-all; }
+  .ll .v { display:inline-block; min-width:64px; font-weight:700; }
+  .v.GET { color:#7DD3A8; } .v.POST { color:#F5C26B; } .v.PUT { color:#9DB8FF; } .v.DELETE { color:#FFA7A0; } .v.NOTE { color:#8FA0CC; } .v.SIGNIN { color:#FF9EC4; }
+  .ll .r { margin-left:10px; }
+  .r.ok { color:#7DD3A8; } .r.bad { color:#FF8A80; } .r.warn { color:#F5C26B; }
+
+  /* ---------- Mendix plan tab ---------- */
+  .plan h2 { margin:0 0 6px; font-size:22px; }
+  .plan h3 { margin:34px 0 10px; font-size:16px; }
+  .plan p { margin:0 0 10px; }
+  .lead { font-size:15px; color:#2B3550; }
+  .flow { list-style:none; margin:14px 0 16px; padding:0; display:flex; flex-wrap:wrap; gap:8px 0; }
+  .flow li { position:relative; background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px 12px; margin-right:26px; display:flex; flex-direction:column; gap:2px; }
+  .flow li:last-child { margin-right:0; }
+  .flow li + li::before { content:"›"; position:absolute; left:-20px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:20px; }
+  .flow small { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .flow b { font:600 12.5px ui-monospace,Consolas,monospace; }
+  .flow span { font-size:12px; color:var(--muted); }
+  .flow li.hl { background:var(--ok-bg); border-color:#B9DEC6; }
+  table.t { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  table.t th { background:var(--panel); text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:9px 12px; border-bottom:1px solid var(--line); }
+  table.t td { vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+  table.t tr:last-child td { border-bottom:0; }
+  table.t td:first-child { width:24%; font-weight:600; }
+  .tag { display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:1px 7px; border-radius:99px; margin-right:6px; vertical-align:1px; }
+  .tag.new { background:#E7EEFF; color:var(--brand-dark); }
+  .tag.reuse { background:var(--ok-bg); color:var(--ok); }
+  .tag.draft { background:#FFF1D6; color:#8A5A00; }
+  .tag.gone { background:var(--err-bg); color:var(--err); }
+  .callout { border-left:4px solid var(--brand); background:#fff; padding:12px 14px; border-radius:0 8px 8px 0; margin:14px 0; }
+  .plan ul, .plan ol.dec { margin:0 0 10px; padding-left:22px; }
+  .plan li { margin-bottom:6px; }
+  .decided { background:var(--ok-bg); border:1px solid #B9DEC6; border-radius:10px; padding:12px 16px; margin:16px 0 0; }
+  .decided h3 { margin:0 0 6px; font-size:14px; }
+  .decided ul { margin:0; }
+
+  @media (max-width:1180px) {
+    .pb { grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr); }
+    .rightwrap { display:block; overflow:auto; min-height:0; background:var(--panel); }
+    .col { overflow:visible; border-right:0; }
+  }
+  @media (max-width:900px) {
+    .pb { grid-template-columns:1fr; overflow:auto; }
+    .left { border-right:0; height:480px; flex:none; }
+    .rightwrap { overflow:visible; border-top:1px solid var(--line); }
+  }
+  @media (max-width:640px) {
+    .popup { inset:0; border-radius:0; }
+    .row { flex-wrap:wrap; } .row .input { flex:1 1 120px; }
+    table.t td:first-child { width:auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <h1>Folder permissions <span class="muted">· mockup</span></h1>
+    <nav class="tabs" role="tablist">
+      <button class="tab on" role="tab" data-tab="try" aria-selected="true">Try it</button>
+      <button class="tab" role="tab" data-tab="plan" aria-selected="false">Build it in Mendix</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= TAB 1: THE DEMO ======================= -->
+<main id="tab-try" class="page">
+  <section class="card host">
+    <h2>Darwin folders</h2>
+    <p class="muted" style="margin:0">This stands for any page of the app. The button hands the folder to start from to the pop-up.</p>
+    <label class="l" for="startId">Start folder ID</label>
+    <div class="row">
+      <input id="startId" class="input" value="1000" inputmode="numeric" autocomplete="off">
+      <button class="btn btn-primary" id="openBtn">Apply permissions…</button>
+    </div>
+    <div class="err" id="hostErr" role="alert"></div>
+    <p class="muted" style="margin:10px 0 0;font-size:13px">In Mendix this is an action button calling the nanoflow <code>ACT_Permissions_Open(StartNodeId)</code>. Known here: 2000 Darwin, 1000 Project Alpha, 1001 Contracts, 1500 Project Beta, 3000 Committees.</p>
+  </section>
+
+  <section class="card try">
+    <h3>Try this</h3>
+    <ol>
+      <li>Open a folder by its name; come back with <b>Back</b> or the path. Tick folders: they stay ticked while you move around. Files cannot be ticked.</li>
+      <li><b>Search</b> looks through all of Darwin. Try “2026”: tick a hit, or open it and tick something inside. Back returns to the results.</li>
+      <li>Find groups in Darwin by name and tick them. For each permission choose <b>Keep</b>, <b>Add</b> or <b>Remove</b>. Whatever a group already has on a folder stays, unless you remove it.</li>
+      <li>Contracts already gives group 777 See, See contents and Add items. Try <b>Add</b> Modify and <b>Remove</b> Add items for that group.</li>
+      <li>Switch on <b>Mendix notes</b> in the pop-up: the widget or flow behind each part, and the Darwin calls with their single sign-in.</li>
+    </ol>
+    <div class="tools">
+      <label class="chk" style="align-items:center"><input type="checkbox" id="failOnce"><span>Make one Darwin call fail (mockup only)</span></label>
+      <button class="textbtn" id="resetData">Reset demo data</button>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= TAB 2: BUILD IT IN MENDIX ======================= -->
+<main id="tab-plan" class="page plan" hidden>
+  <h2>Building it in Mendix</h2>
+  <p class="lead">One new pop-up page, a few non-persistent entities and a handful of flows, all in a new folder <code>Permissions</code> of <code>DarwinConnectorCustom</code>. It sits next to Create folder and Copy folder and shares nothing with them except the sign-in flows, the folder list call and the connector's search call. Nothing in the model has been changed.</p>
+
+  <div class="decided">
+    <h3>Decided</h3>
+    <ul>
+      <li>Groups are looked up in Darwin, not kept in a table in the app.</li>
+      <li>Permissions are added and removed one by one. A group keeps what it already has unless you remove it; nothing is replaced wholesale.</li>
+      <li>Only the ticked folders change. Nothing inside them is touched.</li>
+      <li>Search covers all of Darwin, not just the folder you are in.</li>
+    </ul>
+  </div>
+
+  <h3>1 · Sign in once, pass it on</h3>
+  <ol class="flow">
+    <li><small>Button</small><b>Apply permissions</b></li>
+    <li><small>Nanoflow</small><b>ACT_Permissions_Open</b><span>StartNodeId</span></li>
+    <li class="hl"><small>Sign in, once</small><b>SUB_GetTicket</b><b>DS_GatewayRequest</b><b>SUB_GetIGAMTicket</b></li>
+    <li><small>Object</small><b>PermissionSession</b><span>OTDSTicket · BaseURL · AccessToken</span></li>
+    <li><small>Page</small><b>Permissions_Popup</b></li>
+  </ol>
+  <p>Opening the pop-up is the only place that signs in. The OTDS ticket, the gateway URL and the IGAM access token are fetched once and kept on the <code>PermissionSession</code> while the pop-up lives. Every click after that (open a folder, search, find groups, apply) is a nanoflow that takes the session and hands <code>OTDSTicket</code>, <code>BaseURL</code> and <code>AccessToken</code> to the REST sub-flows as plain parameters. That is how <code>ACT_CopyFolder_Start</code> and <code>SUB_CopyFolder_Run</code> work today. No sub-flow signs in by itself. The connector's own search flow does (it fetches the IGAM ticket again on every search), so I would call the REST microflow inside it, <code>SUB_Darwin_SearchApi_Gateway</code>, which takes the three values as parameters. Turn on <b>Mendix notes</b> in the pop-up to watch it: one sign-in, then only calls.</p>
+  <p class="muted">If the pop-up stays open until the token expires, the next call answers 401 and the pop-up says to close and reopen it. No refresh logic, to keep it simple.</p>
+
+  <h3>2 · What you see, and what it is in Mendix</h3>
+  <table class="t">
+    <thead><tr><th>In the mockup</th><th>In Mendix</th></tr></thead>
+    <tbody>
+      <tr><td>Button and folder ID</td><td>Action button calling nanoflow <code>ACT_Permissions_Open(StartNodeId: Integer)</code>. The page that holds the button passes the ID, like <code>ACT_CopyFolder_Open</code> does today.</td></tr>
+      <tr><td>Pop-up</td><td>Page <code>Permissions_Popup</code> on <code>Atlas_Core.PopupLayout</code>, 1200 × 800 and resizable like the folder picker, three columns in a layout grid. Parameter: <code>PermissionSession</code>.</td></tr>
+      <tr><td>Search</td><td>Text box on <code>SearchText</code> with a Search and a clear button → <code>ACT_Permissions_Search</code>, <code>ACT_Permissions_ClearSearch</code>. It searches all of Darwin and the hits appear in the same grid as a folder's contents.</td></tr>
+      <tr><td>Back and path</td><td>Back: action button → <code>ACT_Permissions_Back</code>, disabled on the first item. Path: list view over <code>PermissionPathItem</code>, each item a folder or a search, each a link button → <code>ACT_Permissions_GoTo</code>. Opening a hit and pressing Back lands on the results again.</td></tr>
+      <tr><td>This folder, Select all folders</td><td>A check box on the folder in view (its <code>DarwinNode</code> from <code>ExplorerRoot_SelfDarwinNode</code>, attribute <code>isSelected</code>) and a link button → <code>ACT_Permissions_SelectAll</code>. Without the first one the start folder itself could never be ticked.</td></tr>
+      <tr><td>Grid</td><td>Data grid 2 on <code>DarwinNode</code> rows, folder contents or search hits alike. Name is a link button for folders → <code>ACT_Permissions_OpenFolder</code>. The first column is a check box on <code>isSelected</code>, shown only when <code>Type_name = 'Folder'</code> (the test the folder picker already uses), on change → <code>ACT_Permissions_ToggleFolder</code>.</td></tr>
+      <tr><td>1 Folders</td><td>List view over <code>PermissionFolder</code> with a remove button. The count is <code>FolderCount</code>.</td></tr>
+      <tr><td>2 Groups</td><td>Text box and Find button → <code>ACT_Permissions_FindGroups</code>. A list view over <code>PermissionGroup</code> with a check box on <code>Selected</code> shows the lookup result; a second list view over the ticked ones draws the chips, so they survive the next search.</td></tr>
+      <tr><td>3 Permissions</td><td>List view over ten <code>PermissionRight</code> rows, radio buttons on <code>Change</code> (Keep / Add / Remove), styled as one segmented control per row.</td></tr>
+      <tr><td>Apply and result</td><td>Footer button → <code>ACT_Permissions_Apply</code>. The result is another container on the same page, shown while <code>State</code> is not Ready, with the progress bar styling of the Copy folder pop-up. Apply is always enabled; a missing folder, group or change is reported as a message, like <code>SUB_CopyFolder_Validate</code> does.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3 · Data</h3>
+  <table class="t">
+    <thead><tr><th>Entity</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag new">new</span><code>PermissionSession</code></td><td>Non-persistent. StartNodeId, SearchText, FolderCount, State (Ready / Applying / Done / Failed), Message, and the three credentials. Linked to the rows in view, the path items, folders, groups and rights.</td></tr>
+      <tr><td><span class="tag new">new</span><code>PermissionPathItem</code></td><td>Non-persistent. Sequence, Kind (Folder / Search), NodeId, Name, SearchText: the path above the grid.</td></tr>
+      <tr><td><span class="tag new">new</span><code>PermissionFolder</code></td><td>Non-persistent. NodeId, Name, Location, Status (Waiting / Working / Done / Failed), Message: the ticked folders, later what was changed on each.</td></tr>
+      <tr><td><span class="tag new">new</span><code>PermissionGroup</code></td><td>Non-persistent. GroupId, Name, Selected, InResults: what the lookup found and what is ticked.</td></tr>
+      <tr><td><span class="tag new">new</span><code>PermissionRight</code></td><td>Non-persistent. Right, Change: ten rows created when the pop-up opens.</td></tr>
+      <tr><td><span class="tag new">new</span><code>ENUM_DarwinRight</code>, <code>ENUM_PermissionChange</code></td><td>The first: see, see_contents, modify, edit_attributes, add_items, reserve, add_major_version, delete_versions, delete, edit_permissions. Value names are Darwin's own keys and the captions are the labels you see, so the request is built from the enumeration itself. The second: Keep, Add, Remove. These replace the Read / Contributor / Editor / Full presets.</td></tr>
+      <tr><td><span class="tag new">new</span><code>PermissionAccess</code></td><td>Non-persistent. RightId, Rights: the group entries read from a folder while applying. The spec types an entry's permissions as text, so the mapping is checked against the real answer.</td></tr>
+      <tr><td><span class="tag reuse">reuse</span><code>DarwinNode</code>, <code>ExplorerRoot</code></td><td>Connector entities. Both the folder list call and the search already map to them (<code>IMM_Subnodes</code>, <code>IMM_Search</code>), including <code>isSelected</code>, <code>Type_name</code>, <code>Parent_id</code> and <code>Total_count</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4 · Flows</h3>
+  <table class="t">
+    <thead><tr><th>Flow</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag new">new</span><code>ACT_Permissions_Open</code></td><td>Nanoflow. Signs in once, creates the session and its ten rights, lists the start folder, looks up the first groups, shows the pop-up.</td></tr>
+      <tr><td><span class="tag new">new</span><code>ACT_Permissions_OpenFolder</code>, <code>_Back</code>, <code>_GoTo</code></td><td>Nanoflows. Show a folder, or the search results again, with the session's credentials; update the path; re-tick the rows that are already chosen.</td></tr>
+      <tr><td><span class="tag new">new</span><code>ACT_Permissions_Search</code>, <code>_ClearSearch</code></td><td>Nanoflows. Search all of Darwin through <code>SUB_Darwin_SearchApi_Gateway</code> and map the answer with <code>IMM_Search</code>.</td></tr>
+      <tr><td><span class="tag new">new</span><code>ACT_Permissions_ToggleFolder</code>, <code>_SelectAll</code>, <code>_Remove</code>, <code>_Clear</code></td><td>Nanoflows. Keep the ticked folders in <code>PermissionFolder</code>, so they survive moving around and searching.</td></tr>
+      <tr><td><span class="tag new">new</span><code>ACT_Permissions_FindGroups</code>, <code>SUB_Permissions_GetGroups</code></td><td>The nanoflow calls the REST microflow with the typed name, keeps the groups already ticked and replaces the rest of the list. The microflow needs one new JSON structure and import mapping.</td></tr>
+      <tr><td><span class="tag new">new</span><code>ACT_Permissions_Apply</code></td><td>Nanoflow. Checks there is a folder, a group and at least one Add or Remove, then calls <code>SUB_Permissions_ApplyToFolder</code> for every folder that is not Done yet. Stops at the first failure (State = Failed). Try again skips the Done folders.</td></tr>
+      <tr><td><span class="tag new">new</span><code>SUB_Permissions_ApplyToFolder</code>, <code>_GetAccess</code></td><td>Microflows. Read what the folder has now (one more JSON structure and mapping), then per group work out the result with <code>SUB_Permissions_Merge</code> and call add, change, or nothing when it is already as asked. Reading first means no guessing from error codes.</td></tr>
+      <tr><td><span class="tag new">new</span><code>SUB_Permissions_Merge</code></td><td>Microflow, no REST: what the group has now, plus the added permissions, minus the removed ones. Small and pure, so it gets unit tests like the module's other <code>UT_</code> flows.</td></tr>
+      <tr><td><span class="tag draft">draft</span><code>SUB_DarwinNode_PermissionPost</code>, <code>_Put</code></td><td>The two write calls. They are written in <code>mdlsource/155_permissions_single_calls.mdl</code> but that script is not applied to the model. I would take them from it, leave its preset levels out, and leave its delete call out unless you want groups taken off folders.</td></tr>
+      <tr><td><span class="tag reuse">reuse</span><code>SUB_CopyFolder_ListChildren</code>, <code>SUB_GetTicket</code>, <code>DS_GatewayRequest</code>, <code>SUB_GetIGAMTicket</code></td><td>As they are: the folder list with the credentials as parameters, and the sign-in called once from <code>ACT_Permissions_Open</code> exactly as <code>ACT_CopyFolder_Start</code> calls it.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5 · Darwin calls</h3>
+  <p>Request shapes are taken from the Content Server REST API 2.1.0 spec in <code>YAML - API DEFINITION</code>. That is the Content Server's own spec, not the gateway's. The gateway serves at least part of it (<code>/v3/nodes/batch/copy</code> is in it), but the bulk call is in it too and answers 404.</p>
+  <table class="t">
+    <thead><tr><th>What</th><th>Call</th></tr></thead>
+    <tbody>
+      <tr><td>List a folder</td><td><span class="tag reuse">in use</span><code>GET /v1/nodes/{id}/nodes?limit=200</code> (Copy folder and the connector's explorer use it today)</td></tr>
+      <tr><td>Search all of Darwin</td><td><span class="tag reuse">in use</span><code>POST /v2/search</code> with <code>where=…&amp;page=1&amp;limit=50</code> (the connector's explorer uses it today)</td></tr>
+      <tr><td>Find groups</td><td><span class="tag draft">in spec</span><code>GET /v2/members?where_type=1&amp;query=…&amp;limit=10</code> (<code>query</code> matches anywhere in the group name, <code>where_name</code> only the start)</td></tr>
+      <tr><td>Read a folder's access</td><td><span class="tag draft">in spec</span><code>GET /v2/nodes/{id}/permissions?limit=200</code> (it is paged, so a large page; lists the default access and every assigned group)</td></tr>
+      <tr><td>Add a group</td><td><span class="tag draft">in spec</span><code>POST /v2/nodes/{id}/permissions/custom</code> with <code>body={"permissions":[…],"right_id":group,"apply_to":0}</code> (the spec says this can only be done through the <code>body</code> parameter)</td></tr>
+      <tr><td>Change a group</td><td><span class="tag draft">in spec</span><code>PUT /v2/nodes/{id}/permissions/custom/{group}</code> with <code>body={"permissions":[…],"apply_to":0}</code> (an empty list leaves the group on the folder with no permissions)</td></tr>
+      <tr><td>Take a group off</td><td><span class="tag draft">in spec</span><code>DELETE /v2/nodes/{id}/permissions/custom/{group}?apply_to=0</code>, only if you want that (see Still open)</td></tr>
+      <tr><td>Bulk</td><td><span class="tag gone">dropped</span><code>POST …/permissions/custom/bulk</code> answers 404</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>What is and is not proven:</b> the request shapes come from the spec text, so they are right as far as the spec goes. What nobody has seen is the real gateway answering them. Everything built so far for permissions ran against the local mock, which implements the whole spec, including the bulk call the real gateway answers with 404. Four of these calls are new and untried. <b>First build step:</b> from the lab, find one group, read the access of one throwaway folder, then add that group and change it, and read the answers before any page is built. Only the REST microflows depend on those answers; the pop-up stays as designed.</div>
+
+  <h3>6 · Afterwards: take permissions out of Create folder</h3>
+  <p>Not part of this mockup. Create folder keeps working exactly as now; only the permission parts go:</p>
+  <ul>
+    <li>In <code>SUB_DarwinNodeBatch_CreateFolders</code>: the call to <code>SUB_DarwinNodeItem_ApplyPermissions</code>.</li>
+    <li>Delete the flows <code>SUB_DarwinNodeItem_ApplyPermissions</code>, <code>SUB_DarwinNode_SetPermissions</code>, <code>SUB_DarwinNodePermission_Add</code>, <code>_BuildBody</code>, <code>_GetRights</code>.</li>
+    <li>Delete the entity <code>DarwinNodePermission</code> (and its association), the attributes <code>DarwinNodeBatch.PermissionSummary</code> and <code>DarwinNodeItem.PermissionStatus</code>, and the enumerations <code>ENUM_DarwinNodePermissionLevel</code> and <code>ENUM_DarwinNodePermissionStatus</code>.</li>
+    <li>In the lab, <code>DarwinMockLab.ACT_Lab_OpenCreateFolders</code> stops adding permissions; the places that show the permission summary or status on the create pop-ups go too.</li>
+    <li>Run the Create folder tests again: same results as before.</li>
+  </ul>
+
+  <h3>7 · Still open</h3>
+  <ol class="dec">
+    <li><b>A group left with nothing.</b> If the removals leave a group with no permissions on a folder, the group stays on the folder with an empty list (a change call with no permissions; the spec says that is not the same as deleting it). Or should it be taken off the folder (a delete call)?</li>
+    <li><b>One change for every group.</b> The Keep / Add / Remove choices apply to every ticked group. Different changes for different groups means running the pop-up again. OK?</li>
+    <li><b>Where a search hit lives.</b> Hits show the ID of their parent folder, which the connector's mapping reads today. The search call can also ask for a location region (its <code>select</code> parameter) that the connector does not read; if Darwin fills it I would show it, otherwise IDs only.</li>
+    <li><b>Darwin's own rules.</b> Darwin may refuse some combinations, for example removing See while keeping See contents, or adding Modify to a group that has nothing yet. If it does, the run stops on that folder with Darwin's message and Try again continues from there. I would not copy Darwin's rules into the app unless you want it to stop you earlier.</li>
+  </ol>
+</main>
+
+<!-- ======================= THE POP-UP ======================= -->
+<div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <div class="popup">
+    <div class="ph">
+      <div><h2 id="ptitle">Folder permissions</h2><div class="sub" id="psub"></div></div>
+      <div class="ph-r">
+        <label class="mxswitch" title="Show how each part is built in Mendix"><input type="checkbox" id="mxToggle"><span>Mendix notes</span></label>
+        <button class="close" id="closeBtn" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="mx">Page <b>Permissions_Popup</b> on <b>Atlas_Core.PopupLayout</b>, 1200 × 800, resizable, three columns. Parameter <b>PermissionSession</b>. Opened by <b>ACT_Permissions_Open(StartNodeId)</b>, which signs in once and keeps OTDS ticket, gateway URL and IGAM token on the session.</div>
+
+    <!-- selection view -->
+    <div class="pb" id="formView">
+      <div class="left">
+        <div class="mx" style="margin-bottom:0">Search: text box on <b>SearchText</b> + button → <b>ACT_Permissions_Search</b>, all of Darwin (the connector's <b>POST /v2/search</b>). Back and path: list view over <b>PermissionPathItem</b>, each item a folder or a search.</div>
+        <div class="searchrow">
+          <div class="searchbox">
+            <input id="q" class="input" placeholder="Search all of Darwin…" autocomplete="off" aria-label="Search all of Darwin">
+            <button class="x" id="qClear" aria-label="Clear search" hidden>×</button>
+          </div>
+          <button class="btn" id="qGo">Search</button>
+        </div>
+        <div class="navrow">
+          <button class="btn btn-icon" id="back" title="Back" aria-label="Back">←</button>
+          <div class="crumbs" id="crumbs"></div>
+        </div>
+        <div class="infobar">
+          <label class="chk" id="thisWrap"><input type="checkbox" id="thisChk"><span>This folder: <b id="thisName"></b></span></label>
+          <div class="ib-r"><span class="muted" id="info"></span><button class="textbtn" id="selAll">Select all folders</button></div>
+        </div>
+        <div class="mx" style="margin-bottom:0">Data grid 2 over <b>DarwinNode</b> rows: the folder's contents or the search hits. Check box on <b>isSelected</b>, folders only (<b>Type_name = 'Folder'</b>). The folder name opens it.</div>
+        <div class="grid">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden></div>
+        </div>
+      </div>
+
+      <div class="rightwrap">
+        <aside class="col" aria-label="Folders and groups">
+          <section class="sec">
+            <div class="mx">List view over <b>PermissionFolder</b> (the ticked folders, kept while you move or search).</div>
+            <h3><span class="num">1</span>Folders <span class="count" id="nSel">0</span><span class="grow"></span><button class="textbtn" id="clearSel" hidden>Clear</button></h3>
+            <ul class="sel-list" id="selList"></ul>
+          </section>
+
+          <section class="sec">
+            <div class="mx">Text box + Find → <b>ACT_Permissions_FindGroups</b> (<b>GET /v2/members</b>). List view over <b>PermissionGroup</b> with check box <b>Selected</b>; chips are a second list view over the ticked ones.</div>
+            <h3><span class="num">2</span>Groups <span class="count" id="nGrp">0</span></h3>
+            <div class="chiprow" id="chips"></div>
+            <div class="findrow">
+              <input id="gq" class="input" placeholder="Find groups in Darwin…" autocomplete="off" aria-label="Find groups in Darwin">
+              <button class="btn" id="gGo">Find</button>
+            </div>
+            <div class="glist" id="glist"></div>
+            <div class="ginfo" id="ginfo"></div>
+          </section>
+        </aside>
+
+        <aside class="col" aria-label="Permissions">
+          <section class="sec">
+            <div class="mx">List view over ten <b>PermissionRight</b> rows (<b>ENUM_DarwinRight</b>), radio buttons on <b>Change</b> (<b>ENUM_PermissionChange</b>). Apply → <b>ACT_Permissions_Apply</b>.</div>
+            <h3><span class="num">3</span>Permissions</h3>
+            <p class="hint">Keep leaves a permission as it is on the folder. Add and Remove change only the ones you mark.</p>
+            <div id="rights"></div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- result view -->
+    <div class="run" id="runView" hidden>
+      <div class="run-in">
+        <div class="mx" style="margin:0 0 12px">Same page, containers shown by <b>State</b> (Ready / Applying / Done / Failed), like the Copy folder pop-up. Rows are the <b>PermissionFolder</b> objects with their <b>Status</b> and <b>Message</b>.</div>
+        <div class="run-head"><h3 id="runTitle"></h3><span class="muted" id="runCount"></span></div>
+        <div class="bar"><div id="barFill"></div></div>
+        <div class="alert" id="runAlert" hidden role="status"></div>
+        <ul class="runlist" id="runList"></ul>
+      </div>
+    </div>
+
+    <div class="logwrap">
+      <div class="loghead"><span>Darwin calls · mockup only</span><span id="logcount"></span></div>
+      <div class="logbody" id="logbody"></div>
+    </div>
+
+    <div class="pf" id="foot"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- fake Darwin (mockup only) ---------- */
+const ROOT = 2000;
+const NODES = {};
+[
+  [2000,0,'Darwin','Folder'],
+  [1000,2000,'Project Alpha','Folder'],
+  [1001,1000,'Contracts','Folder'], [1002,1000,'Designs','Folder'], [1003,1000,'Meeting notes','Folder'], [1004,1000,'Finance','Folder'],
+  [1005,1000,'Project plan.docx','Document'], [1006,1000,'Intranet shortcut','Item'],
+  [1011,1001,'2025','Folder'], [1012,1001,'2026','Folder'], [1013,1001,'Master agreement.pdf','Document'],
+  [1111,1011,'Supplier A.pdf','Document'], [1112,1011,'Supplier B.pdf','Document'], [1113,1011,'Archive','Folder'],
+  [1121,1012,'Renewal.docx','Document'], [1122,1012,'Amendment 1.pdf','Document'], [1123,1012,'Drafts','Folder'],
+  [1021,1002,'Wireframes','Folder'], [1022,1002,'Brand','Folder'], [1023,1002,'Logo.png','Document'], [1211,1021,'Home.png','Document'],
+  [1031,1003,'Weekly 2026-01-14.docx','Document'], [1032,1003,'Weekly 2026-02-11.docx','Document'], [1033,1003,'Board','Folder'],
+  [1041,1004,'Budget 2026.xlsx','Document'], [1042,1004,'Invoices','Folder'], [1421,1042,'INV-0001.pdf','Document'],
+  [1500,2000,'Project Beta','Folder'],
+  [1501,1500,'Contracts','Folder'], [1502,1500,'Meeting notes','Folder'], [1503,1500,'Roadmap.pptx','Document'],
+  [1511,1501,'2026','Folder'], [1512,1501,'Framework agreement.pdf','Document'], [1521,1502,'2026','Folder'],
+  [3000,2000,'Committees','Folder'],
+  [3001,3000,'Audit Committee','Folder'], [3002,3000,'Budget Committee','Folder'], [3003,3000,'Risk Committee','Folder'],
+  [3011,3001,'Meetings','Folder'], [3012,3001,'Reports','Folder'], [3021,3002,'Meetings','Folder'], [3031,3003,'Meetings','Folder'],
+  [3111,3011,'2025','Folder'], [3112,3011,'2026','Folder'], [3211,3021,'2026','Folder']
+].forEach(([id,parent,name,type]) => NODES[id] = {id,parent,name,type});
+
+const DIR = [
+  [777,'Audit Committee – Chairs'], [778,'Audit Committee – Members'], [779,'Audit Committee – Secretariat'],
+  [781,'Budget Committee – Chairs'], [782,'Budget Committee – Members'], [783,'Budget Committee – Secretariat'],
+  [785,'Risk Committee – Chairs'], [786,'Risk Committee – Members'], [787,'Risk Committee – Secretariat'],
+  [801,'Project Alpha – Leads'], [802,'Project Alpha – Team'], [811,'Project Beta – Leads'], [812,'Project Beta – Team'],
+  [888,'All staff – readers'], [890,'External auditors'], [900,'Legal – Reviewers'], [901,'Legal – Editors'],
+  [910,'Finance – Controllers'], [911,'Finance – Readers'], [920,'HR – Managers'], [930,'IT – Administrators'],
+  [940,'Records management'], [950,'Communications'], [960,'Procurement – Buyers']
+].map(([id,name]) => ({id,name}));
+const GROUP_PAGE = 10;
+
+const RIGHTS = [
+  ['see','See'], ['see_contents','See contents'], ['modify','Modify'], ['edit_attributes','Edit attributes'],
+  ['add_items','Add items'], ['reserve','Reserve'], ['add_major_version','Add major version'],
+  ['delete_versions','Delete versions'], ['delete','Delete'], ['edit_permissions','Edit permissions']
+];
+const KEYS = RIGHTS.map(r => r[0]);
+const LABEL = Object.fromEntries(RIGHTS);
+
+// node id -> { group id -> permissions }: what each folder already has
+const seedAcl = () => ({
+  1001: { 777:['see','see_contents','add_items'] },
+  1002: { 888:['see'] },
+  1003: { 777:['see','see_contents','modify','delete'], 778:['see','see_contents'] },
+  1004: { 910:KEYS.slice() }
+});
+let ACL = seedAcl();
+
+const isFolder = n => n.type === 'Folder';
+const kids = id => Object.values(NODES).filter(n => n.parent === id);
+const byFolderThenName = (a, b) => (!isFolder(a) - !isFolder(b)) || a.name.localeCompare(b.name, undefined, {numeric:true});
+const searchAll = q => Object.values(NODES).filter(n => n.id !== ROOT && n.name.toLowerCase().includes(q.trim().toLowerCase())).sort(byFolderThenName);
+
+/* ---------- the session (what PermissionSession holds in Mendix) ---------- */
+const S = { start:0, path:[], sel:[], groups:[], found:[], foundTotal:0, change:{}, state:'Ready', rows:{}, msg:'', signins:0, calls:0, fired:false };
+const cur = () => S.path[S.path.length - 1];
+const inSearch = () => cur().q !== undefined;
+const searchIdx = () => S.path.findIndex(p => p.q !== undefined);
+const hasSearch = () => searchIdx() >= 0;
+const isSel = id => S.sel.some(x => x.id === id);
+
+const ICON = {
+  Folder:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#7C9BF5" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.3c.4 0 .8.2 1.1.5L11.4 7h8.1A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+  Document:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#C3C7D1" d="M6.5 3h7.6L19 7.9v11.6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3z"/><path fill="#9AA0AF" d="M14 3l5 5h-3.5A1.5 1.5 0 0 1 14 6.5z"/></svg>',
+  Item:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="#C3C7D1"/><path d="M9 15l6-6M10 9h5v5" stroke="#6C7180" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- log of the Darwin calls (shown with "Mendix notes") ---------- */
+function addLog(verb, text, res, cls) {
+  const d = document.createElement('div'); d.className = 'll';
+  d.innerHTML = `<span class="v ${verb}">${verb}</span><span>${esc(text)}</span>${res ? `<span class="r ${cls || ''}">${esc(res)}</span>` : ''}`;
+  $('logbody').appendChild(d); $('logbody').scrollTop = 1e9;
+  $('logcount').textContent = `sign-ins ${S.signins} · calls ${S.calls}`;
+}
+const call = (verb, text, res, cls) => { S.calls++; addLog(verb, text, res, cls); };
+function listCall() {
+  const c = cur();
+  if (c.q !== undefined) call('POST', `/v2/search  where=${c.q}&page=1&limit=50`, '200', 'ok');
+  else call('GET', `/v1/nodes/${c.id}/nodes?limit=200`, '200', 'ok');
+}
+
+/* ---------- rendering ---------- */
+function renderNav() {
+  $('back').disabled = S.path.length < 2;
+  $('crumbs').innerHTML = S.path.map((p, i) => {
+    const label = p.q !== undefined ? `Search “${esc(p.q)}”` : esc(NODES[p.id].name);
+    return (i ? '<span class="sep">›</span>' : '') + (i === S.path.length - 1 ? `<span class="cur">${label}</span>` : `<button data-go="${i}">${label}</button>`);
+  }).join('');
+  $('qClear').hidden = !$('q').value;
+}
+
+function rowHtml(n, search) {
+  const f = isFolder(n), on = isSel(n.id);
+  return `<tr class="${f ? 'folder' : 'file'}${on ? ' sel' : ''}">
+    <td class="c-chk">${f ? `<input type="checkbox" data-sel="${n.id}" ${on ? 'checked' : ''} aria-label="Select ${esc(n.name)}">` : ''}</td>
+    <td><div class="name">${ICON[n.type]}${f ? `<button class="link" data-open="${n.id}">${esc(n.name)}</button>` : `<span>${esc(n.name)}</span>`}</div></td>
+    <td class="id">${n.id}</td><td>${n.type}</td>${search ? `<td class="id">${n.parent}</td>` : ''}<td class="c-go">${f ? '›' : ''}</td></tr>`;
+}
+
+function renderTable() {
+  const search = inSearch();
+  const rows = search ? searchAll(cur().q) : kids(cur().id).sort(byFolderThenName);
+  $('thead').innerHTML = `<tr><th></th><th>Name</th><th>Node ID</th><th>Type</th>${search ? '<th>In folder</th>' : ''}<th></th></tr>`;
+  $('rows').innerHTML = rows.map(n => rowHtml(n, search)).join('');
+  $('empty').hidden = rows.length > 0;
+  $('empty').textContent = search ? `Nothing in Darwin matches “${cur().q}”.` : 'This folder is empty.';
+  $('thisWrap').hidden = search;
+  if (!search) { const f = NODES[cur().id]; $('thisChk').checked = isSel(f.id); $('thisName').textContent = f.name; }
+  $('info').textContent = search ? `${rows.length} result${rows.length === 1 ? '' : 's'} for “${cur().q}” in all of Darwin` : `${rows.length} item${rows.length === 1 ? '' : 's'}`;
+  $('selAll').disabled = !rows.some(isFolder);
+}
+
+function renderFolders() {
+  $('nSel').textContent = S.sel.length;
+  $('clearSel').hidden = !S.sel.length;
+  $('selList').innerHTML = S.sel.length
+    ? S.sel.map(x => `<li><div><b>${esc(NODES[x.id].name)}</b><small>ID ${x.id} · ${esc(x.loc)}</small></div><button class="rm" data-rm="${x.id}" aria-label="Remove ${esc(NODES[x.id].name)}">×</button></li>`).join('')
+    : '<li class="none">Tick folders on the left. They stay ticked while you move around or search.</li>';
+}
+
+function renderGroups() {
+  $('nGrp').textContent = S.groups.length;
+  $('chips').innerHTML = S.groups.map(g => `<span class="chip">${esc(g.name)} <b>${g.id}</b><button data-rm-group="${g.id}" aria-label="Remove ${esc(g.name)}">×</button></span>`).join('');
+  $('glist').innerHTML = S.found.length
+    ? S.found.map(g => `<label class="opt"><input type="checkbox" data-group="${g.id}" ${S.groups.some(x => x.id === g.id) ? 'checked' : ''}><span>${esc(g.name)}</span><code>${g.id}</code></label>`).join('')
+    : '<div class="pad">No group in Darwin matches.</div>';
+  $('ginfo').textContent = S.foundTotal > S.found.length ? `Showing ${S.found.length} of ${S.foundTotal} groups. Type a name to narrow down.` : (S.found.length ? `${S.found.length} group${S.found.length === 1 ? '' : 's'} found.` : '');
+}
+
+function renderRights() {
+  $('rights').innerHTML = RIGHTS.map(([k, l]) => {
+    const v = S.change[k] || 'keep';
+    return `<div class="perm ${v === 'add' ? 'is-add' : v === 'remove' ? 'is-rem' : ''}" data-k="${k}"><span class="pl">${l}</span>` +
+      `<div class="seg" role="radiogroup" aria-label="${l}">` +
+      ['keep', 'add', 'remove'].map(o => `<label><input type="radio" name="p_${k}" value="${o}" ${v === o ? 'checked' : ''}><span>${o[0].toUpperCase() + o.slice(1)}</span></label>`).join('') +
+      `</div></div>`;
+  }).join('');
+}
+
+const lineHtml = l => {
+  const toks = [...l.addedNow.map(k => `<span class="tk add">+${LABEL[k]}</span>`), ...l.removedNow.map(k => `<span class="tk rem">−${LABEL[k]}</span>`)].join(' ');
+  const what = { added:'added to the folder', changed: l.emptied ? 'changed, no permissions left (the group stays on the folder)' : 'changed', same:'already as asked', none:'has no access here, nothing to remove' }[l.act];
+  return `<li><span class="gn">${esc(l.g.name)}</span>${toks}<span class="what">${what}</span></li>`;
+};
+function renderRun() {
+  const rows = S.sel.map(x => ({ x, r: S.rows[x.id] || { status:'Waiting', lines:[], note:'' } }));
+  const done = rows.filter(o => o.r.status === 'Done').length;
+  $('runTitle').textContent = S.state === 'Applying' ? 'Setting permissions…' : S.state === 'Done' ? 'Done' : 'Stopped';
+  $('runCount').textContent = `${done} of ${rows.length} folder${rows.length === 1 ? '' : 's'}`;
+  $('barFill').style.width = (rows.length ? done / rows.length * 100 : 0) + '%';
+  $('barFill').className = S.state === 'Done' ? 'ok' : S.state === 'Failed' ? 'bad' : '';
+  const a = $('runAlert');
+  a.hidden = S.state === 'Applying'; a.className = 'alert ' + (S.state === 'Done' ? 'ok' : 'bad'); a.textContent = S.msg;
+  $('runList').innerHTML = rows.map(({ x, r }) => {
+    const sym = r.status === 'Done' ? '✓' : r.status === 'Failed' ? '×' : '';
+    const note = r.note || (r.status === 'Working' ? 'Working…' : r.status === 'Waiting' ? 'Waiting' : '');
+    return `<li><span class="st ${r.status}" aria-label="${r.status}">${sym}</span><div class="t"><b>${esc(NODES[x.id].name)}</b><small>ID ${x.id} · ${esc(x.loc)}</small>` +
+      (r.lines.length ? `<ul class="lines">${r.lines.map(lineHtml).join('')}</ul>` : '') + `</div><span class="note">${esc(note)}</span></li>`;
+  }).join('');
+}
+
+function renderFooter() {
+  const f = $('foot');
+  if (S.state === 'Ready')
+    f.innerHTML = `<span class="msg" id="msg" role="alert">${esc(S.msg)}</span><div class="acts"><button class="btn" id="cancel">Cancel</button><button class="btn btn-primary" id="apply">Apply permissions</button></div>`;
+  else if (S.state === 'Applying')
+    f.innerHTML = `<span></span><div class="acts"><button class="btn btn-primary" disabled>Working…</button></div>`;
+  else if (S.state === 'Done')
+    f.innerHTML = `<span></span><div class="acts"><button class="btn" id="again">Back to selection</button><button class="btn btn-primary" id="done">Close</button></div>`;
+  else
+    f.innerHTML = `<span></span><div class="acts"><button class="btn" id="done">Close</button><button class="btn" id="again">Back to selection</button><button class="btn btn-primary" id="retry">Try again</button></div>`;
+}
+
+function render() {
+  const ready = S.state === 'Ready';
+  $('formView').hidden = !ready; $('runView').hidden = ready;
+  if (ready) { renderNav(); renderTable(); renderFolders(); renderGroups(); renderRights(); } else renderRun();
+  renderFooter();
+}
+
+/* ---------- actions (each one is a nanoflow or microflow in Mendix) ---------- */
+const touch = () => { if (S.msg) { S.msg = ''; const m = $('msg'); if (m) m.textContent = ''; } };
+const syncSearchBox = () => { $('q').value = hasSearch() ? S.path[searchIdx()].q : ''; };
+function openFolder(id) { S.path.push({ id }); syncSearchBox(); listCall(); render(); }
+function goTo(i) { S.path = S.path.slice(0, i + 1); syncSearchBox(); listCall(); render(); }
+function back() { if (S.path.length > 1) { S.path.pop(); syncSearchBox(); listCall(); render(); } }
+function doSearch() {
+  const q = $('q').value.trim();
+  if (!q) { clearSearch(); return; }
+  const i = searchIdx(); if (i >= 0) S.path = S.path.slice(0, i);
+  S.path.push({ q }); listCall(); render();
+}
+function clearSearch() {
+  const i = searchIdx(); $('q').value = '';
+  if (i >= 0) { S.path = S.path.slice(0, i); listCall(); }
+  render(); $('q').focus();
+}
+function locFor(n) {
+  if (hasSearch()) return `found by search, parent ${n.parent}`;
+  const names = S.path.map(p => NODES[p.id].name);
+  const upto = n.id === cur().id ? names.slice(0, -1) : names;
+  return upto.length ? upto.join(' › ') : 'start folder';
+}
+function toggle(id, on) {
+  const i = S.sel.findIndex(x => x.id === id);
+  if (on && i < 0) S.sel.push({ id, loc: locFor(NODES[id]) }); else if (!on && i >= 0) S.sel.splice(i, 1);
+  touch(); renderFolders();
+}
+function findGroups(q) {
+  const t = q.trim().toLowerCase();
+  const all = DIR.filter(g => !t || g.name.toLowerCase().includes(t)).sort((a, b) => a.name.localeCompare(b.name));
+  S.found = all.slice(0, GROUP_PAGE); S.foundTotal = all.length;
+  call('GET', `/v2/members?where_type=1${t ? '&query=' + q.trim() : ''}&limit=${GROUP_PAGE}`, '200', 'ok');
+  renderGroups();
+}
+
+async function apply() {
+  const adds = KEYS.filter(k => S.change[k] === 'add'), rems = KEYS.filter(k => S.change[k] === 'remove');
+  const miss = [];
+  if (!S.sel.length) miss.push('a folder');
+  if (!S.groups.length) miss.push('a group');
+  if (!adds.length && !rems.length) miss.push('a permission to Add or Remove');
+  if (miss.length) { S.msg = 'Still needed: ' + miss.join(', ') + '.'; const m = $('msg'); if (m) m.textContent = S.msg; return; }
+
+  S.state = 'Applying'; S.msg = '';
+  S.sel.forEach(x => { if (!S.rows[x.id] || S.rows[x.id].status !== 'Done') S.rows[x.id] = { status:'Waiting', lines:[], note:'' }; });
+  render();
+  const failIdx = Math.min(1, S.sel.length - 1);
+  for (let i = 0; i < S.sel.length; i++) {
+    const id = S.sel[i].id, row = S.rows[id];
+    if (row.status === 'Done') continue;
+    row.status = 'Working'; row.lines = []; renderRun();
+    await sleep(250);
+    call('GET', `/v2/nodes/${id}/permissions?limit=200`, '200', 'ok');
+    const here = ACL[id] || (ACL[id] = {});
+    for (const g of S.groups) {
+      const base = here[g.id] ? here[g.id].slice() : null, had = base || [];
+      const next = KEYS.filter(k => (had.includes(k) || adds.includes(k)) && !rems.includes(k));
+      const addedNow = adds.filter(k => !had.includes(k)), removedNow = rems.filter(k => had.includes(k));
+      let act;
+      if (!base && !next.length) act = 'none';
+      else if (!base) act = 'added';
+      else if (!addedNow.length && !removedNow.length) act = 'same';
+      else act = 'changed';
+      const url = `/v2/nodes/${id}/permissions/custom`;
+      if (act === 'added' || act === 'changed') {
+        await sleep(280);
+        if ($('failOnce').checked && i >= failIdx) {
+          $('failOnce').checked = false; S.fired = true;
+          call(act === 'added' ? 'POST' : 'PUT', act === 'added' ? url : `${url}/${g.id}`, '404 Not Found', 'bad');
+          row.status = 'Failed'; row.note = 'Darwin answered 404'; S.state = 'Failed';
+          S.msg = `Darwin answered 404 (not found) when changing “${NODES[id].name}”. The folders after it were not changed. Try again continues from here.`;
+          render(); return;
+        }
+        if (act === 'added') call('POST', `${url}  body=${JSON.stringify({ permissions:next, right_id:g.id, apply_to:0 })}`, '200', 'ok');
+        else call('PUT', `${url}/${g.id}  body=${JSON.stringify({ permissions:next, apply_to:0 })}`, '200', 'ok');
+        here[g.id] = next;
+      }
+      row.lines.push({ g, act, addedNow, removedNow, emptied: !next.length });
+    }
+    row.status = 'Done';
+    const w = row.lines.filter(l => ['added', 'changed'].includes(l.act)).length;
+    row.note = w ? `${w} change${w > 1 ? 's' : ''}` : 'nothing to change';
+    renderRun();
+  }
+  const all = S.sel.flatMap(x => S.rows[x.id].lines);
+  const w = all.filter(l => ['added', 'changed'].includes(l.act)).length, s = all.length - w;
+  S.state = 'Done';
+  S.msg = w ? `${w} change${w > 1 ? 's' : ''} made on ${S.sel.length} folder${S.sel.length > 1 ? 's' : ''}${s ? `; ${s} already as asked` : ''}.` : 'Nothing needed changing: the groups already had exactly this.';
+  if ($('failOnce').checked && !S.fired) S.msg += ' (No write call was needed, so the simulated failure did not fire.)';
+  render();
+}
+
+/* ---------- open / close ---------- */
+function openPopup() {
+  const raw = $('startId').value.trim(), id = parseInt(raw, 10), n = NODES[id];
+  if (!n || !isFolder(n)) { $('hostErr').textContent = `Folder ${raw || '?'} is not known to this mockup. Try 1000, 1001, 1500 or 3000.`; return; }
+  $('hostErr').textContent = '';
+  Object.assign(S, { start:id, path:[{ id }], sel:[], groups:[], found:[], foundTotal:0, change:{}, state:'Ready', rows:{}, msg:'', signins:1, calls:0, fired:false });
+  $('q').value = ''; $('gq').value = ''; $('logbody').innerHTML = '';
+  addLog('SIGNIN', 'OTDS ticket · gateway URL · IGAM token  → kept on PermissionSession', 'once, now', 'ok');
+  addLog('NOTE', 'every call below passes them on as plain parameters');
+  listCall(); findGroups('');
+  $('psub').textContent = `Starting in ${n.name} · folder ${id}`;
+  $('backdrop').classList.add('open');
+  render(); $('q').focus();
+}
+function closePopup() { $('backdrop').classList.remove('open'); $('openBtn').focus(); }
+
+/* ---------- wiring ---------- */
+$('openBtn').onclick = openPopup;
+$('startId').addEventListener('keydown', e => { if (e.key === 'Enter') openPopup(); });
+$('closeBtn').onclick = () => { if (S.state !== 'Applying') closePopup(); };
+$('resetData').onclick = () => { ACL = seedAcl(); $('resetData').textContent = 'Reset ✓'; setTimeout(() => $('resetData').textContent = 'Reset demo data', 1200); };
+$('mxToggle').onchange = e => document.body.classList.toggle('mxon', e.target.checked);
+
+$('back').onclick = back;
+$('crumbs').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goTo(+b.dataset.go); });
+$('qGo').onclick = doSearch;
+$('qClear').onclick = clearSearch;
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+$('q').addEventListener('input', () => { $('qClear').hidden = !$('q').value; });
+$('rows').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openFolder(+b.dataset.open); });
+$('rows').addEventListener('change', e => {
+  const c = e.target.closest('[data-sel]'); if (!c) return;
+  toggle(+c.dataset.sel, c.checked); c.closest('tr').classList.toggle('sel', c.checked);
+});
+$('thisChk').onchange = e => toggle(cur().id, e.target.checked);
+$('selAll').onclick = () => {
+  const rows = inSearch() ? searchAll(cur().q) : kids(cur().id);
+  rows.filter(isFolder).forEach(n => { if (!isSel(n.id)) S.sel.push({ id:n.id, loc:locFor(n) }); });
+  touch(); renderTable(); renderFolders();
+};
+$('selList').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { toggle(+b.dataset.rm, false); renderTable(); } });
+$('clearSel').onclick = () => { S.sel = []; touch(); renderTable(); renderFolders(); };
+
+$('gGo').onclick = () => findGroups($('gq').value);
+$('gq').addEventListener('keydown', e => { if (e.key === 'Enter') findGroups($('gq').value); });
+$('glist').addEventListener('change', e => {
+  const c = e.target.closest('[data-group]'); if (!c) return;
+  const id = +c.dataset.group;
+  if (c.checked) { if (!S.groups.some(g => g.id === id)) S.groups.push(DIR.find(g => g.id === id)); }
+  else S.groups = S.groups.filter(g => g.id !== id);
+  touch(); renderGroups();
+});
+$('chips').addEventListener('click', e => { const b = e.target.closest('[data-rm-group]'); if (b) { S.groups = S.groups.filter(g => g.id !== +b.dataset.rmGroup); touch(); renderGroups(); } });
+
+$('rights').addEventListener('change', e => {
+  const r = e.target.closest('input[type=radio]'); if (!r) return;
+  const row = r.closest('.perm'); S.change[row.dataset.k] = r.value;
+  row.className = 'perm ' + (r.value === 'add' ? 'is-add' : r.value === 'remove' ? 'is-rem' : ''); touch();
+});
+
+$('foot').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'cancel' || id === 'done') closePopup();
+  else if (id === 'apply' || id === 'retry') apply();
+  else if (id === 'again') { S.state = 'Ready'; S.rows = {}; S.msg = ''; render(); }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('backdrop').classList.contains('open') && S.state !== 'Applying') closePopup();
+});
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(t => { const on = t === b; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+  $('tab-try').hidden = b.dataset.tab !== 'try'; $('tab-plan').hidden = b.dataset.tab !== 'plan';
+  window.scrollTo(0, 0);
+});
+})();
+</script>
+</body>
+</html>

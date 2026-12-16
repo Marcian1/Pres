@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload files pop-up mockup</title>
+<!--
+  Mockup only. A small script fakes Darwin so the flow can be tried; nothing is sent anywhere.
+  Tab 1 is the demo (the "Darwin calls" panel shows every call and that sign-in happens once).
+  Tab 2 explains how each part is built in Mendix.
+  Same look and same structure as copy-folder-popup-mockup.html on purpose.
+-->
+<style>
+  :root {
+    --brand:#264AE5; --brand-dark:#1C3BC0; --text:#0A1325; --muted:#6C7180; --border:#CED0D3; --line:#E7E8EA;
+    --bg:#F5F6F8; --panel:#FAFAFB; --hover:#F1F4FE; --sel:#EAF0FF;
+    --ok:#17783A; --ok-bg:#E7F5EC; --err:#B42318; --err-bg:#FDECEA; --warn:#7A5200; --warn-bg:#FFF6DC; --warn-line:#E4C15B;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:var(--bg); }
+  button, input { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  code { font:12.5px ui-monospace,Consolas,monospace; background:#EEF0F4; border-radius:4px; padding:1px 5px; }
+  .muted { color:var(--muted); }
+
+  /* buttons and inputs */
+  .btn { height:36px; padding:0 16px; border-radius:8px; border:1px solid var(--border); background:#fff; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .btn:hover:not(:disabled) { background:var(--hover); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--brand-dark); }
+  .btn-small { height:30px; padding:0 12px; font-size:13px; }
+  .input { height:36px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:#fff; width:100%; }
+  .input:focus { outline:2px solid var(--brand); border-color:var(--brand); }
+
+  /* top bar with the two tabs */
+  .top { background:#fff; border-bottom:1px solid var(--line); padding:0 24px; display:flex; align-items:center; gap:24px; }
+  .top h1 { margin:0; font-size:16px; }
+  .tabs { display:flex; gap:4px; }
+  .tab { border:0; background:none; padding:16px 14px 13px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; }
+  .tab:hover { color:var(--text); }
+  .tab.on { color:var(--brand); border-bottom-color:var(--brand); }
+
+  /* host page (the page that owns the button) */
+  .page { max-width:1100px; margin:0 auto; padding:32px 24px 64px; display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; align-items:start; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:24px; }
+  .card h2 { margin:0 0 4px; font-size:18px; }
+  .card .sub { margin:0 0 20px; color:var(--muted); }
+  .field { margin-bottom:14px; }
+  .field label { display:block; margin-bottom:4px; font-weight:600; }
+  .field .note { margin-top:4px; font-size:12.5px; color:var(--muted); }
+  .check { display:flex; gap:8px; align-items:center; margin:4px 0 20px; color:var(--muted); cursor:pointer; }
+  .check input { width:16px; height:16px; accent-color:var(--brand); }
+  .tryit { background:var(--panel); border:1px dashed var(--border); border-radius:8px; padding:10px 12px; font-size:12.5px; color:var(--muted); margin-top:20px; }
+  .tryit b { color:var(--text); }
+
+  /* Darwin calls panel */
+  .calls { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; position:sticky; top:16px; z-index:30; }
+  .calls header { padding:12px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .calls h3 { margin:0; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .calls .once { margin:4px 0 0; font-size:12.5px; }
+  .calls ol { list-style:none; margin:0; padding:0; max-height:60vh; overflow:auto; }
+  .calls li { padding:8px 16px; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .calls li:last-child { border-bottom:0; }
+  .m { font:700 11px ui-monospace,Consolas,monospace; border-radius:4px; padding:1px 5px; margin-right:6px; }
+  .m-get { background:#E6F0FF; color:#1C3BC0; } .m-post { background:#FFF1DB; color:#8A5200; } .m-auth { background:#EDE7FF; color:#5B30C9; } .m-del { background:#FDECEA; color:#B42318; }
+  .calls .path { font:12px ui-monospace,Consolas,monospace; word-break:break-all; }
+  .calls .why { display:block; margin-top:2px; color:var(--muted); }
+
+  /* pop-up */
+  .backdrop { position:fixed; inset:0; background:rgba(10,19,37,.5); display:flex; align-items:center; justify-content:center; padding:24px; z-index:20; }
+  .popup { width:100%; max-width:640px; height:min(600px, 100%); background:#fff; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 8px 30px rgba(10,19,37,.3); }
+  .p-head { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); }
+  .p-head h2 { margin:0; font-size:18px; }
+  .close { border:0; background:none; font-size:22px; line-height:1; color:var(--muted); padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .close:hover:not(:disabled) { background:var(--hover); }
+  .close:disabled { opacity:.35; cursor:not-allowed; }
+  .p-dest { display:flex; align-items:center; gap:8px; padding:12px 24px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .p-dest .lbl { color:var(--muted); }
+  .p-dest .path { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+  .p-body { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .crumbs { display:flex; align-items:center; gap:2px; min-height:36px; margin:12px 24px; padding:0 8px; border:1px solid var(--border); border-radius:8px; background:var(--panel); overflow:hidden; }
+  .crumbs button { border:0; background:none; padding:4px 8px; border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .crumbs button:hover:not(:disabled) { background:var(--hover); }
+  .crumbs button:last-child { font-weight:700; cursor:default; }
+  .crumbs .sep { color:var(--muted); }
+  .list { flex:1; overflow:auto; border-top:1px solid var(--line); }
+  .row { display:flex; align-items:center; gap:10px; width:100%; padding:11px 24px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; }
+  button.row { cursor:pointer; }
+  button.row:hover { background:var(--hover); }
+  .row .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+  button.row .name { color:var(--brand); }
+  .row .size { color:var(--muted); font-size:12.5px; white-space:nowrap; }
+  .row .go { color:var(--muted); }
+  .row .x { border:0; background:none; color:var(--muted); font-size:18px; cursor:pointer; padding:0 6px; border-radius:6px; }
+  .row .x:hover { background:var(--hover); color:var(--text); }
+  .tag { font-size:12px; border-radius:10px; padding:1px 8px; white-space:nowrap; background:#EEF0F4; color:var(--muted); }
+  .tag.new { background:var(--ok-bg); color:var(--ok); }
+  .tag.replace { background:#E6F0FF; color:var(--brand-dark); }
+  .tag.skip { background:var(--err-bg); color:var(--err); }
+  .tag.warn { background:var(--warn-bg); color:var(--warn); }
+  .drop { margin:12px 24px; padding:18px; border:2px dashed var(--border); border-radius:10px; text-align:center; background:var(--panel); color:var(--muted); }
+  .drop.over { border-color:var(--brand); background:var(--sel); }
+  .drop .btn { margin:0 4px; }
+  .state { padding:48px 24px; text-align:center; color:var(--muted); }
+  .empty { padding:28px 24px; text-align:center; color:var(--muted); }
+  .spin { display:inline-block; width:16px; height:16px; border:2px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-3px; margin-right:6px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; border-color:var(--brand); } }
+  .alert { margin:0 24px 12px; padding:10px 14px; border-radius:8px; border-left:3px solid var(--err); background:var(--err-bg); color:var(--err); }
+  .alert.ok { border-left-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
+  .alert.warn { border-left-color:var(--warn-line); background:var(--warn-bg); color:var(--warn); }
+  .alert.fill { margin:24px; }
+  .summary { padding:8px 24px; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); background:var(--panel); }
+  .p-foot { display:flex; justify-content:flex-end; gap:8px; padding:14px 24px; border-top:1px solid var(--line); background:var(--panel); }
+  .p-foot .btn-primary { max-width:60%; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Mendix plan tab */
+  .plan { display:block; max-width:960px; }
+  .plan h2 { margin:32px 0 8px; font-size:18px; }
+  .plan h2:first-child { margin-top:0; }
+  .plan p, .plan li { max-width:78ch; }
+  .plan ol, .plan ul { margin:8px 0; padding-left:22px; }
+  table.t { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:8px 0 4px; }
+  table.t th { background:var(--panel); text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:9px 12px; border-bottom:1px solid var(--line); }
+  table.t td { vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+  table.t tr:last-child td { border-bottom:0; }
+  table.t td:first-child { width:26%; font-weight:600; }
+  .flow { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:10px 0; }
+  .flow h3 { margin:0 0 2px; font-size:14px; }
+  .flow .sig { color:var(--muted); font-size:12.5px; margin-bottom:6px; }
+  .flow ol { margin:6px 0 0; }
+  .callout { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:10px; padding:10px 14px; color:var(--warn); margin:10px 0; }
+
+  /* while the pop-up is open the call log sits at the right edge and the pop-up centres in the space left of it */
+  @media (min-width:901px) {
+    body:has(#backdrop:not([hidden])) .calls { position:fixed; top:16px; right:16px; width:320px; }
+    .backdrop { padding-right:360px; }
+  }
+  @media (max-width:900px) { .page { grid-template-columns:1fr; } .calls { position:static; } .top { padding:0 12px; } }
+  @media (max-width:520px) { .backdrop { padding:0; } .popup { height:100%; border-radius:0; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Upload files</h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" role="tab" data-tab="try" aria-selected="true">Try it</button>
+    <button class="tab" role="tab" data-tab="plan" aria-selected="false">Build it in Mendix</button>
+  </nav>
+</div>
+
+<!-- ========================= TAB 1: DEMO ========================= -->
+<main id="tab-try" class="page">
+  <section class="card">
+    <h2>Upload tools</h2>
+    <p class="sub">The page that owns the button. In Mendix the ID is fixed in the button's nanoflow call; here you can change it to try things.</p>
+
+    <div class="field">
+      <label for="startId">Pop-up opens in <code>StartFolderId</code></label>
+      <input id="startId" class="input" inputmode="numeric" value="210">
+      <div class="note">The user can change folder inside the pop-up, but never above <code>RootFolderId</code> (here 100).</div>
+    </div>
+    <label class="check"><input type="checkbox" id="simFail"> Mockup only: make the "purge old versions" call fail</label>
+    <button class="btn btn-primary" id="openBtn">Upload files…</button>
+
+    <div class="tryit">
+      <b>Things to try.</b> The pop-up opens in <i>Project Alpha</i>. Click <b>Add sample files</b>: <i>Plan.docx</i> already exists with 4 versions (replaced, old ones purged),
+      <i>New report.pdf</i> is new, <i>Readme.txt</i> exists but keeps no versions (skipped), <i>Designs</i> is a folder name (skipped),
+      <i>Site video.mp4</i> is 180 MB and goes through the large-file calls. Or pick real files: only the names and sizes are used. Start 9998 does not exist.
+    </div>
+  </section>
+
+  <aside class="calls" aria-label="Darwin calls">
+    <header>
+      <h3>Darwin calls</h3>
+      <p class="once" id="onceLine">Nothing called yet.</p>
+    </header>
+    <ol id="callList"></ol>
+  </aside>
+</main>
+
+<!-- ========================= TAB 2: MENDIX PLAN ========================= -->
+<main id="tab-plan" class="page plan" hidden>
+  <h2>What gets built</h2>
+  <p>One button on any page. It calls one nanoflow with two numbers. The pop-up lets the user pick files, shows for each one whether it is <b>new</b>, <b>replaces an existing document</b> or <b>cannot be uploaded</b>, and then uploads them one by one. When a document with the same name already exists, the file becomes its newest version and <b>every older version is purged</b>. New names simply create the document.</p>
+
+  <table class="t">
+    <tr><th>Parameter</th><th>Meaning</th></tr>
+    <tr><td><code>StartFolderId</code> (Integer)</td><td>The folder the pop-up opens in. Fixed per button.</td></tr>
+    <tr><td><code>RootFolderId</code> (Integer)</td><td>The user cannot browse above this folder (often the same as <code>StartFolderId</code>).</td></tr>
+  </table>
+
+  <h2>Darwin calls (from the YAML)</h2>
+  <p>Five calls do the whole job, plus the sign-in. Two more only for big files. Only the last two are new to the project; the folder list and the document create already exist.</p>
+  <table class="t">
+    <tr><th>Used for</th><th>Call</th><th>Why this one</th></tr>
+    <tr><td>Open a folder / check it exists</td><td><code>GET /v2/nodes/{id}?fields=properties{id,name,container}</code> and <code>GET /v1/nodes/{id}/nodes?where_type=-1&amp;sort=name&amp;limit=200</code></td><td>Same two calls as the Copy folder pop-up, reused as they are (<code>SUB_CopyFolder_GetFolder</code> / <code>ListFolders</code> can be shared, or renamed to a neutral <code>SUB_Darwin_…</code>).</td></tr>
+    <tr><td>New or existing? (once for all files)</td><td><code>POST /v1/validation/nodes</code><br>body <code>{"parent_id":N,"names":["a.docx","b.pdf"]}</code></td><td>One call for the whole selection. For every name it answers: the <b>id</b> of the node already there (null = new name), its <b>type</b> (folder or document) and <b>versioned</b> (true/false). That is exactly the three facts the pop-up needs. The older <code>/v1/validation/nodes/names</code> only returns the clashes, without <code>versioned</code>.</td></tr>
+    <tr><td>New document</td><td><code>POST /v1/nodes</code> (form-data: type 144, parent_id, name, file)</td><td>Already in the project (<code>SUB_Darwin_CreateDocumentApiGateway</code>). Nothing to purge, it has one version.</td></tr>
+    <tr><td><b>Replace</b>: add the new version</td><td><code>POST /v2/nodes/{id}/versions</code><br>form-data: <code>file</code>, <code>add_major_version=false</code></td><td>Puts the file on the existing document as its newest version. The document keeps its ID, name, categories and permissions. (<code>PUT /v2/nodes/{id}/content</code> does not exist in the spec; this is the supported way.)</td></tr>
+    <tr><td><b>Replace</b>: purge the old versions</td><td><code>DELETE /v2/nodes/{id}/versions?number_to_keep=1</code></td><td>Built for this: keeps the newest version and deletes the rest in one call. No need to list versions and delete them one by one.</td></tr>
+    <tr><td>Big files only</td><td><code>GET /v2/multipart/settings</code>, <code>POST /v2/multipart</code>, <code>POST /v2/multipart/{key}/{part}</code>, <code>POST /v2/multipart/{key}</code></td><td>Large File Upload. The result is an <code>upload_key</code> that is sent instead of <code>file</code> in the create or add-version call above. Phase 2: leave out until a file is too big for one request.</td></tr>
+  </table>
+  <div class="callout"><b>The order is deliberate: add the new version first, purge second.</b> If the upload fails, nothing was deleted. If only the purge fails, the file is safely uploaded and the pop-up says "uploaded, old versions not removed" (amber), so the user can try the purge again without uploading twice.</div>
+  <div class="callout"><b>Not tried against the gateway yet.</b> Prove with one real replace before building the rest: (1) the add-version call over the gateway with form-data and a bearer token, (2) that <code>number_to_keep=1</code> leaves exactly one version, (3) <b>advanced versioning</b>: the spec says purge then only removes <i>minor</i> versions. Major versions would stay. If your folders use advanced versioning, the purge becomes "list versions, delete each older one" (<code>DELETE /v2/nodes/{id}/versions/{n}</code>), which is more calls but the same pop-up.</div>
+
+  <h2>Credentials: fetched once</h2>
+  <ol>
+    <li>The opening nanoflow gets the OTDS ticket, the gateway base URL and the IGAM access token, one time each.</li>
+    <li>They are kept on the pop-up's session object (client memory only, never stored in the database).</li>
+    <li>Every sub-flow takes <code>OTDSTicket</code>, <code>BaseURL</code> and <code>AccessToken</code> as parameters. No sub-flow signs in. The "Darwin calls" panel on tab 1 counts sign-ins so this can be seen.</li>
+  </ol>
+
+  <h2>Data</h2>
+  <table class="t">
+    <tr><th>Entity</th><th>Holds</th></tr>
+    <tr><td><code>UploadSession</code> (non-persistent)</td><td><code>DestinationId</code>, <code>DestinationName</code>, <code>RootFolderId</code>, <code>State</code> (Checking, Invalid, Choosing, Uploading, Done), <code>Message</code>, and the three credentials.</td></tr>
+    <tr><td><code>UploadFile</code> (<b>specialization of <code>System.FileDocument</code></b>)</td><td>The chosen file plus <code>Status</code> (Checking, New, Replace, NoVersions, FolderClash, Uploading, Uploaded, Replaced, PurgeFailed, Failed), <code>ExistingNodeId</code>, <code>Message</code>. Association to <code>UploadSession</code>. A file document has to be a real entity because the REST call needs its content on the server; delete all of them when the pop-up closes.</td></tr>
+    <tr><td><code>UploadFolderItem</code> (non-persistent)</td><td>Sub-folder shown while changing folder: <code>FolderId</code>, <code>Name</code>. Same idea as <code>CopyFolderItem</code>. Breadcrumb = <code>UploadPathItem</code> list as in Copy folder.</td></tr>
+  </table>
+
+  <h2>Flows</h2>
+  <p>Screen flows are nanoflows (no REST in them). Every Darwin call sits in a small microflow with the three credentials as parameters.</p>
+
+  <div class="flow">
+    <h3>ACT_Upload_Open</h3>
+    <div class="sig">Button action. (StartFolderId, RootFolderId)</div>
+    <ol>
+      <li>Create <code>UploadSession</code> with state Checking and show the pop-up.</li>
+      <li>Sign in once and store the three credentials. Failure: state Invalid with the sign-in message.</li>
+      <li>Check the start folder (existing <code>GetFolder</code> microflow). Not found or not a folder: state Invalid.</li>
+      <li>State Choosing.</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <h3>ACT_Upload_FilesAdded</h3>
+    <div class="sig">The file uploader's "on upload" action, and "Use this folder". (UploadSession)</div>
+    <ol>
+      <li>Remove duplicates by name. Set the status of every file to Checking.</li>
+      <li><code>SUB_Upload_CheckNames</code> once with all the names. Match the answer back by name (case-insensitive, Darwin follows the database collation).</li>
+      <li>Set each status: not in the answer = <b>New</b>; a folder = <b>FolderClash</b>; versioned document = <b>Replace</b> (store <code>ExistingNodeId</code>); not versioned = <b>NoVersions</b>.</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <h3>ACT_Upload_Run</h3>
+    <div class="sig">"Upload" button. (UploadSession)</div>
+    <ol>
+      <li>State Uploading.</li>
+      <li>WHILE loop over the files that are New or Replace, one at a time: call <code>ACT_Upload_One</code>. A nanoflow loop (not a microflow loop) so the list updates after every file.</li>
+      <li>State Done. The user sees one result per file, including the skipped ones.</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <h3>ACT_Upload_One</h3>
+    <div class="sig">Microflow, one file. (UploadFile, credentials)</div>
+    <ol>
+      <li>Status New: <code>SUB_Darwin_CreateDocument</code> (existing). Failed: status Failed with the message. Otherwise Uploaded.</li>
+      <li>Status Replace: <code>SUB_Upload_AddVersion</code> (NodeId, file). Failed: status Failed, stop.</li>
+      <li>Then <code>SUB_Upload_PurgeVersions</code> (NodeId). Failed: status PurgeFailed. Otherwise Replaced.</li>
+      <li>Each Darwin call has custom error handling without rollback, so a failed file never stops the next one.</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <h3>Microflows with a Darwin call</h3>
+    <div class="sig">Each takes (OTDSTicket, BaseURL, AccessToken) plus its own parameter</div>
+    <ol>
+      <li><code>SUB_Upload_CheckNames</code> (ParentId, list of names) &rarr; list of {id, name, type, versioned}. Needs a small JSON structure and import mapping.</li>
+      <li><code>SUB_Upload_AddVersion</code> (NodeId, UploadFile) &rarr; true or false</li>
+      <li><code>SUB_Upload_PurgeVersions</code> (NodeId) &rarr; true or false</li>
+    </ol>
+  </div>
+
+  <h2>Pop-up widgets</h2>
+  <table class="t">
+    <tr><th>Part</th><th>Mendix widget</th></tr>
+    <tr><td>Pop-up</td><td>Page on <code>Atlas_Core.PopupLayout</code>, data view on <code>UploadSession</code></td></tr>
+    <tr><td>Choose files</td><td><b>File uploader</b> pluggable widget (multiple files, drag and drop, creates <code>UploadFile</code> objects, "on upload" action). It is <b>not in this project's widgets folder</b>; it comes from the Marketplace (<code>mxcli</code> can download it). The built-in File manager works too but takes one file at a time.</td></tr>
+    <tr><td>Destination + "Change folder"</td><td>Dynamic text and a button that switches the pop-up between two containers visible by <code>State</code> / a Boolean <code>Browsing</code></td></tr>
+    <tr><td>Browse folders</td><td>Breadcrumb list view and folder list view, copied from the Copy folder pop-up</td></tr>
+    <tr><td>File list</td><td>List view over <code>UploadFile</code>: name, size, a status tag (Atlas badge classes by <code>Status</code>), a remove button (delete object)</td></tr>
+    <tr><td>Message</td><td>Container visible when <code>Message</code> is not empty, styled by state</td></tr>
+    <tr><td>Footer</td><td>Cancel, and "Upload N files" (enabled when at least one file is New or Replace); after Done only Close</td></tr>
+  </table>
+
+  <h2>Open points</h2>
+  <ul>
+    <li>Whether the folders use simple or advanced versioning (see the callout above). Decides if the purge is one call or a loop.</li>
+    <li>Big files: the multipart calls are shown in the demo but left out of the first build. The spec does not say from what size the single request stops working; <code>GET /v2/multipart/settings</code> gives the limits.</li>
+    <li>A file whose existing document is not versioned is skipped and reported, never overwritten. If you want it replaced anyway, the answer is a Darwin setting on the document, not a call this pop-up makes.</li>
+    <li>Folders are not uploaded, only files. Uploading a whole folder tree is a different feature.</li>
+  </ul>
+</main>
+
+<!-- ========================= POP-UP ========================= -->
+<div class="backdrop" id="backdrop" hidden>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="p-head">
+      <h2 id="pTitle">Upload files</h2>
+      <button class="close" id="closeBtn" aria-label="Close">×</button>
+    </div>
+    <div class="p-dest" id="pDest" hidden>
+      <span class="lbl">Upload to</span> <span>📁</span> <span class="path" id="destPath"></span>
+      <button class="btn btn-small" id="changeBtn" data-a="change">Change folder</button>
+    </div>
+    <div class="p-body" id="pBody"></div>
+    <div class="p-foot" id="pFoot"></div>
+  </div>
+</div>
+
+<input type="file" id="picker" multiple hidden>
+
+<script>
+/* ---------- fake Darwin (mockup only) ---------- */
+const MB = 1024 * 1024;
+const DB = {};
+const add = (id, name, container, parent, versions) => DB[id] = { id, name, container, parent, versions };   // versions: number, or null = node keeps no versions
+add(100,'Company drive',true,0);
+add(200,'Projects',true,100);
+add(210,'Project Alpha',true,200);
+add(211,'Designs',true,210);
+add(212,'Plan.docx',false,210,4);
+add(213,'Readme.txt',false,210,null);
+add(220,'Project Beta',true,200);
+add(221,'Budget.xlsx',false,220,2);
+add(300,'Shared',true,100);
+add(310,'Reports',true,300);
+let nextId = 5000;
+const LARGE = 50 * MB;       // from GET /v2/multipart/settings in the real flow
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const kids = id => Object.values(DB).filter(n => n.parent === id);
+const size = b => b >= MB ? (b / MB).toFixed(b >= 100 * MB ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+let signIns = 0, callNo = 0;
+function logCall(kind, method, path, why) {
+  callNo++;
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="m m-${kind}">${method}</span><span class="path">${esc(path)}</span>${why ? `<span class="why">${esc(why)}</span>` : ''}`;
+  $('callList').appendChild(li);
+  li.scrollIntoView({ block:'nearest' });
+  $('onceLine').innerHTML = `<b>Sign-ins: ${signIns}</b> &middot; ${callNo} calls`;
+}
+
+async function signIn() {
+  signIns++;
+  for (const t of ['OTDS ticket', 'Gateway request (base URL)', 'IGAM access token']) { logCall('auth', 'AUTH', t, 'fetched once'); await sleep(120); }
+  return { ticket:'otds-ticket', baseUrl:'https://gateway', token:'access-token' };
+}
+async function getFolder(c, id) {
+  logCall('get', 'GET', `/v2/nodes/${id}?fields=properties{id,name,container}`, 'same ticket and token');
+  await sleep(220);
+  const n = DB[id];
+  return n ? { ok:true, name:n.name, container:n.container } : { ok:false };
+}
+async function listFolders(c, id) {
+  logCall('get', 'GET', `/v1/nodes/${id}/nodes?where_type=-1&sort=name&limit=200`, 'same ticket and token');
+  await sleep(220);
+  return kids(id).filter(n => n.container).sort((a, b) => a.name.localeCompare(b.name));
+}
+/* ONE call for every file in the list. Answer per name: id (null = free), type, versioned */
+async function checkNames(c, parentId, names) {
+  logCall('post', 'POST', '/v1/validation/nodes', `body {"parent_id":${parentId},"names":[${names.length} names]} · one call for all files`);
+  await sleep(300);
+  return names.map(name => {
+    const n = kids(parentId).find(k => k.name.toLowerCase() === name.toLowerCase());   // database collation: case-insensitive
+    return n ? { name, id:n.id, type:n.container ? 0 : 144, versioned:n.versions !== null } : { name, id:null, type:144, versioned:true };
+  });
+}
+async function multipartUpload(c, f, first) {
+  if (first) { logCall('get', 'GET', '/v2/multipart/settings', 'limits, read once'); await sleep(150); }
+  logCall('post', 'POST', '/v2/multipart', `file_name, file_size=${f.size}, mime_type → upload_key`); await sleep(200);
+  const parts = Math.ceil(f.size / (64 * MB));
+  for (let i = 1; i <= parts; i++) { logCall('post', 'POST', `/v2/multipart/{upload_key}/${i}`, `part ${i} of ${parts}`); await sleep(300); }
+  logCall('post', 'POST', '/v2/multipart/{upload_key}', 'complete'); await sleep(150);
+  return 'upload_key';
+}
+async function createDoc(c, parentId, f, key) {
+  logCall('post', 'POST', '/v1/nodes', `type 144, parent_id ${parentId}, name "${f.name}", ${key ? 'upload_key' : 'file'}`);
+  await sleep(500);
+  add(nextId++, f.name, false, parentId, 1);
+  return true;
+}
+async function addVersion(c, nodeId, f, key) {
+  logCall('post', 'POST', `/v2/nodes/${nodeId}/versions`, `${key ? 'upload_key' : 'file'}, add_major_version=false`);
+  await sleep(500);
+  DB[nodeId].versions++;
+  return true;
+}
+async function purgeVersions(c, nodeId) {
+  logCall('del', 'DELETE', `/v2/nodes/${nodeId}/versions?number_to_keep=1`, 'keeps the newest, deletes the rest');
+  await sleep(400);
+  if ($('simFail').checked) return false;
+  DB[nodeId].versions = 1;
+  return true;
+}
+
+/* ---------- the pop-up session (UploadSession in Mendix) ---------- */
+let S = null;
+function resetLog() { signIns = 0; callNo = 0; $('callList').innerHTML = ''; $('onceLine').textContent = 'Nothing called yet.'; }
+
+async function openPopup() {
+  const startId = $('startId').value.trim();
+  resetLog();
+  const me = S = { state:'checking', status:'Signing in to Darwin…', msg:'', browsing:false, files:[], root:100, dest:null, path:[], items:[], loading:false, usedMultipart:false };
+  $('backdrop').hidden = false; render();
+  me.c = await signIn(); if (S !== me) return;
+  me.status = 'Checking the folder…'; render();
+  const a = await getFolder(me.c, startId); if (S !== me) return;
+  if (!a.ok)        { me.state = 'invalid'; me.msg = `The folder (ID ${startId}) was not found, or you do not have access to it.`; return render(); }
+  if (!a.container) { me.state = 'invalid'; me.msg = `The item (ID ${startId}) is not a folder.`; return render(); }
+  me.dest = { id:+startId, name:a.name };
+  me.state = 'choose'; render();
+}
+
+/* classify every file against the destination with one call */
+async function classify() {
+  const me = S; if (!me.files.length) return render();
+  me.files.forEach(f => { f.status = 'checking'; f.msg = ''; }); render();
+  const answer = await checkNames(me.c, me.dest.id, me.files.map(f => f.name)); if (S !== me) return;
+  me.files.forEach((f, i) => {
+    const r = answer[i];
+    f.nodeId = r.id;
+    f.status = r.id === null ? 'new' : r.type === 0 ? 'folder' : r.versioned ? 'replace' : 'noversions';
+  });
+  render();
+}
+
+function addFiles(list) {
+  if (!S || S.state !== 'choose') return;
+  let dup = 0;
+  for (const f of list) {
+    if (S.files.some(x => x.name.toLowerCase() === f.name.toLowerCase())) { dup++; continue; }
+    S.files.push({ name:f.name, size:f.size, status:'checking', state:'', msg:'' });
+  }
+  S.msg = dup ? `${dup} file${dup > 1 ? 's' : ''} with the same name ${dup > 1 ? 'were' : 'was'} already in the list.` : '';
+  classify();
+}
+const SAMPLES = [['Plan.docx', 240 * 1024], ['New report.pdf', 1.8 * MB], ['Readme.txt', 4 * 1024], ['Designs', 12 * 1024], ['Site video.mp4', 180 * MB]];
+
+/* browsing for another destination (same explorer as Copy folder) */
+async function startBrowse() {
+  S.browsing = true; S.msg = ''; S.path = [{ id:S.root, name:DB[S.root].name }]; await loadFolders();
+}
+async function loadFolders() {
+  const me = S; me.loading = true; render();
+  const items = await listFolders(me.c, me.path[me.path.length - 1].id); if (S !== me) return;
+  me.items = items; me.loading = false; render();
+}
+function enter(id) { S.path.push({ id, name:DB[id].name }); loadFolders(); }
+function crumb(i) { S.path.length = i + 1; loadFolders(); }
+function useFolder() { const p = S.path[S.path.length - 1]; S.dest = { id:p.id, name:p.name }; S.browsing = false; classify(); }
+
+const uploadable = () => S.files.filter(f => f.status === 'new' || f.status === 'replace');
+
+async function run() {
+  const me = S; me.state = 'upload'; me.msg = ''; render();
+  let multipartSeen = false;
+  for (const f of uploadable()) {
+    f.state = 'busy'; f.msg = 'Uploading…'; render();
+    let key = null;
+    if (f.size >= LARGE) { key = await multipartUpload(me.c, f, !multipartSeen); multipartSeen = true; if (S !== me) return; }
+    if (f.status === 'new') {
+      await createDoc(me.c, me.dest.id, f, key); if (S !== me) return;
+      f.state = 'ok'; f.msg = 'Uploaded as a new document.';
+    } else {
+      await addVersion(me.c, f.nodeId, f, key); if (S !== me) return;
+      f.msg = 'Removing older versions…'; render();
+      const purged = await purgeVersions(me.c, f.nodeId); if (S !== me) return;
+      if (purged) { f.state = 'ok'; f.msg = 'Replaced. All older versions were removed.'; }
+      else        { f.state = 'warn'; f.msg = 'Uploaded as the newest version, but the older versions could not be removed.'; }
+    }
+    render();
+  }
+  me.state = 'done'; render();
+}
+
+function closePopup() { if (S && S.state === 'upload') return; S = null; $('backdrop').hidden = true; }
+
+/* ---------- drawing ---------- */
+const TAG = { checking:['', 'checking…'], new:['new', 'New'], replace:['replace', 'Replaces existing'], noversions:['skip', 'Cannot replace: no versions'], folder:['skip', 'Name used by a folder'] };
+
+function render() {
+  if (!S) return;
+  const st = S.state;
+  $('closeBtn').disabled = st === 'upload';
+  $('pDest').hidden = !(st === 'choose' && !S.browsing);
+  if (S.dest) $('destPath').textContent = S.dest.name;
+
+  let body = '', foot = '';
+  if (st === 'checking') {
+    body = `<div class="state"><span class="spin"></span>${esc(S.status)}</div>`;
+    foot = `<button class="btn" data-a="close">Cancel</button>`;
+  } else if (st === 'invalid') {
+    body = `<div class="alert fill">${esc(S.msg)}</div>`;
+    foot = `<button class="btn btn-primary" data-a="close">Close</button>`;
+  } else if (st === 'choose' && S.browsing) {
+    const crumbs = S.path.map((p, i, a) => `${i ? '<span class="sep">›</span>' : ''}<button data-a="crumb" data-i="${i}" ${i === a.length - 1 ? 'disabled' : ''}>${esc(p.name)}</button>`).join('');
+    const list = S.loading ? `<div class="state"><span class="spin"></span>Loading folders…</div>`
+      : !S.items.length ? `<div class="empty">No folders in here.<br>You can still upload into this folder.</div>`
+      : S.items.map(n => `<button class="row" data-a="enter" data-id="${n.id}"><span>📁</span><span class="name">${esc(n.name)}</span><span class="go">›</span></button>`).join('');
+    body = `<div class="crumbs">${crumbs}</div><div class="list">${list}</div>`;
+    foot = `<button class="btn" data-a="cancelBrowse">Back to files</button>
+      <button class="btn btn-primary" data-a="useFolder" ${S.loading ? 'disabled' : ''}>Use "${esc(S.path[S.path.length - 1].name)}"</button>`;
+  } else if (st === 'choose') {
+    const rows = S.files.map((f, i) => `<div class="row"><span>📄</span><span class="name">${esc(f.name)}</span><span class="size">${size(f.size)}</span>
+        <span class="tag ${TAG[f.status][0]}">${TAG[f.status][1]}</span><button class="x" data-a="remove" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button></div>`).join('');
+    const n = { new:0, replace:0, skip:0 };
+    S.files.forEach(f => { if (f.status === 'new') n.new++; else if (f.status === 'replace') n.replace++; else if (f.status !== 'checking') n.skip++; });
+    const checking = S.files.some(f => f.status === 'checking');
+    body = `<div class="drop" id="drop">Drop files here or <button class="btn btn-small" data-a="pick">Choose files…</button><button class="btn btn-small" data-a="samples">Add sample files</button>
+        <div style="font-size:12.5px;margin-top:6px">Files with the same name as one already in the folder replace it and purge its older versions.</div></div>
+      ${S.msg ? `<div class="alert warn" role="alert">${esc(S.msg)}</div>` : ''}
+      <div class="list">${rows || '<div class="empty">No files chosen yet.</div>'}</div>
+      ${S.files.length ? `<div class="summary">${checking ? 'Checking the folder…' : `${n.new} new · ${n.replace} replace · ${n.skip} skipped`}</div>` : ''}`;
+    const k = uploadable().length;
+    foot = `<button class="btn" data-a="close">Cancel</button>
+      <button class="btn btn-primary" data-a="run" ${k && !checking ? '' : 'disabled'}>${k ? `Upload ${k} file${k > 1 ? 's' : ''}` : 'Upload'}</button>`;
+  } else {
+    const rows = S.files.map(f => {
+      if (f.status === 'noversions' || f.status === 'folder' || f.status === 'checking') return `<div class="row"><span>⏭</span><span class="name">${esc(f.name)}</span><span class="tag skip">Skipped</span></div>`;
+      const icon = f.state === 'busy' ? '<span class="spin"></span>' : f.state === 'ok' ? '✅' : f.state === 'warn' ? '⚠️' : '⏳';
+      const tag = f.state === 'warn' ? 'warn' : f.state === 'ok' ? 'new' : '';
+      return `<div class="row"><span>${icon}</span><span class="name">${esc(f.name)}</span><span class="tag ${tag}">${esc(f.msg || 'Waiting')}</span></div>`;
+    }).join('');
+    const warn = S.files.some(f => f.state === 'warn');
+    const head = st === 'done'
+      ? `<div class="alert ${warn ? 'warn' : 'ok'}" style="margin-top:12px"><b>${warn ? 'Done, with a warning.' : 'Done.'}</b> ${uploadable().length} file${uploadable().length > 1 ? 's' : ''} uploaded to "${esc(S.dest.name)}".${S.files.length - uploadable().length ? ` ${S.files.length - uploadable().length} skipped.` : ''}</div>`
+      : `<div class="state" style="padding:16px 24px 4px"><span class="spin"></span>Uploading to "${esc(S.dest.name)}"… Keep this window open.</div>`;
+    body = `${head}<div class="list">${rows}</div>`;
+    foot = st === 'done' ? `<button class="btn btn-primary" data-a="close">Close</button>` : `<button class="btn btn-primary" disabled>Uploading…</button>`;
+  }
+  $('pBody').innerHTML = body;
+  $('pFoot').innerHTML = foot;
+  const d = $('drop');
+  if (d) {
+    d.ondragover = e => { e.preventDefault(); d.classList.add('over'); };
+    d.ondragleave = () => d.classList.remove('over');
+    d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); addFiles([...e.dataTransfer.files]); };
+  }
+}
+
+/* ---------- events ---------- */
+$('pBody').addEventListener('click', onAct);
+$('pFoot').addEventListener('click', onAct);
+$('pDest').addEventListener('click', onAct);
+function onAct(e) {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled || !S) return;
+  const a = b.dataset.a;
+  if (a === 'close') closePopup();
+  else if (a === 'pick') $('picker').click();
+  else if (a === 'samples') addFiles(SAMPLES.map(([name, size]) => ({ name, size })));
+  else if (a === 'remove') { S.files.splice(+b.dataset.i, 1); S.msg = ''; render(); }
+  else if (a === 'run') run();
+  else if (a === 'change') startBrowse();
+  else if (a === 'enter') enter(+b.dataset.id);
+  else if (a === 'crumb') crumb(+b.dataset.i);
+  else if (a === 'useFolder') useFolder();
+  else if (a === 'cancelBrowse') { S.browsing = false; render(); }
+}
+$('picker').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+$('openBtn').onclick = openPopup;
+$('closeBtn').onclick = closePopup;
+document.addEventListener('keydown', e => e.key === 'Escape' && closePopup());
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(t => { const on = t === b; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+  $('tab-try').hidden = b.dataset.tab !== 'try';
+  $('tab-plan').hidden = b.dataset.tab !== 'plan';
+});
+</script>
+</body>
+</html>

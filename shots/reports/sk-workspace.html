@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darwin tools prototype</title>
+<!--
+  Working prototype, built only from things Mendix can do out of the box.
+  One page with one tile per requirement. Each tile opens ONE pop-up page.
+  Every pop-up has the same skeleton (Atlas PopupLayout):
+      title bar | data view body | footer with 1-2 buttons
+  and the same three states, driven by one enum attribute on a non-persistent entity:
+      Ready (form)  ->  Running (progress + list)  ->  Done / Failed (message + list)
+  Tick "Show Mendix build notes" in the dark bar to see, per pop-up: page, data, microflows, REST call, widgets.
+  Fake Darwin lives in memory; reload to reset.
+-->
+<style>
+  :root { --brand:#264AE5; --brand-dark:#1c3bc0; --text:#0A1325; --muted:#6C7180; --border:#CED0D3; --line:#E7E8EA; --ok:#3CB33D; --ok-bg:#EEF9EE; --warn:#E4A11B; --warn-bg:#FDF5E6; --err:#E33F4E; --err-bg:#FCECEE; --bg:#F5F6F8; --hover:#F1F4FE; --soft:#FAFAFB; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:var(--bg); min-height:100vh; }
+  button,input,select { font:inherit; color:inherit; }
+  code { font:12px Consolas,monospace; background:#EEF0F3; padding:1px 5px; border-radius:4px; }
+  .top { background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:0 24px; height:56px; }
+  .logo { font-weight:700; font-size:16px; display:flex; align-items:center; gap:8px; } .logo i { width:22px; height:22px; border-radius:6px; background:var(--brand); display:inline-block; }
+  .user { margin-left:auto; display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
+  .avatar { width:34px; height:34px; border-radius:50%; background:var(--hover); color:var(--brand); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  main { max-width:1040px; margin:0 auto; padding:28px 24px 100px; }
+  h1 { font-size:24px; margin:0 0 4px; } .sub { color:var(--muted); font-size:13px; } .muted { color:var(--muted); }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:28px 0 10px; }
+
+  /* tiles: a list view with a container template */
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .tile { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(10,19,37,.08); padding:18px 20px; display:flex; flex-direction:column; gap:6px; border:1px solid transparent; cursor:pointer; text-align:left; }
+  .tile:hover { border-color:var(--brand); box-shadow:0 4px 14px rgba(38,74,229,.12); }
+  .tile .t { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .tile b { font-size:16px; } .tile p { margin:0; color:var(--muted); flex:1; }
+  .tile .go { color:var(--brand); font-weight:600; margin-top:6px; }
+  .tile .cur { font-size:12px; color:var(--text); background:#F1F2F4; border-radius:6px; padding:2px 8px; align-self:flex-start; margin-top:4px; }
+  .pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .pill.built { background:var(--ok-bg); color:#237A24; } .pill.part { background:var(--warn-bg); color:#8A5D00; } .pill.new { background:var(--hover); color:var(--brand); }
+
+  /* buttons + form */
+  .btn { height:36px; padding:0 16px; font-weight:600; border-radius:8px; border:1px solid var(--border); background:#fff; cursor:pointer; white-space:nowrap; } .btn:hover { background:var(--hover); }
+  .btn-primary { background:var(--brand); border-color:var(--brand); color:#fff; } .btn-primary:hover { background:var(--brand-dark); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; } .btn-sm { height:30px; padding:0 12px; font-size:13px; }
+  .link { background:none; border:0; color:var(--brand); font-weight:600; font-size:13px; cursor:pointer; padding:0; } .link:hover { text-decoration:underline; }
+  .fg { margin-bottom:16px; } .fg > label { display:block; margin-bottom:4px; font-weight:600; }
+  .fc { width:100%; height:38px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:#fff; } .fc[readonly] { background:#F8F9FB; } .fc:focus { outline:2px solid var(--brand); border-color:var(--brand); }
+  .irow { display:flex; gap:8px; } .irow .fc { flex:1; }
+  .hint { margin-top:4px; font-size:12px; color:var(--muted); } .hint.warn { color:#8A5D00; }
+  .check { display:flex; gap:10px; align-items:flex-start; cursor:pointer; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .check input { margin-top:3px; width:16px; height:16px; accent-color:var(--brand); } .check b { display:block; } .check small { color:var(--muted); }
+  .alert { margin-bottom:16px; padding:10px 14px; border-radius:8px; border-left:3px solid var(--brand); background:var(--hover); }
+  .alert.ok { border-left-color:var(--ok); background:var(--ok-bg); } .alert.warn { border-left-color:var(--warn); background:var(--warn-bg); } .alert.err { border-left-color:var(--err); background:var(--err-bg); color:#B21D2B; }
+
+  /* pop-up */
+  .overlay { position:fixed; inset:0; background:rgba(10,19,37,.45); display:none; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto; z-index:20; } .overlay.show { display:flex; }
+  .popup { width:100%; max-width:600px; background:#fff; border-radius:12px; box-shadow:0 8px 30px rgba(10,19,37,.25); overflow:hidden; animation:pop .15s ease-out; }
+  @keyframes pop { from { transform:translateY(8px); opacity:0; } }
+  .ph { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--line); } .ph h3 { margin:0; font-size:18px; }
+  .x { border:0; background:none; font-size:20px; color:var(--muted); cursor:pointer; padding:4px 8px; border-radius:6px; } .x:hover { background:var(--hover); }
+  .pb { padding:20px 24px; }
+  .pf { display:flex; justify-content:flex-end; gap:8px; padding:14px 24px; border-top:1px solid var(--line); background:var(--soft); flex-wrap:wrap; }
+  .notes { display:none; border-top:2px dashed #C9CEDD; background:#F7F8FB; padding:14px 24px 16px; font-size:12px; }
+  body.shownotes .notes { display:block; }
+  .notes h6 { margin:0 0 8px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--brand); }
+  .notes dl { margin:0; display:grid; grid-template-columns:76px 1fr; gap:4px 10px; } .notes dt { color:var(--muted); font-weight:600; } .notes dd { margin:0; }
+  .tag { font-size:11px; font-weight:700; padding:0 6px; border-radius:8px; margin-right:4px; } .tag.have { background:var(--ok-bg); color:#237A24; } .tag.add { background:var(--hover); color:var(--brand); }
+
+  .tree { list-style:none; margin:0; padding:0; border:1px solid var(--line); border-radius:8px; max-height:300px; overflow:auto; }
+  .tree li { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line); min-height:40px; } .tree li:last-child { border-bottom:0; }
+  .tree .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tree li.pick { cursor:pointer; } .tree li.pick:hover { background:var(--hover); }
+  .fold { width:18px; height:13px; border-radius:2px; background:#F2C14E; position:relative; flex-shrink:0; } .fold::before { content:''; position:absolute; top:-3px; left:0; width:8px; height:4px; border-radius:2px 2px 0 0; background:#F2C14E; }
+  .doc { width:16px; height:20px; border-radius:3px; background:var(--brand); flex-shrink:0; opacity:.85; } .doc.pdf { background:#E33F4E; } .doc.xls { background:#2E9E5B; } .doc.dc { background:#2B6CD4; }
+  .chip { font:12px Consolas,monospace; color:var(--muted); background:#F1F2F4; border-radius:6px; padding:2px 6px; border:0; cursor:pointer; } .chip:hover { background:var(--hover); color:var(--brand); }
+  .ico { width:18px; height:18px; border-radius:50%; flex-shrink:0; border:2px solid var(--border); position:relative; }
+  .ico.ok { border-color:var(--ok); background:var(--ok); } .ico.ok::after { content:'✓'; position:absolute; inset:0; color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .ico.err { border-color:var(--err); background:var(--err); } .ico.err::after { content:'!'; position:absolute; inset:0; color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .ico.run { border-color:var(--line); border-top-color:var(--brand); animation:spin .8s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .ico.run { animation:none; border-color:var(--brand); } }
+  .pt { display:flex; justify-content:space-between; margin-bottom:8px; font-weight:600; } .pt span:last-child { color:var(--muted); font-weight:400; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin-bottom:16px; } .bar > div { height:100%; background:var(--brand); border-radius:4px; transition:width .3s; } .bar.ok > div { background:var(--ok); }
+  .perm { font-size:12px; color:var(--muted); white-space:nowrap; } .perm.ok { color:#237A24; } .perm.err { color:var(--err); }
+  .rows { border:1px solid var(--line); border-radius:8px; }
+  .row { display:flex; align-items:center; gap:12px; padding:10px 12px; border-bottom:1px solid var(--line); flex-wrap:wrap; } .row:last-child { border-bottom:0; }
+  .row .main { flex:1; min-width:150px; } .row .main small { display:block; color:var(--muted); } .row.off .main, .row.off select { opacity:.45; } .row select { width:140px; height:32px; }
+  .drop { border:2px dashed var(--border); border-radius:10px; padding:20px; text-align:center; color:var(--muted); cursor:pointer; display:block; } .drop:hover { border-color:var(--brand); background:var(--hover); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .file { display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; } .file .main { flex:1; min-width:0; } .file small { color:var(--muted); }
+  .vers { list-style:none; margin:10px 0 0; padding:0; font-size:13px; } .vers li { display:flex; justify-content:space-between; padding:4px 0; } .gone { text-decoration:line-through; color:var(--muted); }
+  .person { display:flex; align-items:center; gap:12px; padding:8px 12px; border-bottom:1px solid var(--line); } .person:last-child { border-bottom:0; } .person b { display:block; } .person small { color:var(--muted); }
+  .role { margin:0 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); display:flex; justify-content:space-between; }
+  .loading { padding:50px; text-align:center; color:var(--muted); } .empty { padding:24px; text-align:center; color:var(--muted); }
+
+  .toast { position:fixed; bottom:64px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--text); color:#fff; padding:10px 18px; border-radius:8px; opacity:0; transition:.2s; z-index:40; pointer-events:none; } .toast.show { opacity:1; transform:translateX(-50%); }
+  .mock { position:fixed; bottom:0; left:0; right:0; background:#1B2236; color:#C9CEDD; padding:10px 24px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; font-size:12px; z-index:30; }
+  .mock b { color:#fff; } .mock label { display:flex; align-items:center; gap:6px; cursor:pointer; } .mock select { background:#2A3350; color:#fff; border:0; border-radius:4px; padding:2px 6px; } .mock button { background:#2A3350; color:#fff; border:0; border-radius:4px; padding:3px 10px; cursor:pointer; }
+</style>
+</head>
+<body class="shownotes">
+<header class="top"><div class="logo"><i></i>Darwin Utility</div><div class="user"><span class="avatar" style="width:28px;height:28px;font-size:11px">DU</span>demo_user</div></header>
+<main>
+  <h1>What do you want to do?</h1>
+  <div class="sub">Each button opens one pop-up. Use them in any order.</div>
+  <div id="tiles"></div>
+</main>
+
+<div class="overlay" id="overlay"><div class="popup" id="popup" role="dialog"></div></div>
+<div class="toast" id="toast"></div>
+<div class="mock">
+  <b>Prototype controls</b>
+  <label><input type="checkbox" checked onchange="document.body.classList.toggle('shownotes',this.checked)"> Show Mendix build notes</label>
+  <label><input type="checkbox" id="failOnce"> Make the next create / permissions run fail once</label>
+  <label>Speed <select id="speed"><option value="1">Normal</option><option value="2.5">Slow</option><option value="0.2">Fast</option></select></label>
+  <button onclick="location.reload()">Reset data</button>
+</div>
+
+<script>
+/* ============================== FAKE DARWIN ============================== */
+const LEVELS = ['Read','Contributor','Editor','Full control'];
+const today = () => new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const mail = n => n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ /g,'.') + '@example.eu';
+const initials = n => n.split(' ').map(s => s[0]).slice(0,2).join('').toUpperCase();
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms * parseFloat(document.getElementById('speed').value)));
+const COMMITTEES = {
+  'Audit Committee':  { chair:['Maria Hoffmann'], secretaries:['Tomás Bravo','Elina Laine'], members:['Anna Moretti','Jonas Keller','Léa Dubois','Piotr Nowak','Sofia Varga','Kees Oosterhout'] },
+  'Budget Committee': { chair:['Kees Oosterhout'], secretaries:['Elina Laine'], members:['Anna Moretti','Piotr Nowak','Ingrid Solberg','Marco Rinaldi'] },
+  'Risk Committee':   { chair:['Léa Dubois'], secretaries:['Tomás Bravo'], members:['Maria Hoffmann','Jonas Keller','Sofia Varga','Ingrid Solberg','Marco Rinaldi'] }
+};
+const STAFF = ['Anna Moretti','Jonas Keller','Léa Dubois','Piotr Nowak','Sofia Varga','Kees Oosterhout','Ingrid Solberg','Marco Rinaldi','Tomás Bravo','Elina Laine','Maria Hoffmann','Hana Sato'];
+const GROUPS = {
+  777:{ name:'Audit Committee – Chairs',      list:COMMITTEES['Audit Committee'].chair, level:'Full control' },
+  778:{ name:'Audit Committee – Members',     list:COMMITTEES['Audit Committee'].members, level:'Contributor' },
+  779:{ name:'Audit Committee – Secretariat', list:COMMITTEES['Audit Committee'].secretaries, level:'Editor' },
+  888:{ name:'All staff – readers',           list:STAFF, total:412, level:'Read' }
+};
+const TEMPLATE = 2010;
+let nodes = {}, nextId = 2100;
+function add(id,parent,name,type,extra) { nodes[id] = Object.assign({id,parent,name,type,perms:[],versions:type==='file'?[{n:1,date:'3 Mar 2026',size:48000}]:[]},extra||{}); return nodes[id]; }
+(function seed() {
+  add(1000,null,'Darwin','folder'); add(2000,1000,'Committees','folder');
+  add(2020,2000,'Budget Committee','folder',{perms:[{g:778,level:'Contributor'},{g:779,level:'Editor'}]});
+  add(2021,2020,'Working documents','folder',{perms:[{g:778,level:'Contributor'},{g:779,level:'Editor'}]});
+  add(2023,2020,'Meetings','folder');
+  add(2022,2021,'Terms of reference.pdf','file',{versions:[{n:1,date:'12 Jan 2026',size:231000},{n:2,date:'2 Feb 2026',size:240000},{n:3,date:'20 Oct 2026',size:262000},{n:4,date:'3 Nov 2026',size:284000}]});
+  add(2009,1000,'Templates','folder'); add(2010,2009,'Committee template','folder');
+  add(2011,2010,'Terms of reference.pdf','file'); add(2012,2010,'Checklist.xlsx','file'); add(2013,2010,'Meetings','folder');
+  add(2014,2013,'Agenda template.docx','file'); add(2015,2013,'Minutes template.docx','file'); add(2016,2010,'Archive','folder'); add(2017,2010,'Welcome note.docx','file');
+})();
+const kids = id => Object.values(nodes).filter(n => n.parent === id).sort((a,b) => (a.type===b.type ? a.name.localeCompare(b.name) : a.type==='folder'?-1:1));
+const findChild = (p,name) => Object.values(nodes).find(n => n.parent===p && n.name.toLowerCase()===name.toLowerCase());
+const pathOf = id => { const a=[]; for (let n=nodes[id]; n; n=nodes[n.parent]) a.unshift(n); return a; };
+const pathText = id => pathOf(id).slice(1).map(p=>p.name).join(' › ') || 'Darwin';
+const countBelow = id => kids(id).reduce((s,k)=> s+1+(k.type==='folder'?countBelow(k.id):0),0);
+const walk = id => kids(id).flatMap(k=>[k].concat(k.type==='folder'?walk(k.id):[]));
+const foldersUnder = id => [nodes[id]].concat(kids(id).filter(k=>k.type==='folder').flatMap(k=>foldersUnder(k.id)));
+const depthOf = (id,base) => pathOf(id).length - pathOf(base).length;
+const fmtSize = b => b>1e6 ? (b/1e6).toFixed(1)+' MB' : Math.round(b/1000)+' KB';
+const docCls = n => /\.pdf$/i.test(n)?'pdf':/\.xlsx?$/i.test(n)?'xls':/\.docx?$/i.test(n)?'dc':'';
+function createNode(parent,name,type) { const n = add(nextId++,parent,name,type); n.created=today(); return n; }
+
+/* ============================== PAGE: ONE TILE PER POINT ============================== */
+let ROOT = 2000;
+const TILES = [
+  ['In the charter', [
+    ['openCreate','Create folders','Make a folder and its sub-folders in one go.','built'],
+    ['openIds','Folder IDs','See the Darwin ID of every folder and file below a folder.','part'],
+    ['openPerms','Apply permissions','Give pre-defined Darwin groups access to folders.','part'],
+    ['openMembers','Group members','Read the names and e-mail addresses of a Darwin group.','new']]],
+  ['Best effort', [
+    ['openRoster','Committee roster','Chair, secretaries and members from a Darwin report.','new'],
+    ['openCopy','Copy template','Fill a folder with the content of the template folder.','built'],
+    ['openRoot','Choose root folder','Pick the Darwin folder the other buttons start in.','part'],
+    ['openUpload','Upload file','Upload a file and delete its older versions.','new']]]
+];
+const PILL = {built:'Built', part:'Partly built', new:'New'};
+function drawTiles() {
+  document.getElementById('tiles').innerHTML = TILES.map(([h,list]) => `<h2>${h}</h2><div class="tiles">` + list.map(([fn,t,d,s]) => `<button class="tile" onclick="${fn}()"><span class="t"><b>${t}</b><span class="pill ${s}">${PILL[s]}</span></span><p>${d}</p>${fn==='openRoot'?`<span class="cur">Now: ${esc(pathText(ROOT))}</span>`:''}<span class="go">Open →</span></button>`).join('') + `</div>`).join('');
+}
+
+/* ============================== POP-UP SKELETON ============================== */
+const NOTES = {
+  create:{ page:'<span class="tag have">have</span><code>DarwinNode_Create_Popup</code>', data:'<span class="tag have">have</span><code>DarwinNodeBatch</code> (State, ParentNodeId) + <code>DarwinNodeItem</code> (Name, Depth, NodeId, Status). The calling page adds the sub-folders; the user only types the main name.', flow:'<span class="tag have">have</span><code>SUB_DarwinNodeBatch_CreateFolders</code>: per item <code>GetOrCreate</code>, then store the NodeId', rest:'<code>POST /v2/nodes</code> with type 0, parent_id, name. “Already exists” = <code>GET /v2/nodes/{id}/nodes?where_name=</code> first', widgets:'Data view, text box, list view (indent from Depth), 2 buttons' },
+  ids:{ page:'<span class="tag add">add</span><code>DarwinNodeIds_Popup</code>. After <b>Create folders</b> the IDs are already in the list above, so this one is only for existing trees', data:'Re-use <code>DarwinNodeItem</code>', flow:'<span class="tag add">add</span><code>SUB_DarwinNodeItem_LoadTree</code>: walks the folder, one call per folder', rest:'<code>GET /v2/nodes/{id}/nodes</code> (paged, <code>limit</code>/<code>page</code>), repeated for each sub-folder', widgets:'Folder picker button, list view, “copy” via JS action' },
+  perms:{ page:'<span class="tag have">have</span><code>DarwinNodePermission_Popup</code> (permissions per batch)', data:'<span class="tag have">have</span><code>DarwinNodePermission</code> (GroupId, Level). <span class="tag add">add</span>GroupName, Include', flow:'<span class="tag have">have</span><code>SUB_DarwinNode_SetPermissions</code>, one request per folder. Level → rights list in <code>SUB_DarwinNodePermission_GetRights</code>', rest:'<code>POST /v2/nodes/{id}/permissions/custom/bulk</code> with permissions_array and apply_to (0 item, 1 sub-items, 2 both)', widgets:'List view: check box, 2 texts, drop-down on the Level enum' },
+  members:{ page:'<span class="tag add">add</span><code>DarwinGroup_Members_Popup</code>', data:'<span class="tag add">add</span>non-persistent <code>DarwinGroupMember</code> (Name, Email), import mapping from JSON', flow:'<span class="tag add">add</span><code>SUB_DarwinGroup_GetMembers(groupId)</code>', rest:'<code>GET /v2/members/{groupId}/members</code> (fields first_name, last_name, business_email). Group IDs by name: <code>GET /v2/members?where_type=1&amp;where_name=</code>', widgets:'Drop-down, list view with built-in search' },
+  roster:{ page:'<span class="tag add">add</span><code>CommitteeRoster_Popup</code>', data:'<span class="tag add">add</span>non-persistent <code>CommitteeMember</code> (Role enum, Name, Email)', flow:'<span class="tag add">add</span><code>SUB_Report_GetCommittee</code>', rest:'<code>GET /v1/webreports/{nickname}?format=json</code>. The JSON shape is whatever the Darwin report returns, so the report has to exist first', widgets:'Drop-down, three list views over one data source, filtered by Role' },
+  copy:{ page:'<span class="tag have">have</span><code>CopyFolder_Popup</code>', data:'<span class="tag have">have</span><code>CopyFolder</code> (State, Percent…)', flow:'<span class="tag have">have</span><code>SUB_CopyFolder_*</code>. <span class="tag add">option</span>one call instead: copy the template folder itself under a new name', rest:'<code>POST /v3/nodes/batch/copy</code> (have) or <code>POST /v2/nodes</code> with original_id, parent_id, name', widgets:'Text box, progress bar (<code>cf-w-N</code> CSS), 2 buttons' },
+  root:{ page:'<span class="tag have">have</span><code>FolderPicker</code>', data:'<span class="tag have">have</span>writes <code>ParentNodeId</code>. <span class="tag add">add</span>folder name, so it can be shown', flow:'<span class="tag have">have</span><code>ACT_FolderPicker_Select</code>', rest:'<code>GET /v2/nodes/{id}/nodes</code> (already used)', widgets:'Grid with one Select button per folder row' },
+  upload:{ page:'<span class="tag add">add</span><code>DarwinUpload_Popup</code>', data:'<span class="tag add">add</span><code>DarwinUpload</code>, specialisation of <code>System.FileDocument</code> (TargetNodeId, Purge)', flow:'<span class="tag add">add</span><code>SUB_DarwinNode_UploadVersion</code>; <span class="tag have">have</span><code>Exists_ByName</code> to find the file', rest:'<code>POST /v2/nodes/{id}/versions</code> (file), then <code>DELETE /v2/nodes/{id}/versions?number_to_keep=1</code>. New file: <code>POST /v2/nodes</code> with type 144 + file', widgets:'File manager widget, check box, warning container' }
+};
+function modal(title, body, foot, note, wide) {
+  const p = document.getElementById('popup'); p.style.maxWidth = wide || '600px';
+  const n = NOTES[note];
+  p.innerHTML = `<div class="ph"><h3>${title}</h3><button class="x" onclick="closeModal()" aria-label="Close">✕</button></div><div class="pb">${body}</div><div class="pf">${foot}</div>` +
+    (n ? `<div class="notes"><h6>In Mendix</h6><dl><dt>Page</dt><dd>${n.page}</dd><dt>Data</dt><dd>${n.data}</dd><dt>Microflow</dt><dd>${n.flow}</dd><dt>Darwin API</dt><dd>${n.rest}</dd><dt>Widgets</dt><dd>${n.widgets}</dd></dl></div>` : '');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal() { document.getElementById('overlay').classList.remove('show'); drawTiles(); }
+function toast(m) { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+function copyId(id) { try { navigator.clipboard.writeText(String(id)); } catch(e){} toast('Darwin ID '+id+' copied'); }
+const chip = id => `<button class="chip" title="Copy ID" onclick="event.stopPropagation();copyId(${id})">${id}</button>`;
+const locField = (label,id,fn) => `<div class="fg"><label>${label}</label><div class="irow"><input class="fc" readonly value="${esc(pathText(id))}"><button class="btn" onclick="${fn}()">Browse…</button></div><div class="hint">Darwin folder ${id}</div></div>`;
+function runRows(items) { return `<ul class="tree">` + items.map(i => `<li style="padding-left:${12+(i.d||0)*24}px"><span class="ico ${i.status==='done'?'ok':i.status==='working'?'run':i.status==='failed'?'err':''}"></span><span class="name">${esc(i.name)}</span>${i.id?chip(i.id):''}<span class="perm ${i.cls||''}">${esc(i.note||'')}</span></li>`).join('') + `</ul>`; }
+const progress = (done,total,label,ok) => `<div class="pt"><span>${label}</span><span>${done} of ${total}</span></div><div class="bar ${ok?'ok':''}"><div style="width:${total?Math.round(done/total*100):0}%"></div></div>`;
+const shouldFail = (st,i) => document.getElementById('failOnce').checked && !st.failed && i===2 && (st.failed=true);
+
+/* folder picker (also the "Choose root folder" tool) */
+let pk=null;
+function openPicker(start,onSelect,onCancel,note) { pk={cwd:start,onSelect,onCancel,note}; drawPicker(); }
+function drawPicker() {
+  const crumbs = pathOf(pk.cwd).map((n,i,a)=> i===a.length-1?`<b>${esc(n.name)}</b>`:`<button class="link" onclick="pk.cwd=${n.id};drawPicker()">${esc(n.name)}</button> ›`).join(' ');
+  const fs = kids(pk.cwd).filter(n=>n.type==='folder');
+  modal('Choose a folder', `<div style="margin-bottom:12px">${crumbs}</div><ul class="tree">${fs.length ? fs.map(n=>`<li class="pick" onclick="pk.cwd=${n.id};drawPicker()"><span class="fold"></span><span class="name">${esc(n.name)}</span><span class="muted">›</span></li>`).join('') : `<li class="muted">No sub-folders here.</li>`}</ul><div class="hint">Open folders to go deeper, then select the one you are standing in.</div>`,
+    `<button class="btn" onclick="pk.onCancel()">Cancel</button><button class="btn btn-primary" onclick="pk.onSelect(pk.cwd)">Select “${esc(nodes[pk.cwd].name)}”</button>`, pk.note || 'root');
+}
+function openRoot() { openPicker(ROOT, id=>{ROOT=id;closeModal();toast('Root folder is now “'+nodes[id].name+'”');}, closeModal, 'root'); }
+
+/* ============================== 1 CREATE FOLDERS ============================== */
+let cf=null;
+const STRUCT = [[null,0],['Meetings',1],[String(new Date().getFullYear()),2],['Working documents',1],['Correspondence',1]];
+function openCreate() { cf={parent:ROOT, name:'Audit Committee', run:'form', items:[], msg:''}; cfDraw(); }
+function cfDraw() {
+  let body, foot;
+  if (cf.run==='form') {
+    const nm = cf.name.trim()||'…';
+    body = locField('Create in',cf.parent,'cfPick') + `<div class="fg"><label for="cf-name">Main folder name</label><input class="fc" id="cf-name" value="${esc(cf.name)}" maxlength="100" oninput="cf.name=this.value;cfCheck()"><div class="hint warn" id="cf-hint"></div></div>
+      <div class="fg"><label>Folders that will be created</label><ul class="tree">${STRUCT.map(([n,d])=>`<li style="padding-left:${12+d*24}px"><span class="fold"></span><span class="name">${esc(n||nm)}</span></li>`).join('')}</ul><div class="hint">The structure is set by the app that opens this pop-up. Folders that already exist are reused.</div></div>`;
+    foot = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" id="cf-go" onclick="cfRun()">Create folders</button>`;
+  } else {
+    const done = cf.items.filter(i=>i.status==='done').length;
+    body = (cf.run==='done' ? `<div class="alert ok"><b>Done.</b> ${cf.msg}</div>` : cf.run==='failed' ? `<div class="alert err">${esc(cf.msg)}</div>` : '') + progress(done,cf.items.length,cf.run==='running'?'Creating folders':cf.run==='done'?'Finished':'Stopped',cf.run==='done') + runRows(cf.items);
+    foot = cf.run==='running' ? `<button class="btn btn-primary" disabled>Working…</button>` : cf.run==='failed' ? `<button class="btn" onclick="closeModal()">Close</button><button class="btn btn-primary" onclick="cfRun()">Try again</button>` : `<button class="btn btn-primary" onclick="closeModal()">Close</button>`;
+  }
+  modal('Create folders', body, foot, 'create');
+  if (cf.run==='form') cfCheck(true);
+}
+function cfCheck(first) {
+  const nm = cf.name.trim(), b = document.getElementById('cf-go'), h = document.getElementById('cf-hint');
+  if (b) b.disabled = !nm;
+  if (h) h.textContent = !nm ? 'Enter a name.' : findChild(cf.parent,nm) ? 'A folder with this name already exists here. It will be reused, nothing is overwritten.' : '';
+  if (!first) { const l=document.querySelectorAll('.tree li .name'); if (l[0]) l[0].textContent = nm||'…'; }
+}
+function cfPick() { openPicker(cf.parent, id=>{cf.parent=id;cfDraw();}, cfDraw, 'create'); }
+async function cfRun() {
+  if (cf.run==='form') cf.items = STRUCT.map(([n,d])=>({name:n||cf.name.trim(), d, status:'pending', id:null, note:''}));
+  cf.run='running'; cf.msg=''; cfDraw(); const lastAt=[];
+  for (let i=0;i<cf.items.length;i++) {
+    const it=cf.items[i];
+    if (it.status!=='done') {
+      it.status='working'; cfDraw(); await sleep(450);
+      if (shouldFail(cf,i)) { it.status='failed'; it.note='Failed'; it.cls='err'; cf.run='failed'; cf.msg=`Darwin did not answer when creating “${it.name}”. The folders before it were kept. Try again continues from here.`; cfDraw(); return; }
+      const par = it.d===0 ? cf.parent : lastAt[it.d-1], ex = findChild(par,it.name);
+      if (ex && ex.type==='folder') { it.id=ex.id; it.note='Already existed'; } else { it.id=createNode(par,it.name,'folder').id; it.note='Created'; it.cls='ok'; }
+      it.status='done';
+    }
+    lastAt[it.d]=it.id;
+  }
+  const c = cf.items.filter(i=>i.note==='Created').length;
+  cf.msg = `${c} folder${c!==1?'s':''} created${cf.items.length-c?`, ${cf.items.length-c} already existed`:''}. The grey numbers are the Darwin IDs.`; cf.run='done'; cfDraw();
+}
+
+/* ============================== 2 FOLDER IDS ============================== */
+let ids=null;
+function openIds() { ids={target:ROOT}; idsDraw(); }
+function idsDraw() {
+  const list = [nodes[ids.target]].concat(walk(ids.target)); ids.list=list;
+  modal('Folder IDs', locField('Folder',ids.target,'idsPick') + `<div class="fg"><label>${list.length} item${list.length>1?'s':''}</label><ul class="tree">${list.map(n=>`<li style="padding-left:${12+depthOf(n.id,ids.target)*24}px">${n.type==='folder'?'<span class="fold"></span>':`<span class="doc ${docCls(n.name)}"></span>`}<span class="name">${esc(n.name)}</span>${n.type==='folder'&&n.perms.length?`<span class="perm ok">${n.perms.length} group${n.perms.length>1?'s':''}</span>`:''}${chip(n.id)}</li>`).join('')}</ul></div>`,
+    `<button class="btn" onclick="closeModal()">Close</button><button class="btn btn-primary" onclick="idsCopy()">Copy all as list</button>`, 'ids');
+}
+function idsPick() { openPicker(ids.target, id=>{ids.target=id;idsDraw();}, idsDraw, 'ids'); }
+function idsCopy() { try { navigator.clipboard.writeText(ids.list.map(n=>pathText(n.id)+'\t'+n.id).join('\n')); } catch(e){} toast(ids.list.length+' IDs copied'); }
+
+/* ============================== 3 PERMISSIONS ============================== */
+let pm=null;
+function openPerms() { pm={target:ROOT, groups:[777,778,779,888].map(g=>({g,on:g!==888,level:GROUPS[g].level})), sub:true, run:'form', items:[], msg:''}; pmDraw(); }
+function pmDraw() {
+  let body, foot;
+  if (pm.run==='form') {
+    const n = pm.sub ? foldersUnder(pm.target).length : 1;
+    body = locField('Folder',pm.target,'pmPick') + `<div class="fg"><label>Groups that get access</label><div class="rows">${pm.groups.map((x,i)=>`<div class="row ${x.on?'':'off'}"><input type="checkbox" ${x.on?'checked':''} onchange="pm.groups[${i}].on=this.checked;pmDraw()" aria-label="Include"><div class="main"><b>${esc(GROUPS[x.g].name)}</b><small>${GROUPS[x.g].total||GROUPS[x.g].list.length} members · group ${x.g}</small></div><select class="fc" ${x.on?'':'disabled'} onchange="pm.groups[${i}].level=this.value">${LEVELS.map(l=>`<option ${l===x.level?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}</div><div class="hint">The groups are pre-defined. You can switch one off or change its level.</div></div>
+      <label class="check"><input type="checkbox" ${pm.sub?'checked':''} onchange="pm.sub=this.checked;pmDraw()"><span><b>Also apply to all sub-folders</b><small>${pm.sub?`${n} folder${n>1?'s':''} will be changed.`:'Only the selected folder will be changed.'}</small></span></label>`;
+    foot = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" ${pm.groups.some(x=>x.on)?'':'disabled'} onclick="pmRun()">Apply permissions</button>`;
+  } else {
+    const done = pm.items.filter(i=>i.status==='done').length;
+    body = (pm.run==='done' ? `<div class="alert ok"><b>Done.</b> ${pm.msg}</div>` : pm.run==='failed' ? `<div class="alert err">${esc(pm.msg)}</div>` : '') + progress(done,pm.items.length,pm.run==='running'?'Setting access':pm.run==='done'?'Finished':'Stopped',pm.run==='done') + runRows(pm.items);
+    foot = pm.run==='running' ? `<button class="btn btn-primary" disabled>Working…</button>` : pm.run==='failed' ? `<button class="btn" onclick="closeModal()">Close</button><button class="btn btn-primary" onclick="pmRun()">Try again</button>` : `<button class="btn btn-primary" onclick="closeModal()">Close</button>`;
+  }
+  modal('Apply permissions', body, foot, 'perms');
+}
+function pmPick() { openPicker(pm.target, id=>{pm.target=id;pmDraw();}, pmDraw, 'perms'); }
+async function pmRun() {
+  const gl = pm.groups.filter(x=>x.on);
+  if (pm.run==='form') pm.items = (pm.sub?foldersUnder(pm.target):[nodes[pm.target]]).map(n=>({name:n.name,id:n.id,d:depthOf(n.id,pm.target),status:'pending',note:''}));
+  pm.run='running'; pmDraw();
+  for (let i=0;i<pm.items.length;i++) {
+    const it=pm.items[i]; if (it.status==='done') continue;
+    it.status='working'; it.note='Setting access…'; pmDraw(); await sleep(450);
+    if (shouldFail(pm,i)) { it.status='failed'; it.note='Failed'; it.cls='err'; pm.run='failed'; pm.msg=`Darwin refused to set access on “${it.name}”. The folders before it keep their new access. Try again continues from here.`; pmDraw(); return; }
+    nodes[it.id].perms = gl.map(x=>({g:x.g,level:x.level})); it.status='done'; it.note=gl.length+' group'+(gl.length>1?'s':''); it.cls='ok';
+  }
+  pm.msg=`${gl.length} group${gl.length>1?'s have':' has'} access to ${pm.items.length} folder${pm.items.length>1?'s':''}.`; pm.run='done'; pmDraw();
+}
+
+/* ============================== 4 GROUP MEMBERS ============================== */
+let mq='', mg=777;
+function openMembers() { mg=777; mq=''; mmDraw(); }
+function mmDraw() {
+  const g=GROUPS[mg];
+  modal('Group members', `<div class="fg"><label>Group</label><select class="fc" onchange="mg=+this.value;mq='';mmDraw()">${Object.entries(GROUPS).map(([id,x])=>`<option value="${id}" ${+id===mg?'selected':''}>${esc(x.name)}</option>`).join('')}</select><div class="hint">Darwin group ${mg} · ${g.total||g.list.length} members</div></div>
+    <div class="fg"><input class="fc" placeholder="Search name or e-mail" value="${esc(mq)}" oninput="mq=this.value;mmList()"></div><div class="rows" id="mlist"></div><div class="hint" id="mcount"></div>`,
+    `<button class="btn btn-primary" onclick="closeModal()">Close</button>`, 'members'); mmList();
+}
+function mmList() {
+  const g=GROUPS[mg], q=mq.toLowerCase(), list=g.list.filter(n=>n.toLowerCase().includes(q)||mail(n).includes(q));
+  document.getElementById('mlist').innerHTML = list.length ? list.map(n=>`<div class="person"><span class="avatar">${initials(n)}</span><div><b>${esc(n)}</b><small>${mail(n)}</small></div></div>`).join('') : `<div class="empty">Nobody matches “${esc(mq)}”.</div>`;
+  document.getElementById('mcount').textContent = g.total && !q ? `Showing ${list.length} of ${g.total}.` : `${list.length} shown.`;
+}
+
+/* ============================== 5 COMMITTEE ROSTER ============================== */
+let rs={committee:'Audit Committee', loading:false, at:''};
+function openRoster() { rsDraw(); if (!rs.at) rsLoad(); }
+async function rsLoad() { rs.loading=true; rsDraw(); await sleep(900); rs.loading=false; rs.at=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); rsDraw(); }
+function rsDraw() {
+  const c=COMMITTEES[rs.committee];
+  const sec=(t,a)=>`<div class="role"><span>${t}</span><span>${a.length}</span></div><div class="rows" style="margin-bottom:16px">${a.map(n=>`<div class="person"><span class="avatar">${initials(n)}</span><div><b>${esc(n)}</b><small>${mail(n)}</small></div></div>`).join('')}</div>`;
+  modal('Committee roster', `<div class="irow" style="margin-bottom:16px"><select class="fc" onchange="rs.committee=this.value;rs.at='';rsDraw();rsLoad()">${Object.keys(COMMITTEES).map(k=>`<option ${k===rs.committee?'selected':''}>${k}</option>`).join('')}</select><button class="btn" style="flex:none" onclick="rsLoad()">Refresh</button></div>` +
+    (rs.loading ? `<div class="loading"><span class="ico run" style="display:inline-block"></span><div style="margin-top:12px">Running the Darwin report “Committee composition”…</div></div>` : sec('Chair',c.chair)+sec('Secretaries',c.secretaries)+sec('Members',c.members)+`<div class="hint">Loaded today at ${rs.at} from the Darwin report.</div>`),
+    `<button class="btn btn-primary" onclick="closeModal()">Close</button>`, 'roster');
+}
+
+/* ============================== 6 COPY TEMPLATE ============================== */
+let ct=null;
+function openCopy() { ct={dest:ROOT, run:'form', items:[], msg:''}; ctDraw(); }
+function ctDraw() {
+  let body, foot;
+  if (ct.run==='form') {
+    body = `<div class="fg"><label>Copy from</label><input class="fc" readonly value="Templates › Committee template"><div class="hint">Pre-defined template folder · ${countBelow(TEMPLATE)} items</div></div>` + locField('Copy into',ct.dest,'ctPick') + `<div class="alert">Items whose name already exists in the destination are skipped, nothing is overwritten.</div>`;
+    foot = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="ctRun()">Copy</button>`;
+  } else {
+    const done=ct.items.filter(i=>i.status==='done').length;
+    body = (ct.run==='done' ? `<div class="alert ok"><b>Done.</b> ${ct.msg}</div>` : '') + progress(done,ct.items.length,ct.run==='done'?'Finished':'Copying template content',ct.run==='done') + runRows(ct.items);
+    foot = ct.run==='running' ? `<button class="btn btn-primary" disabled>Copying…</button>` : `<button class="btn btn-primary" onclick="closeModal()">Close</button>`;
+  }
+  modal('Copy template', body, foot, 'copy');
+}
+function ctPick() { openPicker(ct.dest, id=>{ct.dest=id;ctDraw();}, ctDraw, 'copy'); }
+async function ctRun() {
+  ct.items = walk(TEMPLATE).map(k=>({src:k,name:k.name,d:depthOf(k.id,TEMPLATE)-1,status:'pending',note:''})); ct.run='running'; ctDraw();
+  const map={[TEMPLATE]:ct.dest}; let copied=0, skipped=0;
+  for (const it of ct.items) {
+    it.status='working'; ctDraw(); await sleep(220);
+    const par=map[it.src.parent], ex=findChild(par,it.name);
+    if (ex) { map[it.src.id]=ex.id; it.id=ex.id; it.note='Already there, skipped'; skipped++; }
+    else { const n=createNode(par,it.name,it.src.type); if (it.src.type==='file') n.versions=[{n:1,date:today(),size:it.src.versions[0].size}]; map[it.src.id]=n.id; it.id=n.id; it.note='Copied'; it.cls='ok'; copied++; }
+    it.status='done'; ctDraw();
+  }
+  ct.msg=`${copied} item${copied!==1?'s':''} copied${skipped?`, ${skipped} skipped because the name already existed`:''}.`; ct.run='done'; ctDraw();
+}
+
+/* ============================== 8 UPLOAD ============================== */
+let u=null;
+const SAMPLES=[['Terms of reference.pdf',301000],['Agenda template.docx',52000],['Budget 2027.xlsx',118000]];
+function openUpload() { u={folder:2021, name:'', size:0, purge:true, state:'form', result:null}; uDraw(); }
+function uSet(name,size) { u.name=name; u.size=size; uDraw(); }
+function uPicked(inp) { const f=inp.files[0]; if (f) uSet(f.name,f.size); }
+function uPick() { openPicker(u.folder, id=>{u.folder=id;uDraw();}, uDraw, 'upload'); }
+function uDraw() {
+  const ex=u.name&&findChild(u.folder,u.name), exFile=ex&&ex.type==='file'?ex:null; let body, foot;
+  if (u.state==='done') {
+    body = `<div class="alert ok"><b>Uploaded.</b> ${esc(u.result.msg)}</div><div class="file"><span class="doc ${docCls(u.name)}" style="height:28px"></span><div class="main"><b>${esc(u.name)}</b><br><small>Darwin ID ${u.result.id} · ${esc(pathText(u.folder))}</small></div></div><ul class="vers">${u.result.vers.map(v=>`<li class="${v.gone?'gone':''}"><span>Version ${v.n} · ${v.date}</span><span>${v.gone?'deleted':v.new?'new':'kept'}</span></li>`).join('')}</ul>`;
+    foot = `<button class="btn" onclick="openUpload()">Upload another</button><button class="btn btn-primary" onclick="closeModal()">Close</button>`;
+  } else if (u.state==='working') {
+    body = `<div class="loading"><span class="ico run" style="display:inline-block"></span><div style="margin-top:12px">${u.phase}</div></div>`; foot=`<button class="btn btn-primary" disabled>Uploading…</button>`;
+  } else {
+    body = locField('Upload to',u.folder,'uPick') + `<div class="fg"><label>File</label>${u.name ? `<div class="file"><span class="doc ${docCls(u.name)}" style="height:28px"></span><div class="main"><b>${esc(u.name)}</b><br><small>${fmtSize(u.size)}</small></div><label class="btn btn-sm" style="display:inline-flex;align-items:center;cursor:pointer">Change<input type="file" hidden onchange="uPicked(this)"></label></div>` :
+      `<label class="drop"><input type="file" hidden onchange="uPicked(this)"><b>Choose a file</b><br>or try one of these:</label><div class="chips">${SAMPLES.map(s=>`<button class="btn btn-sm" onclick="uSet('${s[0]}',${s[1]})">${s[0]}</button>`).join('')}</div>`}</div>
+      ${exFile ? `<div class="alert warn">This folder already has <b>${esc(exFile.name)}</b> with ${exFile.versions.length} version${exFile.versions.length>1?'s':''}.</div><label class="check"><input type="checkbox" ${u.purge?'checked':''} onchange="u.purge=this.checked;uDraw()"><span><b>Replace it and delete the older versions</b><small>The upload becomes the only version. Older versions cannot be restored.</small></span></label>` : ''}`;
+    foot = `<button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-primary" ${u.name?'':'disabled'} onclick="uRun()">${exFile?(u.purge?'Replace':'Add as new version'):'Upload'}</button>`;
+  }
+  modal('Upload file', body, foot, 'upload');
+}
+async function uRun() {
+  u.state='working'; u.phase='Uploading…'; uDraw(); await sleep(800);
+  const ex=findChild(u.folder,u.name); let node,msg,vers;
+  if (ex && ex.type==='file') {
+    node=ex; const old=ex.versions.slice(), nv={n:old[old.length-1].n+1,date:today(),size:u.size||310000}; ex.versions.push(nv);
+    if (u.purge) { u.phase='Deleting older versions…'; uDraw(); await sleep(700); ex.versions=[nv]; }
+    vers=[{...nv,new:true}].concat(old.reverse().map(v=>({...v,gone:u.purge})));
+    msg = u.purge ? `${u.name} is now version ${nv.n}, and the ${old.length} older version${old.length>1?'s were':' was'} deleted.` : `${u.name} is now version ${nv.n}. The older versions were kept.`;
+  } else { node=createNode(u.folder,u.name,'file'); node.versions=[{n:1,date:today(),size:u.size||310000}]; vers=[{n:1,date:today(),new:true}]; msg=`${u.name} was added as version 1.`; }
+  u.result={msg,id:node.id,vers}; u.state='done'; uDraw();
+}
+
+drawTiles();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<section id="local-mx" class="p4 v nd k-local-mx">
+<div class="head">
+<p class="eyebrow">The bigger picture · local AI on Mendix</p>
+<h2>Local models can build Mendix, with help</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="lm-flow"><div class="st rise" style="--i:0;"><x-icon name="FileText"></x-icon><div><b>6 small tasks</b><span>data model to page</span></div></div><i class="ar">→</i><div class="st rise" style="--i:1;"><x-icon name="Book"></x-icon><div><b>Cheat sheet</b><span>MDL syntax with examples</span></div></div><i class="ar">→</i><div class="st rise" style="--i:2;"><x-icon name="Laptop"></x-icon><div><b>Local model</b><span>writes the script</span></div></div><i class="ar">→</i><div class="st rise" style="--i:3;"><x-icon name="Shield"></x-icon><div><b>Mendix checks</b><span>error goes back, 3 tries max</span></div></div></div>
+<div class="lm-ms anim">
+<div class="lm-m best"><h3>gpt-oss 20b</h3>
+<div class="r no"><span>Without help</span><p><i class="" style="--d:0.00"></i><i class="" style="--d:0.15"></i><i class="" style="--d:0.30"></i><i class="" style="--d:0.45"></i><i class="" style="--d:0.60"></i><i class="" style="--d:0.75"></i></p><b>0/6</b></div>
+<div class="r"><span>With help</span><p><i class="on" style="--d:0.80"></i><i class="on" style="--d:0.95"></i><i class="on" style="--d:1.10"></i><i class="on" style="--d:1.25"></i><i class="on" style="--d:1.40"></i><i class="on" style="--d:1.55"></i></p><b>6/6</b></div></div>
+<div class="lm-m"><h3>Gemma 4 E4B</h3>
+<div class="r no"><span>Without help</span><p><i class="" style="--d:0.00"></i><i class="" style="--d:0.15"></i><i class="" style="--d:0.30"></i><i class="" style="--d:0.45"></i><i class="" style="--d:0.60"></i><i class="" style="--d:0.75"></i></p><b>0/6</b></div>
+<div class="r"><span>With help</span><p><i class="on" style="--d:1.70"></i><i class="on" style="--d:1.85"></i><i class="on" style="--d:2.00"></i><i class="on" style="--d:2.15"></i><i class="on" style="--d:2.30"></i><i class="" style="--d:2.45"></i></p><b>5/6</b></div></div>
+<div class="lm-m"><h3>Gemma 4 26B</h3>
+<div class="r no"><span>Without help</span><p><i class="" style="--d:0.00"></i><i class="" style="--d:0.15"></i><i class="" style="--d:0.30"></i><i class="" style="--d:0.45"></i><i class="" style="--d:0.60"></i><i class="" style="--d:0.75"></i></p><b>0/6</b></div>
+<div class="r"><span>With help</span><p><i class="on" style="--d:2.60"></i><i class="on" style="--d:2.75"></i><i class="on" style="--d:2.90"></i><i class="on" style="--d:3.05"></i><i class="on" style="--d:3.20"></i><i class="" style="--d:3.35"></i></p><b>5/6</b></div></div>
+</div>
+<p class="bp-take rise" style="--i:5;">Same models, same tasks: the <b>cheat sheet and the error messages</b> made the difference.</p>
+</div>
+<div class="foot"><p>The bigger picture</p><p class="pg"></p></div>
+<aside>Test of 14 Dec 2026 on another computer: laptop with an RTX 5070 (8 GB) and 32 GB RAM, mxcli on Mendix 11.12. Three local models: gpt-oss 20b, Gemma 4 E4B and Gemma 4 26B. Without help every model invented MDL syntax, so no script worked (0 of 6). "Help" is a syntax cheat sheet plus the error message sent back, up to 3 tries. Pass means: accepted by mxcli, 0 errors in the Mendix checker and the requested items are there. Be honest about the limits: one run per task, so a hint and not a ranking; the cheat sheet examples look a lot like the tasks, so this is mostly adapting a good template; only small single-step tasks, not work inside a real app. Claude also got 6 of 6, but it wrote the tasks and had read the syntax docs, so that is a reference point and not a fair comparison. It is the same lesson as the Copilot set-up: good instructions make a big difference.</aside>
+</section>

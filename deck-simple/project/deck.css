@@ -993,3 +993,64 @@ section.k-reading { padding-bottom:90px; }
 .bf .bn.out { border-left-color:#0F8F7E; } .bf .bn.out x-icon { background:linear-gradient(135deg,#0F8F7E,#2BB5A3); }
 .bf > i { font-style:normal; font-size:56px; color:var(--a); opacity:0; animation:bpIn .4s ease forwards; animation-delay:calc(var(--d)*1s); }
 .k-built .bp-take { margin-top:48px; }
+/* local-mx start */
+/* local models on Mendix (prefix lm-) */
+.lm-flow { display:flex; align-items:center; gap:14px; }
+.lm-flow .st { flex:1; display:flex; align-items:center; gap:16px; }
+.lm-flow x-icon, .lm-p x-icon { flex:none; width:60px; height:60px; padding:13px; box-sizing:border-box; border-radius:16px; color:#fff; background:linear-gradient(135deg,var(--a),var(--a2)); }
+.lm-flow b { display:block; font-size:26px; color:#14203F; } .lm-flow span { font-size:20px; color:#5A6684; }
+.lm-flow .ar { font-style:normal; font-size:38px; color:var(--a); }
+.lm-ms, .lm-ps { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+.lm-ms { margin-top:34px; }
+.lm-m, .lm-p { background:#fff; border-radius:26px; padding:28px 32px; box-shadow:0 16px 40px rgba(20,32,63,.11); border:4px solid transparent; }
+.lm-m.best, .lm-p.best { border-color:var(--a); }
+.lm-m h3 { margin:0 0 18px; font-size:38px; }
+.lm-m .r { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px 18px; }
+.lm-m .r + .r { margin-top:20px; padding-top:18px; border-top:1px solid #ECE8E0; }
+.lm-m .r span { grid-column:1/-1; font-size:22px; font-weight:600; color:#5A6684; }
+.lm-m .r p { margin:0; display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+.lm-m .r i { height:46px; border-radius:10px; box-sizing:border-box; border:3px dashed #C9CFDF; }
+.lm-m .r i.on { border:0; background:linear-gradient(135deg,var(--a),var(--a2)); opacity:0; animation:bpIn .4s ease forwards; animation-delay:calc(var(--d)*1s); }
+.lm-m .r b { font:700 54px/1 'Space Grotesk',Arial,sans-serif; color:var(--a); } .lm-m .no b { color:#6B7794; }
+.lm-grid { display:grid; grid-template-columns:230px repeat(6,1fr) 150px; gap:12px; align-items:stretch; }
+.lm-grid .th { text-align:center; align-self:end; padding-bottom:6px; } .lm-grid .th b { display:block; font-size:25px; color:#14203F; line-height:1.15; } .lm-grid .th span { font-size:20px; color:#5A6684; }
+.lm-grid .nm { display:flex; align-items:center; font:700 31px 'Space Grotesk',Arial,sans-serif; color:#14203F; }
+.lm-grid .tt { display:flex; align-items:center; justify-content:center; font:700 40px 'Space Grotesk',Arial,sans-serif; color:var(--a); white-space:nowrap; }
+.lm-grid .c { height:136px; border-radius:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; opacity:0; animation:bpIn .4s ease forwards; animation-delay:calc(var(--d)*1s); }
+.lm-grid .c b { font-size:52px; line-height:1; } .lm-grid .c span { font-size:20px; color:#3A4766; white-space:nowrap; }
+.lm-grid .g { background:#D9F2E3; } .lm-grid .w { background:#FFEBC2; } .lm-grid .b { background:#FBD9D9; }
+.lm-grid .g b, .lm-key .g b { color:#12803F; } .lm-grid .w b, .lm-key .w b { color:#9A5B00; } .lm-grid .b b, .lm-key .b b { color:#BF2A2A; }
+.lm-key { display:flex; justify-content:center; gap:56px; margin-top:34px; font-size:25px; color:#3A4766; } .lm-key b { font-size:30px; margin-right:8px; }
+.lm-p .t { display:flex; align-items:center; gap:18px; } .lm-p .t span { font-size:24px; font-weight:700; color:var(--a); } .lm-p .t h3 { margin:0; font-size:36px; }
+.lm-p .d { margin:16px 0 10px; font-size:24px; line-height:1.35; color:#3A4766; min-height:33px; }
+.lm-p .mt { display:flex; justify-content:space-between; align-items:baseline; margin-top:12px; } .lm-p .mt span { font-size:22px; color:#5A6684; } .lm-p .mt b { font:700 34px 'Space Grotesk',Arial,sans-serif; color:#14203F; }
+.lm-p .tb { height:16px; border-radius:8px; background:#ECEEF5; overflow:hidden; } .lm-p .tb i { display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,var(--a),var(--a2)); }
+.lm-p .dt { display:grid; grid-template-columns:repeat(10,1fr); gap:6px; } .lm-p .dt i { height:16px; border-radius:8px; background:#ECEEF5; } .lm-p .dt i.on { background:var(--a); }
+.lm-note { margin:10px 0 0; text-align:center; font-size:21px; color:#5A6684; }
+/* local-mx end */
+
+/* round 21: demo announcements, sketch buttons, source lines */
+.dm-go { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:30px; }
+.dm-go h2 { font-size:92px; line-height:1.08; max-width:1500px; margin:0; }
+.dm-go .eyebrow { font-size:30px; align-self:center; }
+.dm-play { width:150px; height:150px; border-radius:50%; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,var(--a),var(--a2)); box-shadow:0 24px 54px rgba(20,32,63,.22); }
+.dm-play svg { width:84px; height:84px; margin-left:8px; }
+.dm-go .dm-where { margin:0; font-size:38px; color:#5A6684; }
+.sk-row { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:22px; }
+.sk-row span { font-size:24px; font-weight:700; color:#3A4766; }
+.sk-b { font:700 24px Inter,Arial,sans-serif; color:var(--a); background:#fff; border:3px solid var(--a); border-radius:999px; padding:9px 24px; cursor:pointer; }
+.sk-b:hover { background:var(--a); color:#fff; }
+.bp-srcs { margin-top:16px; text-align:center; font-size:19px; }
+.k-ai-horizon .bp-hz svg { max-height:560px; }
+.bp-tl span a { color:var(--a); font-weight:600; text-decoration:none; }
+.dm-go h2, .bp-take { text-wrap:balance; }
+.k-connector-built .sk2 img { height:262px; }
+.k-connector-built .sk2 figcaption { font-size:21px; }
+.k-connector-built .sk2 figure { position:relative; gap:8px; }
+.k-connector-built .sk-row { margin-top:14px; }
+.k-connector-built .flow .step { padding-top:14px; padding-bottom:14px; }
+.k-connector-built .flow .step p { white-space:nowrap; }
+.k-local-hw .bp-hw td { padding-top:10px; padding-bottom:10px; }
+.k-local-hw .bp-take { margin-top:16px; font-size:27px; }
+.k-local-hw .bp-srcs, .k-ai-then .bp-srcs { margin-top:8px; }
+.k-ai-then .bp-then p { min-height:86px; }

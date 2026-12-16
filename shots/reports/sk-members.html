@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darwin group members mockup</title>
+<!--
+  Mockup only. A small script fakes Darwin; nothing is sent anywhere.
+  Left: find a group. Right: its members (name, email) with paging and sort.
+  The "Mendix notes" switch shows the Darwin call behind each part.
+-->
+<style>
+  :root {
+    --brand:#264AE5; --brand-dark:#1C3BC0; --text:#0A1325; --muted:#6C7180; --border:#CED0D3; --line:#E7E8EA;
+    --bg:#F5F6F8; --panel:#FAFAFB; --hover:#F1F4FE; --sel:#EAF0FF;
+    --ok:#17783A; --ok-bg:#E7F5EC;
+    --mx:#7A5200; --mx-bg:#FFF6DC; --mx-line:#E4C15B;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:var(--bg); }
+  button, input, select { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  code { font:12.5px ui-monospace,Consolas,monospace; background:#EEF0F4; border-radius:4px; padding:1px 5px; }
+  .muted { color:var(--muted); }
+  .btn { height:36px; padding:0 16px; border-radius:8px; border:1px solid var(--border); background:#fff; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .btn:hover:not(:disabled) { background:var(--hover); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--brand-dark); }
+  .input { height:36px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:#fff; width:100%; }
+  .input:focus { outline:2px solid var(--brand); border-color:var(--brand); }
+
+  .top { background:#fff; border-bottom:1px solid var(--line); }
+  .top-in { max-width:1200px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .top h1 { margin:0; padding:14px 0; font-size:16px; }
+  .tabs { display:flex; gap:4px; }
+  .tab { border:0; background:none; padding:16px 14px 13px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; }
+  .tab.on { color:var(--brand); border-bottom-color:var(--brand); }
+  .page { max-width:1200px; margin:0 auto; padding:24px 24px 72px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:16px; }
+  .pad { padding:24px; }
+  .card h2 { margin:0 0 4px; font-size:20px; }
+  .card h3 { margin:16px 0 6px; font-size:15px; }
+
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .bar h2 { margin:0; font-size:18px; }
+  .mxswitch { display:flex; align-items:center; gap:8px; padding:5px 10px; border:1px dashed var(--mx-line); background:var(--mx-bg); color:var(--mx); border-radius:99px; font-size:12px; font-weight:600; cursor:pointer; user-select:none; }
+
+  .backdrop { position:fixed; inset:0; background:rgba(10,19,37,.5); display:none; z-index:10; }
+  .backdrop.open { display:block; }
+  .popup { position:absolute; inset:20px; max-width:1320px; margin:0 auto; background:#fff; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 8px 30px rgba(10,19,37,.3); }
+  .popup .bar { flex:none; }
+  .bar .r { display:flex; align-items:center; gap:10px; }
+  .close { border:0; background:none; font-size:24px; line-height:1; color:var(--muted); padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .close:hover { background:var(--hover); }
+  .host { max-width:600px; margin:40px auto; text-align:center; }
+  .layout { display:grid; grid-template-columns:340px minmax(0,1fr); flex:1; min-height:0; }
+  .layout > * { min-height:0; }
+  .popup .glist { max-height:none; }
+  .popup .main { overflow:hidden; }
+  @media (max-width:800px) { .layout { grid-template-columns:1fr; } }
+  .side { border-right:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-width:0; }
+  .side .sr { padding:12px 14px; }
+  .glist { list-style:none; margin:0; padding:0; overflow:auto; flex:1; max-height:430px; border-top:1px solid var(--line); }
+  .glist li { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .glist li:hover { background:var(--hover); }
+  .glist li.on { background:var(--sel); box-shadow:inset 3px 0 0 var(--brand); }
+  .gi { width:32px; height:32px; border-radius:8px; background:var(--sel); color:var(--brand); display:grid; place-items:center; font-weight:700; font-size:12px; flex:none; }
+  .gname { font-weight:600; }
+  .gid { font:12px ui-monospace,Consolas,monospace; color:var(--muted); }
+
+  .main { display:flex; flex-direction:column; min-width:0; }
+  .mh { padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .mh h3 { margin:0; font-size:16px; }
+  .chip { display:inline-block; min-width:22px; padding:0 8px; border-radius:99px; background:var(--sel); color:var(--brand); font-size:12px; font-weight:600; text-align:center; margin-left:6px; }
+  .mh .tools { display:flex; gap:8px; align-items:center; }
+  .mh .tools .input { width:230px; }
+  .tbl { overflow:auto; border-top:1px solid var(--line); flex:1; }
+  table { width:100%; border-collapse:collapse; }
+  th { position:sticky; top:0; background:#fff; text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:9px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th button { border:0; background:none; font:inherit; text-transform:inherit; letter-spacing:inherit; color:inherit; cursor:pointer; padding:0; }
+  th button:hover { color:var(--brand); }
+  td { padding:9px 14px; border-bottom:1px solid var(--line); }
+  tbody tr:hover { background:var(--hover); }
+  .who { display:flex; align-items:center; gap:10px; }
+  .av { width:30px; height:30px; border-radius:50%; background:var(--sel); color:var(--brand); display:grid; place-items:center; font-size:12px; font-weight:700; flex:none; }
+  .av.grp { border-radius:8px; background:#EEF0F4; color:var(--muted); }
+  .tag { font-size:12px; padding:1px 8px; border-radius:99px; background:#EEF0F4; color:var(--muted); }
+  a.mail { color:var(--brand); text-decoration:none; }
+  a.mail:hover { text-decoration:underline; }
+  .empty { padding:60px 24px; text-align:center; color:var(--muted); }
+  .pager { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; border-top:1px solid var(--line); background:var(--panel); flex-wrap:wrap; }
+  .pager .pb { display:flex; gap:6px; align-items:center; }
+  .pager select { height:30px; border:1px solid var(--border); border-radius:6px; background:#fff; }
+  .skel { height:12px; border-radius:6px; background:linear-gradient(90deg,#eee,#f7f7f7,#eee); }
+
+  .mx { margin:8px 14px; padding:8px 10px; border:1px dashed var(--mx-line); background:var(--mx-bg); color:var(--mx); border-radius:8px; font-size:12.5px; }
+  .mx code { background:#fff; }
+  .mx b { font-weight:700; }
+  .mx.tight { margin:0 20px 10px; }
+
+  .tw { overflow:auto; }
+  .tw table td, .tw table th { vertical-align:top; }
+  .tw table th { position:static; }
+  .tw td:first-child { white-space:nowrap; }
+  ol.steps { padding-left:20px; } ol.steps li { margin-bottom:6px; }
+  pre { background:#0A1325; color:#E6EAF5; padding:14px 16px; border-radius:8px; overflow:auto; font:12.5px/1.5 ui-monospace,Consolas,monospace; }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <h1>Darwin group members</h1>
+  <nav class="tabs">
+    <button class="tab on" data-tab="demo">1 · Mockup</button>
+    <button class="tab" data-tab="api">2 · API methods</button>
+    <button class="tab" data-tab="mx">3 · Mendix build</button>
+  </nav>
+</div></header>
+
+<main class="page">
+
+<!-- ================= TAB 1: DEMO ================= -->
+<section id="demo">
+  <div class="card pad host">
+    <h2>Darwin groups</h2>
+    <p class="muted">This is the host page. The button opens the full-size pop-up.</p>
+    <button class="btn btn-primary" id="open">Open group members</button>
+    <div class="mx" data-mx hidden style="text-align:left">Button action: <b>Show page</b> <code>DarwinGroupMembers_Popup</code> (pop-up layout). On open, a nanoflow clears the pager and loads the first page of groups.</div>
+  </div>
+
+  <div class="backdrop" id="bd" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+   <div class="popup">
+    <div class="bar">
+      <h2 id="ptitle">Group members</h2>
+      <div class="r">
+        <label class="mxswitch"><input type="checkbox" id="mxnotes"> Mendix notes</label>
+        <button class="close" id="close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="layout">
+      <aside class="side">
+        <div class="sr">
+          <input id="gq" class="input" type="search" placeholder="Search groups by name…" aria-label="Search groups">
+        </div>
+        <div class="mx" data-mx hidden><b>Call:</b> <code>GET /v2/members?where_type=1&amp;query={text}&amp;limit=25&amp;page=1</code> → one <code>DarwinMember</code> per result. Fires 300 ms after typing stops (listener on the search box → nanoflow).</div>
+        <ul class="glist" id="glist"></ul>
+      </aside>
+
+      <section class="main">
+        <div id="empty" class="empty">Pick a group on the left to see who is in it.</div>
+        <div id="view" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
+          <div class="mh">
+            <h3><span id="gtitle"></span><span class="chip" id="gcount"></span></h3>
+            <div class="tools">
+              <input id="mq" class="input" type="search" placeholder="Filter by name or email…" aria-label="Filter members">
+              <button class="btn" id="csv">Export CSV</button>
+            </div>
+          </div>
+          <div class="mx tight" data-mx hidden><b>Call:</b> <code>GET /v2/members/{groupId}/members?limit={n}&amp;page={p}&amp;sort=asc_name</code>. Name filter runs on the page already loaded (the endpoint has no query parameter). Nested groups are listed too (type 1) and can be opened with the same call.</div>
+          <div class="tbl">
+            <table>
+              <thead><tr>
+                <th><button data-sort="name_formatted">Name ↕</button></th>
+                <th><button data-sort="business_email">Email ↕</button></th>
+                <th><button data-sort="name">Login ↕</button></th>
+                <th>Type</th>
+              </tr></thead>
+              <tbody id="mbody"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span class="muted" id="range"></span>
+            <div class="pb">
+              <label class="muted">Per page
+                <select id="ps"><option>5</option><option selected>10</option><option>25</option></select></label>
+              <button class="btn" id="prev">‹ Previous</button>
+              <span id="pg"></span>
+              <button class="btn" id="next">Next ›</button>
+            </div>
+          </div>
+          <div class="mx tight" data-mx hidden><b>Mendix:</b> the page size and number are page parameters of a <code>DarwinPager</code> object. Next/Previous call the nanoflow again with <code>page ± 1</code>; the last page is known when a call returns fewer rows than <code>limit</code>.</div>
+        </div>
+      </section>
+    </div>
+   </div>
+  </div>
+  <p class="muted" style="text-align:center">Fake data only. The emails are examples.</p>
+</section>
+
+<!-- ================= TAB 2: API ================= -->
+<section id="api" hidden>
+  <div class="card pad">
+    <h2>Which Darwin calls fit</h2>
+    <p class="muted">From <code>content-server-rest-api-2.1.0.yaml</code>. All are read-only GETs and need the OTDS ticket header, like the other DarwinConnector flows.</p>
+    <div class="tw"><table>
+      <thead><tr><th>Need</th><th>Method</th><th>operationId</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Find a group by name</td><td><code>GET /v2/members?where_type=1&amp;query=…</code></td><td>SearchMember2</td><td><code>where_type=1</code> = groups only. <code>query</code> matches group name. Paged with <code>limit</code>/<code>page</code>.</td></tr>
+        <tr><td><b>List members (name, email)</b></td><td><code>GET /v2/members/{id}/members</code></td><td><b>ListMembers</b></td><td>The core call. Returns each member with <code>name_formatted</code>, <code>first_name</code>, <code>last_name</code>, <code>name</code> (login), <code>business_email</code>, <code>type</code>. Paged and sortable (<code>sort=name | first_name | last_name | mailaddress</code>).</td></tr>
+        <tr><td>Group header (name, leader)</td><td><code>GET /v2/members/{id}</code></td><td>GetMemberInfo4</td><td>Gives group name and <code>leader_id</code> for the title bar.</td></tr>
+        <tr><td>Reverse: groups of a user</td><td><code>GET /v2/members/{id}/memberof</code></td><td>SearchGroupsForOtherUsers</td><td>Optional. Handy for “which groups is this person in?”.</td></tr>
+        <tr><td>Find one person by email</td><td><code>GET /v2/members?where_business_email=…</code></td><td>SearchMember2</td><td>Optional. Same endpoint as group search.</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Not needed (write operations)</h3>
+    <p class="muted"><code>POST /v2/members/{id}/members</code> (AddMember) and <code>DELETE …/members</code> (RemoveMember) change membership. They are out of scope for “read”.</p>
+    <h3>Things to know</h3>
+    <ol class="steps">
+      <li>Prefer <b>v2</b>. The v1 search has no email filter and fewer fields.</li>
+      <li>Members can be <b>users (type 0) or groups (type 1)</b>. A group inside a group is not expanded; call <code>ListMembers</code> again with its id to go down a level.</li>
+      <li><code>business_email</code> may be empty for groups and may be hidden when the admin setting <em>Restrict User Information</em> is on. The caller needs enough rights; otherwise HTTP 500 “Insufficient privileges”.</li>
+      <li>Use <code>fields=</code> to trim the payload (e.g. <code>fields=properties{id,name,name_formatted,business_email,type}</code>) on large groups. Not verified how this server handles it; test against Darwin.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= TAB 3: MENDIX ================= -->
+<section id="mx" hidden>
+  <div class="card pad">
+    <h2>How to build it in Mendix</h2>
+    <p class="muted">Same pattern as the existing DarwinNode flows in DarwinConnectorCustom: REST call microflow + mapping + nanoflow behind a pop-up.</p>
+    <h3>Domain model (non-persistent)</h3>
+    <ol class="steps">
+      <li><code>DarwinGroup</code> — Id (Long), Name, Leader Id. One per search hit.</li>
+      <li><code>DarwinGroupMember</code> — Id, Name, FullName, Email, LoginName, MemberType (enum User / Group). Associated to <code>DarwinGroup</code>.</li>
+      <li><code>DarwinMemberPager</code> — Page, PageSize, HasNext, SortBy, Filter text.</li>
+      <li>Import mapping JSON structures from the spec: <code>results[].data.properties.{id, name, name_formatted, business_email, type}</code>.</li>
+    </ol>
+    <h3>Flows</h3>
+    <ol class="steps">
+      <li><code>SUB_DarwinGroup_Search</code> — REST GET <code>/v2/members</code> with query string, ticket header, import mapping → list of <code>DarwinGroup</code>.</li>
+      <li><code>SUB_DarwinGroupMember_List</code> — REST GET <code>/v2/members/{id}/members</code> with limit/page/sort → list of <code>DarwinGroupMember</code>. Takes OTDSTicket and BaseURL strings like the SUB_DarwinNode_* flows (never calls IGAMConnector itself).</li>
+      <li>A nanoflow per page action (search, select group, next, previous, sort) that sets the pager and calls the SUB flow. Non-persistent lists use a nanoflow data source (database data sources are not allowed on them).</li>
+    </ol>
+    <h3>Page</h3>
+    <ol class="steps">
+      <li>Pop-up layout (<code>Atlas_Core.PopupLayout</code>) with a two-column row: group list view (left) and a data grid over <code>DarwinGroupMember</code> (right).</li>
+      <li>Search box with “on change” delay 300 ms. Grid columns: Name, Email (link <code>mailto:</code>), Login, Type. Footer: Previous / Next and the page-size dropdown bound to the pager.</li>
+      <li>Export CSV: a microflow that loops the full list (all pages) and uses a Java action or the marketplace CSV module. Optional.</li>
+    </ol>
+    <h3>Caching and security</h3>
+    <ul>
+      <li>Do not store members persistently by default: this is directory data that changes. Fetch live, keep in session.</li>
+      <li>Email addresses are personal data: restrict the page to a role, and log only counts, not addresses.</li>
+    </ul>
+    <h3>Not verified</h3>
+    <p class="muted">No call has been made to the real Darwin. The IGAM ticket is still a stub, so the first live test needs a real ticket and a group the account can read.</p>
+  </div>
+</section>
+</main>
+
+<script>
+(function () {
+  // ---- fake directory ----
+  var first = ["Anna","Bram","Chloe","Dmitri","Elena","Farid","Greta","Hugo","Ines","Jonas","Katya","Luca","Marta","Nils","Olga","Pablo","Quinn","Rosa","Sven","Tara","Umar","Vera","Willem","Xenia","Yusuf"];
+  var last  = ["Janssen","Novak","Martin","Petrov","Rossi","Haddad","Lund","Moreau","Silva","Kruger","Ivanova","Conti","Nowak","Berg","Kovacs","Diaz","Murphy","Ricci","Holm","Singh"];
+  var groups = [
+    {id:1001,name:"Procurement Team",n:23},
+    {id:1002,name:"Legal Reviewers",n:9},
+    {id:1003,name:"Finance Approvers",n:14},
+    {id:1004,name:"Contract Owners",n:31},
+    {id:1005,name:"IT Administrators",n:6},
+    {id:1006,name:"External Auditors",n:4}
+  ];
+  function build(g) {
+    var out = [];
+    for (var i = 0; i < g.n; i++) {
+      var f = first[(g.id + i * 3) % first.length], l = last[(g.id * 2 + i * 7) % last.length];
+      out.push({ id:5000 + g.id + i, name:(f[0] + l).toLowerCase(), name_formatted:f + " " + l,
+        business_email:(f + "." + l).toLowerCase() + "@example.org", type:0 });
+    }
+    if (g.id === 1004) out.push({ id:2001, name:"Procurement Team", name_formatted:"Procurement Team", business_email:"", type:1 });
+    return out;
+  }
+  groups.forEach(function (g) { g.members = build(g); });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cur = null, page = 1, size = 10, sortKey = "name_formatted", sortDir = 1, filter = "";
+
+  // ---- tabs and notes ----
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.onclick = function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === t); });
+      ["demo","api","mx"].forEach(function (id) { $(id).hidden = id !== t.dataset.tab; });
+    };
+  });
+  $("mxnotes").onchange = function () {
+    document.querySelectorAll("[data-mx]").forEach(function (e) { e.hidden = !$("mxnotes").checked; });
+  };
+
+  // ---- group list ----
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function initials(s) { return s.split(" ").map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase(); }
+  var timer;
+  function renderGroups() {
+    var q = $("gq").value.trim().toLowerCase();
+    var list = groups.filter(function (g) { return g.name.toLowerCase().indexOf(q) >= 0; });
+    $("glist").innerHTML = list.length ? list.map(function (g) {
+      return '<li data-id="' + g.id + '" class="' + (cur && cur.id === g.id ? "on" : "") + '" tabindex="0">' +
+        '<span class="gi">' + initials(g.name) + '</span><span><div class="gname">' + esc(g.name) +
+        '</div><div class="gid">id ' + g.id + ' · ' + g.members.length + ' members</div></span></li>';
+    }).join("") : '<li class="muted" style="cursor:default">No groups match.</li>';
+  }
+  $("gq").oninput = function () { clearTimeout(timer); timer = setTimeout(renderGroups, 300); };
+  $("glist").onclick = $("glist").onkeydown = function (e) {
+    if (e.type === "keydown" && e.key !== "Enter") return;
+    var li = e.target.closest("li[data-id]"); if (!li) return;
+    cur = groups.filter(function (g) { return g.id === +li.dataset.id; })[0];
+    page = 1; filter = ""; $("mq").value = "";
+    renderGroups(); renderMembers();
+  };
+
+  // ---- members ----
+  function rows() {
+    var f = filter.toLowerCase();
+    var r = cur.members.filter(function (m) { return !f || (m.name_formatted + " " + m.business_email).toLowerCase().indexOf(f) >= 0; });
+    r.sort(function (a, b) { return String(a[sortKey]).localeCompare(String(b[sortKey])) * sortDir; });
+    return r;
+  }
+  function renderMembers() {
+    $("empty").hidden = true; $("view").hidden = false;
+    $("gtitle").textContent = cur.name; $("gcount").textContent = cur.members.length;
+    var all = rows(), pages = Math.max(1, Math.ceil(all.length / size));
+    if (page > pages) page = pages;
+    var slice = all.slice((page - 1) * size, page * size);
+    $("mbody").innerHTML = slice.length ? slice.map(function (m) {
+      var g = m.type === 1;
+      return '<tr><td><div class="who"><span class="av' + (g ? " grp" : "") + '">' + initials(m.name_formatted) + '</span>' + esc(m.name_formatted) + '</div></td>' +
+        '<td>' + (m.business_email ? '<a class="mail" href="mailto:' + esc(m.business_email) + '">' + esc(m.business_email) + '</a>' : '<span class="muted">—</span>') + '</td>' +
+        '<td class="gid">' + esc(m.name) + '</td><td><span class="tag">' + (g ? "Group" : "User") + '</span></td></tr>';
+    }).join("") : '<tr><td colspan="4" class="empty">No members match.</td></tr>';
+    $("range").textContent = all.length ? "Showing " + ((page - 1) * size + 1) + "–" + Math.min(page * size, all.length) + " of " + all.length : "0 members";
+    $("pg").textContent = "Page " + page + " / " + pages;
+    $("prev").disabled = page <= 1; $("next").disabled = page >= pages;
+  }
+  $("prev").onclick = function () { page--; renderMembers(); };
+  $("next").onclick = function () { page++; renderMembers(); };
+  $("ps").onchange = function () { size = +$("ps").value; page = 1; renderMembers(); };
+  $("mq").oninput = function () { filter = $("mq").value.trim(); page = 1; renderMembers(); };
+  document.querySelectorAll("[data-sort]").forEach(function (b) {
+    b.onclick = function () {
+      if (sortKey === b.dataset.sort) sortDir = -sortDir; else { sortKey = b.dataset.sort; sortDir = 1; }
+      renderMembers();
+    };
+  });
+  $("csv").onclick = function () {
+    var lines = ["Name,Email,Login,Type"].concat(rows().map(function (m) {
+      return [m.name_formatted, m.business_email, m.name, m.type ? "Group" : "User"].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
+    }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], {type:"text/csv"}));
+    a.download = cur.name.replace(/\W+/g, "_") + "_members.csv"; a.click();
+  };
+
+  // ---- pop-up open / close ----
+  function openPop() { $("bd").classList.add("open"); $("gq").focus(); }
+  function closePop() { $("bd").classList.remove("open"); $("open").focus(); }
+  $("open").onclick = openPop;
+  $("close").onclick = closePop;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePop(); });
+
+  renderGroups();
+})();
+</script>
+</body>
+</html>

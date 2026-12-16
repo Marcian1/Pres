@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy folder pop-up mockup</title>
+<!--
+  Mockup only. A small script fakes Darwin so the flow can be tried; nothing is sent anywhere.
+  Tab 1 is the demo (the "Darwin calls" panel shows every call and that sign-in happens once).
+  Tab 2 explains how each part is built in Mendix.
+-->
+<style>
+  :root {
+    --brand:#264AE5; --brand-dark:#1C3BC0; --text:#0A1325; --muted:#6C7180; --border:#CED0D3; --line:#E7E8EA;
+    --bg:#F5F6F8; --panel:#FAFAFB; --hover:#F1F4FE; --sel:#EAF0FF;
+    --ok:#17783A; --ok-bg:#E7F5EC; --err:#B42318; --err-bg:#FDECEA;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:14px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--text); background:var(--bg); }
+  button, input { font:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  code { font:12.5px ui-monospace,Consolas,monospace; background:#EEF0F4; border-radius:4px; padding:1px 5px; }
+  .muted { color:var(--muted); }
+
+  /* buttons and inputs */
+  .btn { height:36px; padding:0 16px; border-radius:8px; border:1px solid var(--border); background:#fff; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .btn:hover:not(:disabled) { background:var(--hover); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--brand-dark); }
+  .btn-icon { width:36px; padding:0; font-size:16px; }
+  .input { height:36px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:#fff; width:100%; }
+  .input:focus { outline:2px solid var(--brand); border-color:var(--brand); }
+
+  /* top bar with the two tabs */
+  .top { background:#fff; border-bottom:1px solid var(--line); padding:0 24px; display:flex; align-items:center; gap:24px; }
+  .top h1 { margin:0; font-size:16px; }
+  .tabs { display:flex; gap:4px; }
+  .tab { border:0; background:none; padding:16px 14px 13px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; }
+  .tab:hover { color:var(--text); }
+  .tab.on { color:var(--brand); border-bottom-color:var(--brand); }
+
+  /* host page (the page that owns the button) */
+  .page { max-width:1100px; margin:0 auto; padding:32px 24px 64px; display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; align-items:start; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:24px; }
+  .card h2 { margin:0 0 4px; font-size:18px; }
+  .card .sub { margin:0 0 20px; color:var(--muted); }
+  .field { margin-bottom:14px; }
+  .field label { display:block; margin-bottom:4px; font-weight:600; }
+  .field .note { margin-top:4px; font-size:12.5px; color:var(--muted); }
+  .check { display:flex; gap:8px; align-items:center; margin:4px 0 20px; color:var(--muted); cursor:pointer; }
+  .check input { width:16px; height:16px; accent-color:var(--brand); }
+  .tryit { background:var(--panel); border:1px dashed var(--border); border-radius:8px; padding:10px 12px; font-size:12.5px; color:var(--muted); margin-top:20px; }
+  .tryit b { color:var(--text); }
+
+  /* Darwin calls panel */
+  .calls { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; position:sticky; top:16px; z-index:30; }
+  .calls header { padding:12px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .calls h3 { margin:0; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .calls .once { margin:4px 0 0; font-size:12.5px; }
+  .calls ol { list-style:none; margin:0; padding:0; max-height:60vh; overflow:auto; }
+  .calls li { padding:8px 16px; border-bottom:1px solid var(--line); font-size:12.5px; }
+  .calls li:last-child { border-bottom:0; }
+  .calls .empty { padding:16px; color:var(--muted); font-size:12.5px; }
+  .m { font:700 11px ui-monospace,Consolas,monospace; border-radius:4px; padding:1px 5px; margin-right:6px; }
+  .m-get { background:#E6F0FF; color:#1C3BC0; } .m-post { background:#FFF1DB; color:#8A5200; } .m-auth { background:#EDE7FF; color:#5B30C9; }
+  .calls .path { font:12px ui-monospace,Consolas,monospace; word-break:break-all; }
+  .calls .why { display:block; margin-top:2px; color:var(--muted); }
+
+  /* pop-up */
+  .backdrop { position:fixed; inset:0; background:rgba(10,19,37,.5); display:flex; align-items:center; justify-content:center; padding:24px; z-index:20; }
+  .popup { width:100%; max-width:600px; height:min(560px, 100%); background:#fff; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 8px 30px rgba(10,19,37,.3); }
+  .p-head { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; border-bottom:1px solid var(--line); }
+  .p-head h2 { margin:0; font-size:18px; }
+  .close { border:0; background:none; font-size:22px; line-height:1; color:var(--muted); padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .close:hover:not(:disabled) { background:var(--hover); }
+  .close:disabled { opacity:.35; cursor:not-allowed; }
+  .p-source { display:flex; align-items:center; gap:8px; padding:12px 24px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .p-source .lbl { color:var(--muted); }
+  .p-source b { font-weight:700; }
+  .p-body { flex:1; min-height:0; display:flex; flex-direction:column; }
+  .toolbar { display:flex; gap:8px; padding:12px 24px; }
+  .crumbs { flex:1; min-width:0; display:flex; align-items:center; gap:2px; height:36px; padding:0 8px; border:1px solid var(--border); border-radius:8px; background:var(--panel); overflow:hidden; }
+  .crumbs button { border:0; background:none; padding:4px 8px; border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .crumbs button:hover:not(:disabled) { background:var(--hover); }
+  .crumbs button:last-child { font-weight:700; cursor:default; }
+  .crumbs .sep { color:var(--muted); }
+  .list { flex:1; overflow:auto; border-top:1px solid var(--line); }
+  .row { display:flex; align-items:center; gap:10px; width:100%; padding:12px 24px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; cursor:pointer; }
+  .row:hover:not(:disabled) { background:var(--hover); }
+  .row .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--brand); font-weight:600; }
+  .row .go { color:var(--muted); }
+  .row:disabled { cursor:not-allowed; }
+  .row:disabled .name { color:var(--muted); font-weight:400; }
+  .tag { font-size:12px; color:var(--muted); background:#EEF0F4; border-radius:10px; padding:1px 8px; }
+  .state { padding:48px 24px; text-align:center; color:var(--muted); }
+  .spin { display:inline-block; width:18px; height:18px; border:2px solid var(--line); border-top-color:var(--brand); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-4px; margin-right:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; border-color:var(--brand); } }
+  .alert { margin:0 24px 12px; padding:10px 14px; border-radius:8px; border-left:3px solid var(--err); background:var(--err-bg); color:var(--err); }
+  .alert.ok { border-left-color:var(--ok); background:var(--ok-bg); color:var(--ok); }
+  .alert.fill { margin:24px; }
+  .p-foot { display:flex; justify-content:flex-end; gap:8px; padding:14px 24px; border-top:1px solid var(--line); background:var(--panel); }
+  .p-foot .btn-primary { max-width:60%; overflow:hidden; text-overflow:ellipsis; }
+  .bar { height:8px; margin:20px auto 0; max-width:320px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:40%; background:var(--brand); border-radius:4px; animation:slide 1.2s ease-in-out infinite; }
+  @keyframes slide { from { margin-left:-40%; } to { margin-left:100%; } }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation:none; width:100%; } }
+
+  /* Mendix plan tab */
+  .plan { display:block; max-width:960px; }
+  .plan h2 { margin:32px 0 8px; font-size:18px; }
+  .plan h2:first-child { margin-top:0; }
+  .plan p, .plan li { max-width:78ch; }
+  .plan ol, .plan ul { margin:8px 0; padding-left:22px; }
+  table.t { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:8px 0 4px; }
+  table.t th { background:var(--panel); text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:9px 12px; border-bottom:1px solid var(--line); }
+  table.t td { vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+  table.t tr:last-child td { border-bottom:0; }
+  table.t td:first-child { width:26%; font-weight:600; }
+  .flow { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:10px 0; }
+  .flow h3 { margin:0 0 2px; font-size:14px; }
+  .flow .sig { color:var(--muted); font-size:12.5px; margin-bottom:6px; }
+  .flow ol { margin:6px 0 0; }
+  .callout { background:#FFF6DC; border:1px solid #E4C15B; border-radius:10px; padding:10px 14px; color:#7A5200; margin:10px 0; }
+
+  /* while the pop-up is open the call log sits at the right edge and the pop-up centres in the space left of it */
+  @media (min-width:901px) {
+    body:has(#backdrop:not([hidden])) .calls { position:fixed; top:16px; right:16px; width:320px; }
+    .backdrop { padding-right:360px; }
+  }
+  @media (max-width:900px) { .page { grid-template-columns:1fr; } .calls { position:static; } .top { padding:0 12px; } }
+  @media (max-width:520px) { .backdrop { padding:0; } .popup { height:100%; border-radius:0; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Copy folder</h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" role="tab" data-tab="try" aria-selected="true">Try it</button>
+    <button class="tab" role="tab" data-tab="plan" aria-selected="false">Build it in Mendix</button>
+  </nav>
+</div>
+
+<!-- ========================= TAB 1: DEMO ========================= -->
+<main id="tab-try" class="page">
+  <section class="card">
+    <h2>Folder tools</h2>
+    <p class="sub">The page that owns the button. In Mendix the two IDs are fixed in the button's nanoflow call; here you can change them to try things.</p>
+
+    <div class="field">
+      <label for="srcId">Folder to copy <code>SourceFolderId</code></label>
+      <input id="srcId" class="input" inputmode="numeric" value="210">
+    </div>
+    <div class="field">
+      <label for="startId">Explorer starts in <code>StartFolderId</code></label>
+      <input id="startId" class="input" inputmode="numeric" value="100">
+      <div class="note">The user cannot go above this folder.</div>
+    </div>
+    <label class="check"><input type="checkbox" id="simFail"> Mockup only: make Darwin fail on the copy</label>
+    <button class="btn btn-primary" id="openBtn">Copy folder…</button>
+
+    <div class="tryit">
+      <b>Things to try.</b> 210 / 100 is the normal case. Copy <i>Project Alpha</i> into <i>Archive</i> to see the name clash.
+      Source <b>9999</b> does not exist, source <b>520</b> is a document, start <b>9998</b> does not exist.
+    </div>
+  </section>
+
+  <aside class="calls" aria-label="Darwin calls">
+    <header>
+      <h3>Darwin calls</h3>
+      <p class="once" id="onceLine">Nothing called yet.</p>
+    </header>
+    <ol id="callList"></ol>
+  </aside>
+</main>
+
+<!-- ========================= TAB 2: MENDIX PLAN ========================= -->
+<main id="tab-plan" class="page plan" hidden>
+  <h2>What gets built</h2>
+  <p>One button on any page. It calls one nanoflow with two numbers. Nothing else is configured. The pop-up checks both folders, lets the user browse folders only, and copies the source folder (with everything inside it) into the folder that is open.</p>
+
+  <table class="t">
+    <tr><th>Parameter</th><th>Meaning</th></tr>
+    <tr><td><code>SourceFolderId</code> (Integer)</td><td>The Darwin folder that is copied. Fixed per button.</td></tr>
+    <tr><td><code>StartFolderId</code> (Integer)</td><td>The folder the explorer opens in. The user cannot browse above it.</td></tr>
+  </table>
+
+  <h2>Darwin calls</h2>
+  <p>Four calls plus the sign-in. The folder list and the name check are already used in the project today; the existence check and the copy are new.</p>
+  <table class="t">
+    <tr><th>Used for</th><th>Call</th><th>Why this one</th></tr>
+    <tr><td>Check a folder exists</td><td><code>GET /v2/nodes/{id}?fields=properties{id,name,container}</code></td><td>One small answer: found or not, its name, and whether it is a folder. Any answer other than 200 means "not found or no access". Used for both IDs.</td></tr>
+    <tr><td>List folders to browse</td><td><code>GET /v1/nodes/{id}/nodes?where_type=-1&amp;sort=name&amp;limit=200</code></td><td><code>where_type=-1</code> returns containers only, so no documents to filter out. Same call and mapping as <code>SUB_CopyFolder_ListChildren</code>.</td></tr>
+    <tr><td>Name already taken?</td><td><code>POST /v1/validation/nodes/names</code></td><td>The project's own name check. Returns the clashing node or nothing. Darwin's copy call only reports a clash as a generic HTTP 500, which is not safe to read.</td></tr>
+    <tr><td>The copy</td><td><code>POST /v2/nodes</code> with <code>body={"original_id":SourceFolderId,"parent_id":DestinationId}</code></td><td>One call, answered when the copy is finished, and it returns the new folder's ID. The folder keeps its name.</td></tr>
+  </table>
+  <div class="callout"><b>Not tried against the gateway yet.</b> Two things to prove with one real copy before building the rest: that the copy is recursive for a folder, and how long it takes on a big one. If it times out, the fallback is <code>POST /v3/nodes/batch/copy</code> with <code>nodes_info:[{"dataID":SourceFolderId}]</code>, which already exists as <code>SUB_CopyFolder_BatchCopy</code>. That one runs in the background, returns no ID, and would need the polling the old pop-up has.</div>
+
+  <h2>Credentials: fetched once</h2>
+  <ol>
+    <li>The opening nanoflow gets the OTDS ticket, the gateway base URL and the IGAM access token, one time each.</li>
+    <li>They are kept on the pop-up's session object (client memory only, never stored in the database).</li>
+    <li>Every sub-flow takes <code>OTDSTicket</code>, <code>BaseURL</code> and <code>AccessToken</code> as parameters. No sub-flow signs in. The "Darwin calls" panel on tab 1 counts sign-ins so this can be seen.</li>
+  </ol>
+
+  <h2>Data (non-persistent)</h2>
+  <table class="t">
+    <tr><th>Entity</th><th>Holds</th></tr>
+    <tr><td><code>CopySession</code></td><td><code>SourceFolderId</code>, <code>SourceName</code>, <code>State</code> (Checking, Invalid, Browsing, Copying, Done), <code>Message</code>, <code>CurrentIndex</code>, <code>NewFolderId</code>, and the three credentials.</td></tr>
+    <tr><td><code>CopyPathItem</code></td><td>One step of the path: <code>FolderId</code>, <code>Name</code>, <code>Position</code>. Position 0 is the start folder. This one list drives the breadcrumb, Back and Forward.</td></tr>
+    <tr><td><code>CopyFolderItem</code></td><td>A sub-folder of the open folder: <code>FolderId</code>, <code>Name</code>, <code>IsSource</code> (true for the folder being copied, shown greyed out so it can't be entered).</td></tr>
+  </table>
+
+  <h2>How navigation works</h2>
+  <ul>
+    <li>Opening a sub-folder deletes the path items after <code>CurrentIndex</code>, adds the new folder and moves the index to it.</li>
+    <li><b>Back</b> = index minus one. <b>Forward</b> = index plus one. Both are disabled when there is nowhere to go.</li>
+    <li>A breadcrumb click sets the index to that item. The breadcrumb shows items 0 to <code>CurrentIndex</code>.</li>
+    <li>After every move the sub-folders of the folder at <code>CurrentIndex</code> are loaded again. The open folder is always the destination, so there is no separate "select" step.</li>
+  </ul>
+
+  <h2>Flows</h2>
+  <p>Screen flows are nanoflows (no REST in them). Every Darwin call sits in a small microflow with the three credentials as parameters.</p>
+
+  <div class="flow">
+    <h3>ACT_CopyFolder_Open</h3>
+    <div class="sig">Button action. (SourceFolderId, StartFolderId)</div>
+    <ol>
+      <li>Create <code>CopySession</code> with state Checking and show the pop-up.</li>
+      <li>Sign in once and store OTDS ticket, base URL and access token on the session. Failure: state Invalid with the sign-in message, stop.</li>
+      <li>Check the source folder (<code>SUB_CopyFolder_GetFolder</code>). Not found or not a folder: state Invalid, stop. Keep its name.</li>
+      <li>Check the start folder the same way.</li>
+      <li>Add path item 0, load its sub-folders, state Browsing.</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <h3>ACT_CopyFolder_OpenFolder / Back / Forward / GoTo</h3>
+    <div class="sig">Folder row, arrow buttons and breadcrumb. (CopySession [, item])</div>
+    <ol>
+      <li>Move the path and <code>CurrentIndex</code> as described above, clear the message.</li>
+      <li>Load the sub-folders of the folder now open (<code>SUB_CopyFolder_LoadFolders</code>).</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <h3>ACT_CopyFolder_Copy</h3>
+    <div class="sig">"Copy into …" button. (CopySession)</div>
+    <ol>
+      <li>State Copying.</li>
+      <li>Name check in the open folder. Taken: state Browsing, message "already exists", stop.</li>
+      <li>Copy. Failed: state Browsing, message "could not copy", stop.</li>
+      <li>Store the new folder's ID, state Done.</li>
+    </ol>
+  </div>
+
+  <div class="flow">
+    <h3>Microflows with a Darwin call</h3>
+    <div class="sig">Each takes (OTDSTicket, BaseURL, AccessToken) plus its own parameter</div>
+    <ol>
+      <li><code>SUB_CopyFolder_GetFolder</code> (FolderId) &rarr; name and is-folder, or empty</li>
+      <li><code>SUB_CopyFolder_ListFolders</code> (FolderId) &rarr; list of sub-folders</li>
+      <li><code>SUB_CopyFolder_NameTaken</code> (ParentId, Name) &rarr; true or false (wraps the existing name check)</li>
+      <li><code>SUB_CopyFolder_Copy</code> (SourceFolderId, DestinationId) &rarr; new folder ID, or 0 on failure</li>
+    </ol>
+  </div>
+
+  <h2>Pop-up widgets</h2>
+  <table class="t">
+    <tr><th>Part</th><th>Mendix widget</th></tr>
+    <tr><td>Pop-up</td><td>Page on <code>Atlas_Core.PopupLayout</code>, data view on <code>CopySession</code></td></tr>
+    <tr><td>Folder to copy</td><td>Two text widgets in a container</td></tr>
+    <tr><td>Back, Forward</td><td>Two action buttons, <em>enabled</em> by expression on <code>CurrentIndex</code></td></tr>
+    <tr><td>Breadcrumb</td><td>List view over <code>CopyPathItem</code> (XPath: <code>Position &lt;= CurrentIndex</code>), each item a link button</td></tr>
+    <tr><td>Folder list</td><td>List view over <code>CopyFolderItem</code>. Row click = <code>ACT_CopyFolder_OpenFolder</code>; the <code>IsSource</code> row has the click disabled</td></tr>
+    <tr><td>Message</td><td>Container visible when <code>Message</code> is not empty, with a dynamic text. Styled by state (Atlas alert classes)</td></tr>
+    <tr><td>Footer</td><td>Cancel (close page) and "Copy into …" (<code>ACT_CopyFolder_Copy</code>); after Done only Close</td></tr>
+    <tr><td>Checking / Copying</td><td>Containers visible by <code>State</code>, text with a spinner class</td></tr>
+  </table>
+
+  <h2>Open points</h2>
+  <ul>
+    <li>The existing copy pop-up (copy a template's contents into a <em>new</em> folder) is a different feature and stays until you decide. Set-up step 1 uses it. This one replaces nothing yet.</li>
+    <li>No rename field: the copy keeps the source name, and a clash is reported. A rename box can be added later (<code>POST /v2/nodes</code> takes a <code>name</code>).</li>
+    <li>Copying a folder into itself or one of its sub-folders is prevented by greying out the source row. If <code>StartFolderId</code> happens to sit inside the source, Darwin refuses the copy and the user sees the "could not copy" message.</li>
+  </ul>
+</main>
+
+<!-- ========================= POP-UP ========================= -->
+<div class="backdrop" id="backdrop" hidden>
+  <div class="popup" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="p-head">
+      <h2 id="pTitle">Copy folder</h2>
+      <button class="close" id="closeBtn" aria-label="Close">×</button>
+    </div>
+    <div class="p-source" id="pSource" hidden>
+      <span class="lbl">Folder to copy</span> <span>📁</span> <b id="srcName"></b> <span class="muted" id="srcIdTxt"></span>
+    </div>
+    <div class="p-body" id="pBody"></div>
+    <div class="p-foot" id="pFoot"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- fake Darwin (mockup only) ---------- */
+const DB = {};
+const add = (id, name, container, parent) => DB[id] = { id, name, container, parent };
+add(100,'Company drive',true,0);
+add(200,'Projects',true,100);
+add(210,'Project Alpha',true,200);  add(211,'Contracts',true,210);  add(2111,'Master agreement.pdf',false,211);
+add(212,'Designs',true,210);  add(213,'Project plan.docx',false,210);
+add(220,'Project Beta',true,200);  add(221,'Contracts',true,220);  add(222,'Notes',true,220);
+add(230,'Archive',true,200);  add(231,'Project Alpha',true,230);  add(232,'2025',true,230);
+add(300,'Templates',true,100);  add(310,'Onboarding',true,300);
+add(400,'Shared',true,100);  add(410,'Reports',true,400);  add(411,'Policies',true,400);
+add(520,'Budget 2026.xlsx',false,100);
+let nextId = 4821;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const kids = id => Object.values(DB).filter(n => n.parent === id);
+const inside = (id, ancestor) => { for (let n = DB[id]; n; n = DB[n.parent]) if (n.id === ancestor) return true; return false; };
+
+let signIns = 0, callNo = 0;
+function logCall(kind, method, path, why) {
+  callNo++;
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="m m-${kind}">${method}</span><span class="path">${esc(path)}</span>${why ? `<span class="why">${esc(why)}</span>` : ''}`;
+  $('callList').appendChild(li);
+  li.scrollIntoView({ block:'nearest' });
+  $('onceLine').innerHTML = `<b>Sign-ins: ${signIns}</b> &middot; ${callNo} calls`;
+}
+
+/* each fake call takes the credentials as a parameter, like the Mendix microflows will */
+async function signIn() {
+  signIns++;
+  logCall('auth', 'AUTH', 'OTDS ticket', 'fetched once');
+  await sleep(150);
+  logCall('auth', 'AUTH', 'Gateway request (base URL)', 'fetched once');
+  await sleep(150);
+  logCall('auth', 'AUTH', 'IGAM access token', 'fetched once');
+  await sleep(150);
+  return { ticket:'otds-ticket', baseUrl:'https://gateway', token:'access-token' };
+}
+async function getFolder(c, id) {
+  logCall('get', 'GET', `/v2/nodes/${id}?fields=properties{id,name,container}`, 'same ticket and token');
+  await sleep(250);
+  const n = DB[id];
+  return n ? { ok:true, name:n.name, container:n.container } : { ok:false };
+}
+async function listFolders(c, id) {
+  logCall('get', 'GET', `/v1/nodes/${id}/nodes?where_type=-1&sort=name&limit=200`, 'same ticket and token');
+  await sleep(250);
+  return kids(id).filter(n => n.container).sort((a, b) => a.name.localeCompare(b.name));
+}
+async function nameTaken(c, parentId, name) {
+  logCall('post', 'POST', '/v1/validation/nodes/names', `is "${name}" free in ${parentId}? · same ticket and token`);
+  await sleep(300);
+  return kids(parentId).some(n => n.name === name);
+}
+async function copyNode(c, srcId, destId) {
+  logCall('post', 'POST', `/v2/nodes  body={"original_id":${srcId},"parent_id":${destId}}`, 'same ticket and token');
+  await sleep(1600);
+  if ($('simFail').checked || inside(destId, srcId)) return { ok:false };
+  const copy = (id, parent) => { const n = DB[id], newId = nextId++; add(newId, n.name, n.container, parent); kids(id).forEach(k => copy(k.id, newId)); return newId; };
+  return { ok:true, id:copy(srcId, destId) };
+}
+
+/* ---------- the pop-up session (CopySession in Mendix) ---------- */
+let S = null;                       // null = closed
+const cur = () => S.path[S.idx];
+
+function resetLog() { signIns = 0; callNo = 0; $('callList').innerHTML = ''; $('onceLine').textContent = 'Nothing called yet.'; }
+
+async function openPopup() {
+  const srcId = $('srcId').value.trim(), startId = $('startId').value.trim();   // kept as typed; DB keys are strings
+  resetLog();
+  const me = S = { state:'checking', status:'Signing in to Darwin…', msg:'', kind:'err', path:[], idx:0, items:[], loading:false, src:null };
+  $('backdrop').hidden = false;
+  render();
+
+  const c = me.c = await signIn();
+  if (S !== me) return;
+
+  me.status = 'Checking the folders…'; render();
+  const a = await getFolder(c, srcId);
+  if (S !== me) return;
+  if (!a.ok)        return invalid(me, `The folder to copy (ID ${srcId}) was not found, or you do not have access to it.`);
+  if (!a.container) return invalid(me, `The item to copy (ID ${srcId}) is not a folder.`);
+  me.src = { id:+srcId, name:a.name };
+
+  const b = await getFolder(c, startId);
+  if (S !== me) return;
+  if (!b.ok)        return invalid(me, `The start folder (ID ${startId}) was not found, or you do not have access to it.`);
+  if (!b.container) return invalid(me, `The start folder (ID ${startId}) is not a folder.`);
+
+  me.path = [{ id:+startId, name:b.name }];
+  me.state = 'browse';
+  await load();
+}
+function invalid(me, msg) { me.state = 'invalid'; me.msg = msg; render(); }
+
+async function load() {
+  const me = S; me.loading = true; render();
+  const items = await listFolders(me.c, cur().id);
+  if (S !== me) return;
+  me.items = items; me.loading = false; render();
+}
+
+function go(idx) { S.idx = idx; S.msg = ''; load(); }
+function openFolder(id) {
+  S.path.length = S.idx + 1;                       // forget the forward tail
+  S.path.push({ id, name:DB[id].name });
+  go(S.idx + 1);
+}
+
+async function copyHere() {
+  const me = S, dest = cur();
+  me.state = 'copying'; me.msg = ''; render();
+  if (await nameTaken(me.c, dest.id, me.src.name)) {
+    if (S !== me) return;
+    me.state = 'browse'; me.kind = 'err';
+    me.msg = `A folder named "${me.src.name}" already exists in "${dest.name}". Choose another folder.`;
+    return render();
+  }
+  if (S !== me) return;
+  const r = await copyNode(me.c, me.src.id, dest.id);
+  if (S !== me) return;
+  if (!r.ok) {
+    me.state = 'browse'; me.kind = 'err';
+    me.msg = 'Darwin could not copy the folder. Try again, or choose another folder.';
+    return render();
+  }
+  me.state = 'done'; me.newId = r.id; render();
+}
+
+function closePopup() { if (S && S.state === 'copying') return; S = null; $('backdrop').hidden = true; }
+
+/* ---------- drawing ---------- */
+function render() {
+  if (!S) return;
+  const st = S.state;
+  $('closeBtn').disabled = st === 'copying';
+  $('pSource').hidden = !S.src;
+  if (S.src) { $('srcName').textContent = S.src.name; $('srcIdTxt').textContent = `ID ${S.src.id}`; }
+
+  let body = '', foot = '';
+  if (st === 'checking') {
+    body = `<div class="state"><span class="spin"></span>${esc(S.status)}</div>`;
+    foot = `<button class="btn" data-a="close">Cancel</button>`;
+  } else if (st === 'invalid') {
+    body = `<div class="alert fill">${esc(S.msg)}</div>`;
+    foot = `<button class="btn btn-primary" data-a="close">Close</button>`;
+  } else if (st === 'copying') {
+    body = `<div class="state"><span class="spin"></span>Copying "${esc(S.src.name)}" into "${esc(cur().name)}"…
+      <div class="bar"><i></i></div>
+      <p>Darwin copies the folder and everything inside it. Keep this window open.</p></div>`;
+    foot = `<button class="btn btn-primary" disabled>Copying…</button>`;
+  } else if (st === 'done') {
+    body = `<div class="alert ok fill"><b>Done.</b> "${esc(S.src.name)}" was copied into "${esc(cur().name)}". The new folder has ID ${S.newId}.</div>`;
+    foot = `<button class="btn btn-primary" data-a="close">Close</button>`;
+  } else {
+    const crumbs = S.path.slice(0, S.idx + 1).map((p, i, a) =>
+      `${i ? '<span class="sep">›</span>' : ''}<button data-a="crumb" data-i="${i}" ${i === a.length - 1 ? 'disabled' : ''}>${esc(p.name)}</button>`).join('');
+    let list;
+    if (S.loading) list = `<div class="state"><span class="spin"></span>Loading folders…</div>`;
+    else if (!S.items.length) list = `<div class="state">No folders in here.<br>You can still copy into this folder.</div>`;
+    else list = S.items.map(n => n.id === S.src.id
+      ? `<button class="row" disabled title="This folder cannot be copied into itself"><span>📁</span><span class="name">${esc(n.name)}</span><span class="tag">being copied</span></button>`
+      : `<button class="row" data-a="open" data-id="${n.id}"><span>📁</span><span class="name">${esc(n.name)}</span><span class="go">›</span></button>`).join('');
+    body = `<div class="toolbar">
+        <button class="btn btn-icon" data-a="back" title="Back" aria-label="Back" ${S.idx === 0 ? 'disabled' : ''}>←</button>
+        <button class="btn btn-icon" data-a="fwd" title="Forward" aria-label="Forward" ${S.idx >= S.path.length - 1 ? 'disabled' : ''}>→</button>
+        <div class="crumbs">${crumbs}</div>
+      </div>
+      ${S.msg ? `<div class="alert ${S.kind === 'ok' ? 'ok' : ''}" role="alert">${esc(S.msg)}</div>` : ''}
+      <div class="list">${list}</div>`;
+    foot = `<button class="btn" data-a="close">Cancel</button>
+      <button class="btn btn-primary" data-a="copy" ${S.loading ? 'disabled' : ''}>Copy into "${esc(cur().name)}"</button>`;
+  }
+  $('pBody').innerHTML = body;
+  $('pFoot').innerHTML = foot;
+}
+
+/* ---------- events ---------- */
+$('pBody').addEventListener('click', onAct);
+$('pFoot').addEventListener('click', onAct);
+function onAct(e) {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled || !S) return;
+  const a = b.dataset.a;
+  if (a === 'close') closePopup();
+  else if (a === 'open') openFolder(+b.dataset.id);
+  else if (a === 'back') go(S.idx - 1);
+  else if (a === 'fwd') go(S.idx + 1);
+  else if (a === 'crumb') go(+b.dataset.i);
+  else if (a === 'copy') copyHere();
+}
+$('openBtn').onclick = openPopup;
+$('closeBtn').onclick = closePopup;
+document.addEventListener('keydown', e => e.key === 'Escape' && closePopup());
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(t => { const on = t === b; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+  $('tab-try').hidden = b.dataset.tab !== 'try';
+  $('tab-plan').hidden = b.dataset.tab !== 'plan';
+});
+</script>
+</body>
+</html>

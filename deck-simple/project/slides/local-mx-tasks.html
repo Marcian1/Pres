@@ -1,0 +1,16 @@
+<section id="local-mx-tasks" class="p4 v nd k-local-mx-tasks">
+<div class="head">
+<p class="eyebrow">The bigger picture · local AI on Mendix</p>
+<h2>Easy tasks pass, loops are the hard part</h2>
+</div>
+<a class="home" href="#@hub"><x-icon name="Map"></x-icon>Map</a>
+<div class="body">
+<div class="lm-grid anim"><div></div><div class="th"><b>Data model</b><span>enum + entity</span></div><div class="th"><b>Association</b><span>cascade delete</span></div><div class="th"><b>Validation</b><span>a decision</span></div><div class="th"><b>Loop logic</b><span>loop and count</span></div><div class="th"><b>Fix broken code</b><span>3+ mistakes</span></div><div class="th"><b>Build a page</b><span>data grid</span></div><div class="th"><b>All six</b><span>total time</span></div>
+<div class="nm">gpt-oss 20b</div><div class="c g" style="--d:0.20"><b>✓</b><span>1st try · 8 s</span></div><div class="c g" style="--d:0.45"><b>✓</b><span>1st try · 11 s</span></div><div class="c g" style="--d:0.70"><b>✓</b><span>1st try · 10 s</span></div><div class="c g" style="--d:0.95"><b>✓</b><span>1st try · 19 s</span></div><div class="c w" style="--d:1.20"><b>↻</b><span>2nd try · 23 s</span></div><div class="c g" style="--d:1.45"><b>✓</b><span>1st try · 8 s</span></div><div class="tt">78 s</div>
+<div class="nm">Gemma 4 E4B</div><div class="c g" style="--d:0.30"><b>✓</b><span>1st try · 9 s</span></div><div class="c g" style="--d:0.55"><b>✓</b><span>1st try · 10 s</span></div><div class="c w" style="--d:0.80"><b>↻</b><span>2nd try · 47 s</span></div><div class="c b" style="--d:1.05"><b>✗</b><span>3 tries · 69 s</span></div><div class="c w" style="--d:1.30"><b>↻</b><span>2nd try · 34 s</span></div><div class="c g" style="--d:1.55"><b>✓</b><span>1st try · 11 s</span></div><div class="tt">3 min</div>
+<div class="nm">Gemma 4 26B</div><div class="c g" style="--d:0.40"><b>✓</b><span>1st try · 61 s</span></div><div class="c g" style="--d:0.65"><b>✓</b><span>1st try · 27 s</span></div><div class="c g" style="--d:0.90"><b>✓</b><span>1st try · 2.4 min</span></div><div class="c b" style="--d:1.15"><b>✗</b><span>3 tries · 13.5 min</span></div><div class="c g" style="--d:1.40"><b>✓</b><span>1st try · 37 s</span></div><div class="c g" style="--d:1.65"><b>✓</b><span>1st try · 1.9 min</span></div><div class="tt">20 min</div></div>
+<div class="lm-key"><span class="g"><b>✓</b> right first time</span><span class="w"><b>↻</b> right after reading the error</span><span class="b"><b>✗</b> still wrong after 3 tries</span></div>
+</div>
+<div class="foot"><p>The bigger picture</p><p class="pg"></p></div>
+<aside>All results are with help (cheat sheet plus error feedback). The loop task: retrieve a list, loop, change, commit and count. Both Gemma models failed it three times; Gemma 4 26B spent 812 of its 1,192 seconds there. Total time includes the retries and the failed tries. "Passed" is not "reviewed": in the validation task every local model checked only one kind of empty title (empty text or no value, not both), and the message from Gemma 4 E4B says the opposite of its condition. So a person still has to read the result. One run per task. Test of 14 Dec 2026 on another computer: laptop with an RTX 5070 (8 GB) and 32 GB RAM, mxcli on Mendix 11.12.</aside>
+</section>
