@@ -59,3 +59,9 @@ Use the earlier Bench prompt in `../maia-test.md`: it is shorter and lets you co
 - Packaged as `DemoMxcli-demo.zip` (blank 11.12.5 app + Copilot setup + Playwright MCP + `DEMO_START_HERE.md` with the expected results). Unzip, open in VS Code, run `/demo`.
 - Known: security is Off in the blank app, so no login. Not yet checked: VS Code Chat itself (only Copilot CLI was tested), and the Maia app in Studio Pro.
 - Maia demo: `DemoMaia-demo.zip` (blank 11.12.5 app, ports 8088/9098, HSQLDB, plus `DEMO_START_HERE.md` with the paste prompt, expected results and weak spots). Not tested in Studio Pro.
+
+## Update 2026-12-16 (mxcli demo: "/demo does nothing")
+- Cause reproduced in VS Code 1.136: the old zip held a folder inside a folder; with the outer one open `/demo` does not exist. `DemoMxcli-demo.zip` now has the app files at the top level, plus `START_DEMO.cmd` (checks tools, opens the right folder) and `PASTE_THIS_PROMPT.md` (same prompt, for pasting). Keep that file in sync with `.github/prompts/demo.prompt.md`.
+- Also: light theme in `.vscode/settings.json`, an invalid `\s` escape fixed there, and the browser check is a required step with a PASS/FAIL table.
+- Checked: `/demo` is listed from the new zip; the fallback script builds and runs; the three browser checks pass through the Playwright MCP server. Not checked: a full signed-in Copilot run of the new prompt in VS Code.
+- Build the zip from `_pristine/app-mxcli`: `tar -a -cf` with the files themselves, not the folder.

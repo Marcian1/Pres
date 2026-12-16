@@ -155,3 +155,12 @@ Each "module" has a plain slide and a `*-built` slide (what it is, why it is use
 - Bigger-picture slides carry a `.bp-srcs` line with clickable sources (ai-costs, ai-then, ai-horizon, ai-bugs, ai-context, local-what, local-hw); future-pred links each card. Pages were opened and the main figures found on them on 16 Dec 2026. Weak ones (secondary write-ups): the 40 h figure, the January 2027 cyberattack date.
 - built-loop re-recorded on connector-built ("AI chat", no tool name; user rule: do not name Claude Code in this clip). It was recorded from a before and an after copy of the review page served from one local port, so the note in localStorage is really cleared.
 - deck-built numbers: 21 rounds, about 160 notes, 143 slides.
+
+## Update 2026-12-16 (round 22: OpenAI Skydive)
+- Deck is 146 slides. New after `ai-context`: `skydive` (clip), `skydive-speed` (11 min vs 2 min race, runs in real proportion), `skydive-us` (can we try it). CSS prefix `sky-`.
+- The clip `shots/out/skydive.webm` is our own animated illustration (made-up data), labelled as such; OpenAI's video is only linked, not copied. Speed figures are OpenAI's own. Availability (Mac only, Pro not in the EU, Windows "soon") is as of 16 Dec 2026: re-check the OpenAI help page before presenting.
+- deck-built numbers: 22 rounds, about 160 notes, 146 slides.
+
+## Update 2026-12-16 (round 23)
+- Deck is 147 slides. `skydive-us` now shows the drawbacks (user: do not show only the positives; apply this to other AI news slides too). New `skydive-cost`: animated 40-hour week per plan. Cost per hour is our own sum (price / (weekly hours x 4.33)); "team of 10" is only an example. The Business Premium price ($125 monthly) is from third-party pages.
+- deck-built numbers: 23 rounds, about 160 notes, 147 slides.

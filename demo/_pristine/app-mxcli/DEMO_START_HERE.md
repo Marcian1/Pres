@@ -3,17 +3,27 @@
 Prerequisites: VS Code with GitHub Copilot (signed in), mxcli on PATH, Mendix 11.12.5, Node (for the Playwright browser). No database server: the app uses the built-in Mendix database (HSQLDB).
 
 ## Run it
-1. Unzip, open this folder in VS Code. Trust the workspace. Start the `playwright` MCP server when VS Code offers it (`.vscode/mcp.json`).
-2. Open Copilot Chat in **Agent** mode, type `/demo` (or paste the text of `.github/prompts/demo.prompt.md`) and send.
-3. Watch: a Chromium window opens by itself and Copilot clicks through the app.
+1. Unzip to a short path (for example `C:\Demo`: very deep folders break the unzip), then double-click **`START_DEMO.cmd`**. It checks VS Code, mxcli and Node, and opens VS Code on the right folder.
+   By hand: File > Open Folder, and pick the folder that **directly contains** `DemoMxcli.mpr` and `.github`.
+2. Trust the folder when VS Code asks. Check you are signed in to GitHub Copilot.
+3. Start the `playwright` server: open `.vscode/mcp.json` and click **Start** above "playwright". Do this before the audience arrives, the first start downloads it.
+4. Open Copilot Chat (Ctrl+Alt+I), choose **Agent**, type `/demo`, pick it from the list, press Enter.
+5. Watch: it builds the same Library app as the Maia demo, then a browser opens by itself and Copilot checks the result in it.
+
+## /demo does nothing, or is not in the list
+- **Wrong folder open** (the usual cause): the Explorer must show `DemoMxcli.mpr` at the top level. If you see a folder inside a folder, open the inner one, or use `START_DEMO.cmd`.
+- **Not signed in to Copilot**: the chat shows a sign-in box instead of an answer.
+- **Folder not trusted** (Restricted Mode at the top): click Manage, then Trust.
+- **Not in Agent mode**: change the mode under the chat box.
+- Still nothing: open `PASTE_THIS_PROMPT.md`, copy everything, paste it in the chat. It is the same prompt.
 
 ## What the audience should see, in order
 1. Copilot reads 6 skills (one line each).
-2. ONE script `changes/Library/01_library.mdl`: entity Book, microflow ACT_Book_Lend, nanoflow NF_Book_CanLend, two pages, navigation. check, exec, exec again (second run writes nothing).
+2. ONE script `changes/Library/01_library.mdl`: entity Book, microflow ACT_Book_Lend, nanoflow NF_Book_CanLend, two pages, navigation. check, exec, exec again (the second run must finish without errors).
 3. describe + check of the flows (main line horizontal), lint of module Library (0 errors, a few warnings).
 4. App start (first start 1-3 minutes: say what mxbuild does meanwhile).
 5. Browser: open the app, menu Books, New book, "Dune" / "Frank Herbert", Save, Lend (Available becomes No), Lend again (warning "This book is already lent out.").
-6. Final message: what works, what not, flows with check result. Nothing committed.
+6. Final message: a table with the three browser checks (PASS or FAIL) and the flows with their check result. Nothing committed.
 
 ## Presenter mode: the prompt makes Copilot announce every step (▶ Step N/7, Why, ✓ result) and explain slow waits in plain words, so the chat is the talk track. Real run (2026-12-09): about 5 min, 6-8 AI credits, 1-2 recovered browser steps. Expect the same shape, not the same wording.
 

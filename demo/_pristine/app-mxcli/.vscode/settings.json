@@ -1,10 +1,12 @@
 {
+  "workbench.colorTheme": "Light Modern",
+  "window.autoDetectColorScheme": false,
   "chat.useAgentSkills": true,
   "chat.useAgentsMdFile": true,
   "chat.promptFiles": true,
   "chat.tools.terminal.autoApprove": {
     "mxcli": true,
-    "/^mxcli\s/": true,
+    "/^mxcli\\s/": true,
     "netstat": true
   },
   "files.associations": { "*.mdl": "sql" }

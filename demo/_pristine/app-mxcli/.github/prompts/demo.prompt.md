@@ -24,9 +24,15 @@ Add Book_Overview to navigation. No security needed for this demo.
 
 Steps, in this order:
 1. Read skills `mdl-entities`, `write-microflows`, `write-nanoflows`, `create-page`, `manage-navigation` and `mendix-flow-author`.
-2. Write ONE short script `changes/Library/01_library.mdl`, `check` it, `exec` it. SAFETY NET: if your response gets cut off, or you are stuck for more than a few minutes, say so in one line, copy the ready-made `changes/_fallback/01_library.mdl` to `changes/Library/01_library.mdl` and continue from here. Run `exec` a second time: it must write nothing.
+2. Write ONE short script `changes/Library/01_library.mdl`, `check` it, `exec` it. SAFETY NET: if your response gets cut off, or you are stuck for more than a few minutes, say so in one line, copy the ready-made `changes/_fallback/01_library.mdl` to `changes/Library/01_library.mdl` and continue from here. Run `exec` a second time: it must finish without errors (it recreates the same pages and flows, that is fine).
 3. `describe` the flows and check them (skill `mendix-flow-author`).
 4. `mxcli lint -m Library`: report only new issues.
 5. Start the app (skill `run-and-verify`).
-6. Click through it with the Playwright browser tools, in the visible browser, one step at a time: open http://localhost:8087 (security is Off, no login needed), add the book "Dune" by "Frank Herbert", press Lend (the row changes to not available), press Lend again (the warning appears).
-7. Final message: what works, what did not, flows touched with their check result. Leave everything uncommitted.
+6. CHECK THE RESULT IN THE BROWSER. This step is required: the demo is not finished without it. Use the Playwright browser tools (MCP server `playwright`), in the visible browser, one step at a time, and say before each click what the audience should see:
+   a. Open http://localhost:8087 (security is Off, no login needed) and open the menu item Books.
+   b. New book, Title "Dune", Author "Frank Herbert", Save. CHECK: the row is in the grid with Available = Yes.
+   c. Press Lend. CHECK: the row changes to No without reloading the page.
+   d. Press Lend again. CHECK: the warning "This book is already lent out." appears.
+   If the Playwright tools are not available, say so in one line, ask the presenter to start the `playwright` server (open `.vscode/mcp.json`, click Start) and continue when it runs. Never claim a check you did not do in the browser.
+   If a check fails: say it, fix the script, `exec`, restart the app, and repeat the check.
+7. Final message: a small table with the three checks (add a book, lend, lend again) and PASS or FAIL as seen in the browser, then the flows touched with their check result. Leave everything uncommitted, and leave the browser and the app open.
